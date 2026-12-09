@@ -5,7 +5,9 @@ moment of the recording its graphic comes from. This file is how to make the fil
 line does not fit, say so and send the numbers back.
 
 `P` is the package's `tools` folder, two levels above this file's folder (`../../tools`).
-`python3 $P/channel.py show` prints the brand file (`$B`) and the facecam box. Run from the video folder
+Paths here can hold spaces (a folder named "Content Creation"): set it quoted, `P="…/tools"`, and keep the
+quotes around `"$P"`, `"$B"` and every path you type.
+`python3 "$P"/channel.py show` prints the brand file (`$B`) and the facecam box. Run from the video folder
 (`content/<video>/`).
 
 ## Steps
@@ -15,7 +17,7 @@ line does not fit, say so and send the numbers back.
    full size:
 
    ```sh
-   python3 $P/frames.py still work/source-masked.mp4 12:34 work/thumb/still-a.jpg --grid 200      # coordinates are source pixels
+   python3 "$P"/frames.py still work/source-masked.mp4 12:34 work/thumb/still-a.jpg --grid 200      # coordinates are source pixels
    ffmpeg -hide_banner -loglevel error -ss 12:34 -i work/source-masked.mp4 -frames:v 1 -vf crop=400:500:X:Y work/thumb/card-a.png
    ```
 
@@ -28,7 +30,7 @@ line does not fit, say so and send the numbers back.
    the card's lower corner):
 
    ```sh
-   python3 $P/thumbnail.py $B thumbnails/thumb-a-<word>.jpg \
+   python3 "$P"/thumbnail.py "$B" thumbnails/thumb-a-<word>.jpg \
        --image work/thumb/card-a.png --image thumbnails/headshot.jpg \
        --pill "PRODUCT · PLATFORM" --line "First line" --line "b:second line." \
        --sub "A short line under it" --chips "ONE / TWO / THREE"

@@ -9,10 +9,12 @@ argument-hint: "[recording or video folder] [what to hide]"
 Blur once, in one working copy of the recording, and cut everything from that copy. Then a restored line, a
 re-used clip, a thumbnail or a Short cannot bring a detail back.
 
-`P` is the tools folder: `${CLAUDE_SKILL_DIR}/../../tools`. Start with the profile:
+`P` is the tools folder: `${CLAUDE_SKILL_DIR}/../../tools`.
+Paths here can hold spaces (a folder named "Content Creation"): set it quoted, `P="…/tools"`, and keep the
+quotes around `"$P"`, `"$B"` and every path you type. Start with the profile:
 
 ```sh
-python3 $P/channel.py show          # run in the project folder; stops if setup has not been done
+python3 "$P"/channel.py show          # run in the project folder; stops if setup has not been done
 ```
 
 It prints the `hide` and `ask` patterns and the facecam box. With no `channel.json`, run the `setup` skill first.
@@ -34,7 +36,7 @@ file about to be shown or published.
 ### 1. Read and search
 
 ```sh
-python3 $P/screen_text.py audit recording.mp4 --wide --workdir work
+python3 "$P"/screen_text.py audit recording.mp4 --wide --workdir work
 ```
 
 One command does the search. It takes the `hide` and `ask` patterns, the facecam box and the screen's language
@@ -54,7 +56,7 @@ details hide: profile menus, sign-in windows, address-bar dropdowns and their su
 print a delivery address, file paths with a user folder, bookmarks, chat sidebars, terminal prompts.
 
 ```sh
-python3 $P/screen_text.py show work/<the dump> --from T --to T --positions      # what else is on screen there
+python3 "$P"/screen_text.py show work/<the dump> --from T --to T --positions      # what else is on screen there
 ```
 
 - A `hide` match is blurred.
@@ -75,8 +77,8 @@ The audit's `control` line is the proof that the reader works. Two more things t
 ### 4. Boxes, then the working copy
 
 ```sh
-python3 $P/screen_text.py boxes work/<the dump> work/dense/*.json -o edit/mask-boxes.json --pattern '...' --cover line
-python3 $P/mask.py recording.mp4 edit/mask-boxes.json work/source-masked.mp4
+python3 "$P"/screen_text.py boxes work/<the dump> work/dense/*.json -o edit/mask-boxes.json --pattern '...' --cover line
+python3 "$P"/mask.py recording.mp4 edit/mask-boxes.json work/source-masked.mp4
 ```
 
 `boxes` takes the full dump and the dense ones together. `edit/mask-boxes.json` is a list of
@@ -87,8 +89,8 @@ as the detail's travel where the page scrolls.
 ### 5. Prove the copy
 
 ```sh
-python3 $P/screen_text.py audit work/source-masked.mp4 --expect clean --boxes edit/mask-boxes.json --workdir work
-python3 $P/frames.py boxes work/source-masked.mp4 edit/mask-boxes.json work/box-checks
+python3 "$P"/screen_text.py audit work/source-masked.mp4 --expect clean --boxes edit/mask-boxes.json --workdir work
+python3 "$P"/frames.py boxes work/source-masked.mp4 edit/mask-boxes.json work/box-checks
 ```
 
 The audit reads the copy in full, searches it with every pattern, and with `--boxes` reads again at 30 frames

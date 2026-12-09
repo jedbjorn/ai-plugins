@@ -112,6 +112,18 @@ Trust the proof, not the report, and do not do the job twice.
 - Words have no tool. Read what a design agent wrote for a viewer (it is short) against the profile's voice
   before the owner sees it; send it back with the line that is off rather than rewriting it yourself.
 
+## Running the tools
+
+- **Run each command as the skill gives it, directly.** Do not wrap a round in a script of your own. A wrapper
+  that fails on its first line renders nothing and says nothing.
+- **Quote every path.** Workspaces have spaces in their names; an unquoted `$P` or folder splits in two and
+  the command dies before the tool starts.
+- **Never wait on a marker file.** A command run in the background reports when it ends: wait for that. If
+  you are waiting and nothing has been written for two minutes, check that the process is still alive before
+  waiting longer, and report a dead one at once.
+- **A failure is a result.** Read the last lines of the error or of `work/check.log`, fix the command, run it
+  again; after three tries, send back what you tried.
+
 ## Several at once
 
 Jobs that share no files run together: redaction (the picture) beside the paper edit (the transcript); at

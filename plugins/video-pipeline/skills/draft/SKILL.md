@@ -15,11 +15,13 @@ source/  raw footage      ->   content/YYYY-MM-<slug>/  the draft      ->   head
 Read the transcript, decide what stays as text, and let the tools find the cut points. The owner reviews a page
 and a rough cut, not a timeline.
 
-`P` is the tools folder: `${CLAUDE_SKILL_DIR}/../../tools`. Each tool's usage is at the top of its file. Start
+`P` is the tools folder: `${CLAUDE_SKILL_DIR}/../../tools`.
+Paths here can hold spaces (a folder named "Content Creation"): set it quoted, `P="…/tools"`, and keep the
+quotes around `"$P"`, `"$B"` and every path you type. Each tool's usage is at the top of its file. Start
 with the profile:
 
 ```sh
-python3 $P/channel.py show          # run in the workspace or any folder below it; stops if setup has not been done
+python3 "$P"/channel.py show          # run in the workspace or any folder below it; stops if setup has not been done
 ```
 
 It prints the workspace root, the brand file (`$B` below), the facecam box in both orders, the language, the
@@ -29,8 +31,8 @@ guess a brand, a facecam corner or a spelling.
 ## Where everything goes
 
 ```sh
-python3 $P/channel.py project <name>            # a new subject: source/ assets/ content/ published/ README.md
-python3 $P/channel.py video <project> <slug>    # a new video in it: content/YYYY-MM-<slug>/ with edit/ and work/
+python3 "$P"/channel.py project <name>            # a new subject: source/ assets/ content/ published/ README.md
+python3 "$P"/channel.py video <project> <slug>    # a new video in it: content/YYYY-MM-<slug>/ with edit/ and work/
 ```
 
 ```
@@ -83,14 +85,14 @@ still applies.
   (`ffmpeg -f concat -safe 0 -i work/concat.txt -map 0:v:0 -map 0:a:<track> -c copy work/source-joined.mp4`), so
   the transcript, the paper edit, the overlays and the blur boxes share one clock. Table the clips and their
   start times in the README.
-- A contact sheet answers "what is on screen" (`python3 $P/frames.py sheet work/source-joined.mp4
+- A contact sheet answers "what is on screen" (`python3 "$P"/frames.py sheet work/source-joined.mp4
   work/sheet.jpg --every 30`): one page of small frames with their times, a few pages for a long recording.
 
 ### 2. Transcribe
 
 ```sh
 ffmpeg -i work/source-joined.mp4 -map 0:a:0 -ac 1 -ar 16000 work/audio.wav
-uv run --python 3.12 --with faster-whisper $P/transcribe.py work/audio.wav work --language <language> --prompt "<glossary>" --model <model>
+uv run --python 3.12 --with faster-whisper "$P"/transcribe.py work/audio.wav work --language <language> --prompt "<glossary>" --model <model>
 ```
 
 Language, glossary and model come from the profile (`channel.language`, `recording.glossary`,
@@ -157,14 +159,14 @@ Revise on their redlines as `rough-cut-v2.mp4` and so on. Earlier versions stay 
 When the work on a version is done and it is with the owner, clear the render leftovers:
 
 ```sh
-python3 $P/tidy.py .            # lists what would go, with sizes
-python3 $P/tidy.py . --apply    # cut segments, frames, sheets, verify audio, test renders
+python3 "$P"/tidy.py .            # lists what would go, with sizes
+python3 "$P"/tidy.py . --apply    # cut segments, frames, sheets, verify audio, test renders
 ```
 
 ### 8. Approved
 
 When they approve a draft, say which file you take as approved and update the README. Delete the versions that
-were not approved (`python3 $P/tidy.py . --approved rough-cut-vN.mp4 --apply`). Then the `headshot` skill with
+were not approved (`python3 "$P"/tidy.py . --approved rough-cut-vN.mp4 --apply`). Then the `headshot` skill with
 their timestamp, and the `publish` skill when they ask for the release.
 
 ## Problems seen before

@@ -14,8 +14,10 @@ draft done  ->  owner watches it and gives a timestamp  ->  candidates on one sh
 This happens for every video whose thumbnails carry a face (`publish.thumbnails.face` in the profile). The
 owner chooses their own picture. Do not choose it for them and do not go looking for a moment yourself: ask.
 
-`P` is the tools folder: `${CLAUDE_SKILL_DIR}/../../tools`. Run from the video folder
-(`content/YYYY-MM-<slug>/`). `python3 $P/channel.py show` gives the facecam box and the grab settings
+`P` is the tools folder: `${CLAUDE_SKILL_DIR}/../../tools`.
+Paths here can hold spaces (a folder named "Content Creation"): set it quoted, `P="…/tools"`, and keep the
+quotes around `"$P"`, `"$B"` and every path you type. Run from the video folder
+(`content/YYYY-MM-<slug>/`). `python3 "$P"/channel.py show` gives the facecam box and the grab settings
 (`publish.thumbnails.headshot`: frames a second and seconds; three and fifteen unless the profile says otherwise).
 
 ## Steps
@@ -39,8 +41,8 @@ them pick one; the choice of frame is still theirs.
 ### 2. Grab
 
 ```sh
-python3 $P/headshots.py grab rough-cut-vN.mp4 1:23 thumbnails                     # the camera fills the frame at that time
-python3 $P/headshots.py grab rough-cut-vN.mp4 1:23 thumbnails --crop X:Y:W:H      # it is in its corner: the facecam box
+python3 "$P"/headshots.py grab rough-cut-vN.mp4 1:23 thumbnails                     # the camera fills the frame at that time
+python3 "$P"/headshots.py grab rough-cut-vN.mp4 1:23 thumbnails --crop X:Y:W:H      # it is in its corner: the facecam box
 ```
 
 Look at one frame from that time first to see which of the two applies. The frames come from the draft, which
@@ -56,7 +58,7 @@ A new timestamp replaces the set: grabbing again deletes the earlier candidates.
 ### 3. Pick
 
 ```sh
-python3 $P/headshots.py pick thumbnails 12 --square SIZE:X:Y
+python3 "$P"/headshots.py pick thumbnails 12 --square SIZE:X:Y
 ```
 
 `--square` is the side and top-left corner of a square in the frame with the head centred and some shoulder;

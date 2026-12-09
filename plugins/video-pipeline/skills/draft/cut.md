@@ -6,7 +6,9 @@ file is how to turn them into a verified cut with its graphics and its review pa
 it clean; change no keep and no wording. If a keep cannot be cut cleanly, say so and send it back.
 
 `P` is the package's `tools` folder, two levels above this file's folder (`../../tools`).
-`python3 $P/channel.py show` prints the brand file (`$B`) and the facecam box. Run from the video folder
+Paths here can hold spaces (a folder named "Content Creation"): set it quoted, `P="…/tools"`, and keep the
+quotes around `"$P"`, `"$B"` and every path you type.
+`python3 "$P"/channel.py show` prints the brand file (`$B`) and the facecam box. Run from the video folder
 (`content/YYYY-MM-<slug>/`). Every file you write goes in `edit/` (specs) or `work/` (anything that can be made
 again); only the cut and the review page go at the top. The source for every render is the blurred working
 copy (`work/source-masked.mp4`) when the project has one.
@@ -14,7 +16,7 @@ copy (`work/source-masked.mp4`) when the project has one.
 ## 5. Resolve, render, verify
 
 ```sh
-python3 $P/cutlist.py check work/transcript.json edit/paper-edit.json work/source-masked.mp4 --audio work/audio.wav
+python3 "$P"/cutlist.py check work/transcript.json edit/paper-edit.json work/source-masked.mp4 --audio work/audio.wav
 ```
 
 One command does the round: it turns the paper edit into cut points (`work/resolved.json`), renders
@@ -35,10 +37,10 @@ All from the brand file; pass no colours, fonts or durations of your own. The br
 stay and whether they have sound. The lines on them are the ones you were given.
 
 ```sh
-python3 $P/title_card.py $B ../../assets/graphics/title.mp4 --eyebrow "…" --line "…" --line "i:…"       # inserted: {"section": "Title", "insert": "…"}
-python3 $P/title_card.py $B ../../assets/graphics/part-1.mov --overlay --eyebrow "Part 01" --line "…"  # laid over speech at a section's start
-python3 $P/lower_third.py $B ../../assets/graphics/label.png --eyebrow "…" --title "…" --stat "…"      # label for a clip
-python3 $P/callout.py $B ../../assets/graphics/callout.mov --eyebrow "Correction" --text "the way a *human* would"   # slides in over the picture; --no-star and another eyebrow for a note that is not a correction
+python3 "$P"/title_card.py "$B" ../../assets/graphics/title.mp4 --eyebrow "…" --line "…" --line "i:…"       # inserted: {"section": "Title", "insert": "…"}
+python3 "$P"/title_card.py "$B" ../../assets/graphics/part-1.mov --overlay --eyebrow "Part 01" --line "…"  # laid over speech at a section's start
+python3 "$P"/lower_third.py "$B" ../../assets/graphics/label.png --eyebrow "…" --title "…" --stat "…"      # label for a clip
+python3 "$P"/callout.py "$B" ../../assets/graphics/callout.mov --eyebrow "Correction" --text "the way a *human* would"   # slides in over the picture; --no-star and another eyebrow for a note that is not a correction
 ```
 
 A callout's `from` is a tenth of a second before the word it answers; where it sits and which edge it comes
@@ -48,16 +50,16 @@ List the graphics with any b-roll in `edit/overlays.json` (format: `overlay.py`;
 and render:
 
 ```sh
-python3 $P/overlay.py work/resolved.json work/cut.mp4 edit/overlays.json rough-cut-v1.mp4 --facecam W:H:X:Y
+python3 "$P"/overlay.py work/resolved.json work/cut.mp4 edit/overlays.json rough-cut-v1.mp4 --facecam W:H:X:Y
 ```
 
 ## 7. The review page and the checks
 
 ```sh
-python3 $P/paper_edit_html.py work/transcript.json work/resolved.json edit/paper-edit-notes.json paper-edit.html \
+python3 "$P"/paper_edit_html.py work/transcript.json work/resolved.json edit/paper-edit-notes.json paper-edit.html \
         --overlays edit/rough-cut-v1.mp4.overlays.json
-python3 $P/frames.py sheet rough-cut-v1.mp4 work/sheet-cut.jpg --count 24 --black
-python3 $P/screen_text.py audit rough-cut-v1.mp4 --expect clean --workdir work      # when a blurred copy was made
+python3 "$P"/frames.py sheet rough-cut-v1.mp4 work/sheet-cut.jpg --count 24 --black
+python3 "$P"/screen_text.py audit rough-cut-v1.mp4 --expect clean --workdir work      # when a blurred copy was made
 ```
 
 - Look at the sheet: every card readable, nothing over the facecam. `--black` lists any black stretch; there
@@ -88,5 +90,9 @@ sheet that looks wrong, with its time.
 - **Sound under a card** comes out hotter than the voice after loudness normalisation; if the brand uses one,
   measure the card's stretch of the finished cut against a stretch of speech and set the gain.
 - **Long renders** run in the background; prepare the graphics meanwhile.
+- **A round that never finishes.** One session wrapped `check` in its own script with the tools path unquoted;
+  the path had a space, the script died on its first line, and the session polled eight minutes for a "done"
+  file that was never written. Run `check` directly, with `"$P"` quoted, and wait on the command, not on a
+  file.
 - **Disk.** Test renders and frame dumps go when they have answered their question. Never write intermediates
   outside `work/`.

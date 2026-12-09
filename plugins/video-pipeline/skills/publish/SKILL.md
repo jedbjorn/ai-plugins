@@ -16,12 +16,14 @@ without stopping for approval, then show everything once at the end and revise o
 
 ## Where things are
 
-`P` is the tools folder: `${CLAUDE_SKILL_DIR}/../../tools`. Start with the profile; do not assume project names,
+`P` is the tools folder: `${CLAUDE_SKILL_DIR}/../../tools`.
+Paths here can hold spaces (a folder named "Content Creation"): set it quoted, `P="…/tools"`, and keep the
+quotes around `"$P"`, `"$B"` and every path you type. Start with the profile; do not assume project names,
 a brand or a house style.
 
 ```sh
-python3 $P/channel.py show          # run in the project folder; stops if setup has not been done
-python3 $P/channel.py show --json   # the same, with every setting
+python3 "$P"/channel.py show          # run in the project folder; stops if setup has not been done
+python3 "$P"/channel.py show --json   # the same, with every setting
 ```
 
 - **Profile** (`channel.json`, found above the project): `publish` says how many thumbnails to offer and
@@ -86,7 +88,7 @@ Copy the approved cut to `published/YYYY-MM-<slug>/<slug>.mp4`. Record its lengt
 Check the copy, not the working file, for personal details:
 
 ```sh
-python3 $P/screen_text.py audit published/.../<slug>.mp4 --expect clean --workdir work
+python3 "$P"/screen_text.py audit published/.../<slug>.mp4 --expect clean --workdir work
 ```
 
 It takes the `hide` and `ask` patterns, the facecam corner and the screen language from the profile (add any
@@ -101,8 +103,8 @@ Do not blur the published file directly.
 Take them from the cut list, which is the cut as text and far shorter than the transcript:
 
 ```sh
-python3 $P/cutlist.py list work/resolved.json              # m:ss  section  first words, one line per keep
-python3 $P/cutlist.py list work/resolved.json --text       # the same with everything said; read once, for steps 2, 4, 5 and 6
+python3 "$P"/cutlist.py list work/resolved.json              # m:ss  section  first words, one line per keep
+python3 "$P"/cutlist.py list work/resolved.json --text       # the same with everything said; read once, for steps 2, 4, 5 and 6
 ```
 
 Choose 12 to 22 moments a viewer would jump to. A section's first keep is a chapter; add one inside a long
@@ -163,7 +165,7 @@ Rules for what is written:
   something on camera that differs from the repository or the screen, list it under `Corrections` with its time
   and say in `BEFORE POSTING` that the block is optional.
   A slip that changes the meaning of a main point (saying "agent" for "human") also gets an on-screen callout
-  at the moment it is said: make it with `$P/callout.py`, add it to `edit/overlays.json`, re-run `overlay.py` and
+  at the moment it is said: make it with `"$P"/callout.py`, add it to `edit/overlays.json`, re-run `overlay.py` and
   replace the published copy. Offer this in the review for each such slip instead of waiting to be asked.
 - Links are addresses seen in the recording, given by the user or listed in the profile. Follow
   `privacy.outside_services`: by default they are not opened to check, because the user's name and projects are
@@ -203,8 +205,8 @@ accepted. Drafts are large; a channel's worth of leftovers fills a disk.
 - When the user accepts the release:
 
 ```sh
-python3 $P/tidy.py <video folder> <the Short's folder> --approved rough-cut-vN.mp4 --published          # lists, with sizes
-python3 $P/tidy.py <video folder> <the Short's folder> --approved rough-cut-vN.mp4 --published --apply
+python3 "$P"/tidy.py <video folder> <the Short's folder> --approved rough-cut-vN.mp4 --published          # lists, with sizes
+python3 "$P"/tidy.py <video folder> <the Short's folder> --approved rough-cut-vN.mp4 --published --apply
 ```
 
   It removes the render leftovers, the working copies and audio in `work/`, superseded cuts, and the cut in the

@@ -179,14 +179,14 @@ touched.
 The skills are the documentation of the workflow; the tools also run on their own.
 
 ```sh
-P=/path/to/video-pipeline/tools; B=/path/to/workspace/brand/brand.json
+P="/path/to/video-pipeline/tools"; B="/path/to/workspace/brand/brand.json"      # quoted: paths can hold spaces
 ffmpeg -i recording.mp4 -map 0:a:0 -ac 1 -ar 16000 work/audio.wav
-uv run --python 3.12 --with faster-whisper $P/transcribe.py work/audio.wav work --prompt "names, jargon"
-python3 $P/cutlist.py resolve work/transcript.json edit/paper-edit.json work/resolved.json --audio work/audio.wav
-python3 $P/cutlist.py render  work/resolved.json recording.mp4 work/cut.mp4
-python3 $P/title_card.py $B title.mp4 --eyebrow "…" --line "A title." --line "i:Its second line."
-python3 $P/thumbnail.py $B thumb.jpg --image picture.png --image face.jpg --line "Short headline" --line "b:second line."
-python3 $P/vertical.py edit/reel.json work/short.mp4 --brand $B --guides
+uv run --python 3.12 --with faster-whisper "$P"/transcribe.py work/audio.wav work --prompt "names, jargon"
+python3 "$P"/cutlist.py resolve work/transcript.json edit/paper-edit.json work/resolved.json --audio work/audio.wav
+python3 "$P"/cutlist.py render  work/resolved.json recording.mp4 work/cut.mp4
+python3 "$P"/title_card.py "$B" title.mp4 --eyebrow "…" --line "A title." --line "i:Its second line."
+python3 "$P"/thumbnail.py "$B" thumb.jpg --image picture.png --image face.jpg --line "Short headline" --line "b:second line."
+python3 "$P"/vertical.py edit/reel.json work/short.mp4 --brand "$B" --guides
 ```
 
 ## Licence

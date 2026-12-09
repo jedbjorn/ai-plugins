@@ -22,6 +22,8 @@ with the owner, and proves the look with pictures before any video exists.
 ```
 
 `P` below is the tools folder: `${CLAUDE_SKILL_DIR}/../../tools`.
+Paths here can hold spaces (a folder named "Content Creation"): set it quoted, `P="…/tools"`, and keep the
+quotes around `"$P"`, `"$B"` and every path you type.
 
 ## How to run it
 
@@ -43,7 +45,7 @@ with the owner, and proves the look with pictures before any video exists.
 ### 0. Already set up?
 
 ```sh
-python3 $P/channel.py show --dir <folder>
+python3 "$P"/channel.py show --dir <folder>
 ```
 
 If it prints a profile, this is a change, not a first run: show what is set, ask what they want different, and
@@ -52,8 +54,8 @@ go to that step only. If it says there is no `channel.json`, carry on.
 ### 1. Programs
 
 ```sh
-python3 $P/channel.py check            # are the programs there
-python3 $P/channel.py check --deep     # and do speech and screen reading actually work on this machine
+python3 "$P"/channel.py check            # are the programs there
+python3 "$P"/channel.py check --deep     # and do speech and screen reading actually work on this machine
 ```
 
 For each one missing, give the install command for their system and what does not work without it. Install
@@ -78,7 +80,7 @@ their own voice.
 The workspace is the folder that will hold the projects (the current folder unless they say otherwise).
 
 ```sh
-python3 $P/channel.py init <workspace>      # writes channel.json and brand/ from the starters; never overwrites
+python3 "$P"/channel.py init <workspace>      # writes channel.json and brand/ from the starters; never overwrites
 ```
 
 ### 3. Who (round one)
@@ -124,7 +126,7 @@ Then write `brand/brand.json`:
 ### 5. The specimen
 
 ```sh
-python3 $P/channel.py specimen <workspace>/brand/brand.json <workspace>/brand/specimen
+python3 "$P"/channel.py specimen <workspace>/brand/brand.json <workspace>/brand/specimen
 ```
 
 It draws the palette and type, a title card, a chapter card, a lower third with a callout, a thumbnail in the
@@ -200,8 +202,8 @@ when the owner says so.
 ### 9. The first project, and how work flows
 
 ```sh
-python3 $P/channel.py show --dir <workspace>     # must end with no PROBLEM lines
-python3 $P/channel.py project <name>             # source/ assets/ content/ published/ and a README to fill in
+python3 "$P"/channel.py show --dir <workspace>     # must end with no PROBLEM lines
+python3 "$P"/channel.py project <name>             # source/ assets/ content/ published/ and a README to fill in
 ```
 
 Ask what their first video is about and make its project folder. Then explain the flow in three lines, with
