@@ -26,33 +26,36 @@ All of this skill is `bulk` work (the `agents` row of `channel.py show`; the rul
 whose path is on that row): much tool output to read, and a tool proves every result. One agent runs steps 1
 to 7 and sends back the boxes it made, each scan's numbers with its control, and the decisions for the owner
 with a time and a still's path each. It does not settle an `ask` match and does not write the project
-`README.md`; the session that talks to the owner does both, and runs the last search of step 6 itself on any
+`README.md`; the session that talks to the owner does both, and runs step 6's audit itself on any
 file about to be shown or published.
 
 ## Steps
 
-### 1. Read the screen
+### 1. Read and search
 
 ```sh
-python3 $P/screen_text.py read recording.mp4 work/screen-text.json --ignore X:Y:W:H[@FROM-TO]
+python3 $P/screen_text.py audit recording.mp4 --wide --workdir work
 ```
 
-`--ignore` is the facecam box (`X:Y:W:H` from the profile), with a time range if the camera fills the frame for
-part of the recording. Add `--lang` when the screen is not in English (`recording.screen_language` in the
-profile, tesseract's code; `channel.py check --deep` tells you whether its data is installed). Three frames a second over twenty minutes takes about a minute. The dump is kept: every
-later search runs on it without reading the video again.
+One command does the search. It takes the `hide` and `ask` patterns, the facecam box and the screen's language
+from the profile; reads the text on screen three times a second (about a minute for twenty minutes; the dump
+is kept in `work/` and used again); searches it; proves the reader can see by finding a control phrase that
+is certainly on screen; and reads again at 30 frames a second around every match seen in only a few samples.
+It prints times and counts. The matched text, with its boxes, is in the listing it names in `work/`.
 
-### 2. Search wider than what was named
+- `--ignore X:Y:W:H@FROM-TO` when the camera fills the frame for part of the recording.
+- `--pattern` for anything the owner or the project `README.md` names that is not in the profile.
+
+### 2. Look wider than what was named
+
+The owner names what they noticed; the recording usually has more. The `wide` lines count things shaped like a
+personal detail (an `@`, a key, a phone number, a path with a user folder). Look at each, and look where
+details hide: profile menus, sign-in windows, address-bar dropdowns and their suggestions, shop headers that
+print a delivery address, file paths with a user folder, bookmarks, chat sidebars, terminal prompts.
 
 ```sh
-python3 $P/screen_text.py find work/screen-text.json --pattern '<each hide pattern>' --pattern '<each ask pattern>'
-python3 $P/screen_text.py find work/screen-text.json --pattern '@' --pattern '<things shaped like keys, phone numbers, postcodes>'
-python3 $P/screen_text.py show work/screen-text.json --from T --to T --positions      # what else is on screen there
+python3 $P/screen_text.py show work/<the dump> --from T --to T --positions      # what else is on screen there
 ```
-
-The owner names what they noticed; the recording usually has more. Look where details hide: profile menus,
-sign-in windows, address-bar dropdowns and their suggestions, shop headers that print a delivery address, file
-paths with a user folder, bookmarks, chat sidebars, terminal prompts.
 
 - A `hide` match is blurred.
 - An `ask` match, or anything personal that is on neither list, is not yours to decide. Blur it in the working
@@ -62,38 +65,44 @@ paths with a user folder, bookmarks, chat sidebars, terminal prompts.
 
 ### 3. Prove the search can see
 
-Run `find ... --expect-hits` on the untouched recording for each `hide` pattern. If a detail the owner says is
-there is not found, the search is blind (wrong pattern, text too small) and a clean result later means nothing.
-When a detail is not in the recording at all, prove the reader works with a phrase that certainly is on screen,
-and say how many samples read it.
+The audit's `control` line is the proof that the reader works. Two more things to check on it:
+
+- A `hide` pattern marked `not found` that the owner says is in the recording means the search is blind for
+  it (wrong pattern, text too small): fix the pattern, or the scale, before trusting anything.
+- The control should look like the detail. If the detail is small light-on-dark text, give a control in that
+  style with `--control 'a phrase on screen'` and say how many samples read it.
 
 ### 4. Boxes, then the working copy
 
 ```sh
-python3 $P/screen_text.py boxes work/screen-text.json -o edit/mask-boxes.json --pattern '...' --cover line
+python3 $P/screen_text.py boxes work/<the dump> work/dense/*.json -o edit/mask-boxes.json --pattern '...' --cover line
 python3 $P/mask.py recording.mp4 edit/mask-boxes.json work/source-masked.mp4
 ```
 
-`edit/mask-boxes.json` is a list of `{"from", "to", "x", "y", "w", "h", "what"}` in seconds and pixels of the
-recording; edit it by hand where a box should be wider or last longer. Cover a whole dropdown for as long as it
-is open, and make a box as tall as the detail's travel where the page scrolls.
+`boxes` takes the full dump and the dense ones together. `edit/mask-boxes.json` is a list of
+`{"from", "to", "x", "y", "w", "h", "what"}` in seconds and pixels of the recording; edit it by hand where a
+box should be wider or last longer. Cover a whole dropdown for as long as it is open, and make a box as tall
+as the detail's travel where the page scrolls.
 
-### 5. Read densely where it matters
-
-`find` prints a command for every match seen in only a few samples. Run those, and also re-read at 30 frames a
-second around the start and end of each box and wherever a menu or dropdown opens:
+### 5. Prove the copy
 
 ```sh
-python3 $P/screen_text.py read work/source-masked.mp4 work/dense.json --fps 30 --start 739 --end 743
-python3 $P/screen_text.py find work/dense.json --pattern '...'        # 0 stretches
+python3 $P/screen_text.py audit work/source-masked.mp4 --expect clean --boxes edit/mask-boxes.json --workdir work
+python3 $P/frames.py boxes work/source-masked.mp4 edit/mask-boxes.json work/box-checks
 ```
 
-### 6. Prove the copy, and later the cut
+The audit reads the copy in full, searches it with every pattern, and with `--boxes` reads again at 30 frames
+a second around the start and the end of every box, where a detail shows for a few frames before a blur
+begins. Its last line must be `RESULT    CLEAN`, with the control found.
 
-Read `work/source-masked.mp4` in full and search it with every pattern: nothing found, and the control phrase
-found. Run the same on every finished file made from it (the cut, the published copy, the Short, at `--fps 6`
-for a Short). Look at a still of each blurred place yourself: the blur covers the detail and nothing reads
-through at the edges.
+Then look at the box pages (each box on one line, at three moments): each blur covers its detail and nothing
+reads through at the edges. A `small` line names a box shown too small to judge, with the command for a
+full-size look at it. After any change to the boxes, make the copy again and run this step again.
+
+### 6. Later, every finished file
+
+Run the audit with `--expect clean` on every finished file made from the copy: the cut, the published copy,
+the Short (`--fps 6` for a Short). `CLEAN`, with the control found, each time.
 
 ### 7. Write it down
 
@@ -105,10 +114,11 @@ was found beyond what they named and what they have to decide.
 
 - **Blur with `mask.py` only.** It blurs in RGB; blurring a box under about 32 px tall in YUV leaves green streaks.
 - **Three frames a second misses short things.** A search suggestion on screen for under half a second was
-  missed by the scan of the recording and caught in the cut by luck of timing. Step 5 is not optional.
-- **Small light-on-dark text** is read only because `read` inverts and doubles each frame. If a control phrase
-  in that style is not found, raise the scale before trusting anything.
-- **Text recognition misreads a word now and then** while it stays on screen; `find` joins a stretch across such
-  samples (`--gap`). A pattern that is too exact misses them: match a fragment.
+  missed by the scan of the recording and caught in the cut by luck of timing. The audit's dense re-reads are
+  there for this: do not pass `--no-dense`, and give `--boxes` in step 5.
+- **Small light-on-dark text** is read only because the reader inverts and doubles each frame. If a control
+  phrase in that style is not found, raise the scale before trusting anything.
+- **Text recognition misreads a word now and then** while it stays on screen; the search joins a stretch across
+  such samples. A pattern that is too exact misses them: match a fragment.
 - **Do not blur a finished file.** Fix the boxes, make the working copy again, and render again from it.
 - **Nothing the owner has not approved goes to an outside service**: stills of unblurred frames stay on the machine.

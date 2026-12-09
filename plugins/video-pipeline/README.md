@@ -4,6 +4,10 @@ Cut a long talking recording into a video from its transcript, hide personal det
 package the release (thumbnails, upload text with chapters, a vertical Short), in the owner's own look and
 voice. It is a set of five Claude Code skills and the command-line tools they drive.
 
+**English only for now.** It is built and tested on recordings spoken in English with an English screen. The
+profile has settings for the spoken language and the screen's language, but other languages have not been
+run.
+
 Nothing in the package belongs to one person. The look and the habits live in two files in the owner's own
 folder, and the first skill writes them.
 
@@ -15,10 +19,13 @@ video-pipeline/
 ├── skills/
 │   ├── setup/      first run: programs, brand kit, channel profile, a specimen sheet of every graphic
 │   ├── draft/      raw footage -> transcript -> paper edit -> verified cut -> cards and b-roll -> review page
+│   │   ├── cut.md        steps 5 to 7 (the cut, the graphics, the checks), for whoever builds the draft
 │   │   └── lessons.md    notes from past edits, by run
 │   ├── redact/     read the screen's text, blur personal details in one working copy, prove it
 │   ├── headshot/   between draft and publish: the owner gives a timestamp and picks their thumbnail photo
 │   └── publish/    approved cut -> published folder: video, thumbnails, upload text, Short and cover
+│       ├── thumbnails.md   rendering the thumbnails
+│       └── short.md        building the Short
 ├── delegation.md   which model does which work, and how a session hands work to agents
 ├── tools/          the programs the skills run; each has its usage at the top of the file
 ├── templates/      the starter channel.json, brand kit and project README that setup copies and then replaces
@@ -30,11 +37,12 @@ video-pipeline/
 | `channel.py` | `check` the programs, `init` a workspace, `show` the profile as resolved, draw the `specimen`, make a `project` or a `video` folder |
 | `kit.py` | Reads a brand file for the graphics tools: roles to colours, fonts, mark, type habits, defaults |
 | `transcribe.py` | Speech to text with word times (faster-whisper on CPU) |
-| `cutlist.py` | Paper edit (phrases to keep) to exact cut points, and the render; `inspect` a cut |
+| `cutlist.py` | Paper edit (phrases to keep) to exact cut points, and the render; `check` does resolve, render, transcribe and verify in one call; `list` prints the cut as text; `inspect` a cut |
 | `verify_cut.py` | Compares a re-transcription of the cut with what was meant |
 | `overlay.py` | B-roll, chapter cards and callouts over the cut; keeps the voice and the facecam |
 | `paper_edit_html.py` | The review page: what is in, what is out and why, what needs a decision |
-| `screen_text.py` | Reads on-screen text with positions; finds patterns; writes blur boxes |
+| `screen_text.py` | Reads on-screen text with positions; finds patterns; writes blur boxes; `audit` runs the whole search for the profile's patterns with a control and dense re-reads |
+| `frames.py` | Pictures sized to be cheap to read: a `sheet` of frames with their times, a `still` with a pixel grid, each blur box cropped to itself (`boxes`) |
 | `mask.py` | Blurs a list of boxes into the working copy |
 | `title_card.py`, `lower_third.py`, `callout.py` | Title and chapter cards, clip labels, on-screen notes |
 | `headshots.py` | `grab` three frames a second from a timestamp onto one numbered sheet; `pick` one and delete the rest |

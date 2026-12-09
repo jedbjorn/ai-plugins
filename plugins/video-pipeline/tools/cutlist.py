@@ -6,6 +6,10 @@
 
     cutlist.py inspect TRANSCRIPT.json AUDIO_16K.wav SECONDS [SECONDS ...]
 
+    cutlist.py check TRANSCRIPT.json EDIT.json SOURCE_VIDEO [--audio AUDIO_16K.wav] [--workdir work]
+                     [--out work/cut.mp4] [--audio-track 0] [--language LANG] [--model MODEL] [--no-inspect]
+    cutlist.py list  RESOLVED.json [--sections] [--text] [--words 8]
+
 EDIT.json is a list of keeps, in output order:
     {"section": "Intro", "from": "first words kept", "to": "last words kept", "near": 21, "note": "..."}
     {"section": "Title", "insert": "path/to/title.mp4"}     a finished clip with sound, dropped in whole
@@ -23,16 +27,41 @@ with inspect (it prints the words and the quiet gaps around a time) and pin the 
 render cuts each keep frame-accurately, puts a 15 ms audio fade on both sides of every cut, joins them
 and normalises loudness.
 
+check does the whole round in one call: resolve, render, take the cut's sound out, transcribe it and
+compare it with what was meant (verify_cut.py). Give it --audio, or the cuts are not moved to the quiet
+instants. It writes resolved.json, cut.mp4, cut.wav, verify/ and check.log into --workdir (default work).
+Everything the stages print in full goes to check.log. The terminal gets a few lines: how many keeps and how
+long, any keep that is "long", the cut, the match, then one CUT line per cut that looks wrong. For each of
+those it also prints what inspect shows at the cut: the end of the keep before it and the start of the keep
+itself (the first 8 cuts only; --no-inspect leaves them out). The last line is RESULT: clean, or how many
+cuts to pin with start_at / end_at. If resolve has problems, check prints them and stops before rendering.
+--language and --model go to the transcriber; without them they come from channel.json (the channel's
+language and recording.transcribe.model) if one is found from the current folder, else the transcriber's
+own defaults apply. A keep is "long" when its seconds per word is more than twice the median of all keeps
+and it is at least 2.5 s longer than that median pace would need: it probably carries a pause, because a
+word was timed early. Inserts are never flagged. Exit code: 0 clean, 1 some cuts flagged, 2 it stopped
+(resolve problems, or a stage failed: the stage and the last lines of its error are printed).
+
+list shows a resolved edit as short text. One line per keep: its time in the cut (m:ss), its section and its
+first words (8, or what --words says). An insert shows as [insert] and the file name. --sections prints only
+the first keep of each run of a section, with the length of that run. --text prints each keep's full
+words under its time and section instead of the first few. The last line is the total length and the
+number of keeps.
+
 Paths inside EDIT.json (and inside overlay.py's and vertical.py's spec files) are relative to the video
 folder: the folder above the spec when the spec is kept in the video's edit/ folder, else the spec's own folder.
 """
 import argparse
+import contextlib
 import json
 import os
 import re
 import subprocess
 import sys
+import threading
 from concurrent.futures import ThreadPoolExecutor
+
+HERE = os.path.dirname(os.path.abspath(__file__))
 
 LEAD, TAIL = 0.12, 0.22  # seconds of air kept before the first / after the last word
 
@@ -123,12 +152,13 @@ def tc(t):
     return f"{int(t // 60):02d}:{t % 60:05.2f}"
 
 
-def resolve(a):
-    words = flat_words(json.load(open(a.transcript)))
-    edit = json.load(open(a.edit))
-    audio = Audio(a.audio) if a.audio else None
+def resolve_edit(transcript, edit_path, resolved_path, audio_path=None):
+    """Resolve the paper edit and write RESOLVED.json. Returns (keeps, total seconds, problems); prints nothing."""
+    words = flat_words(json.load(open(transcript)))
+    edit = json.load(open(edit_path))
+    audio = Audio(audio_path) if audio_path else None
     out, problems, total, last_word = [], [], 0.0, -2
-    base = spec_base(a.edit)
+    base = spec_base(edit_path)
     for n, k in enumerate(edit, 1):
         if "insert" in k:  # a finished clip (title card, sting) dropped into the cut as it is
             path = os.path.normpath(os.path.join(base, k["insert"]))
@@ -167,7 +197,11 @@ def resolve(a):
                         seconds=round(end - start, 2), out_start=round(total, 2),
                         note=k.get("note", ""), visual=k.get("visual", ""), text=text))
         total += end - start
-    json.dump(dict(total_seconds=round(total, 1), keeps=out), open(a.resolved, "w"), indent=1)
+    json.dump(dict(total_seconds=round(total, 1), keeps=out), open(resolved_path, "w"), indent=1)
+    return out, total, problems
+
+
+def print_table(out, total):
     for k in out:
         what = f"[insert] {os.path.basename(k['insert'])}" if "insert" in k else f"{k['text'][:46]} … {k['text'][-40:]}"
         print(f"#{k['n']:02d} {k['section']:<14} {tc(k['start'])}-{tc(k['end'])} {k['seconds']:6.1f}s  {what}")
@@ -176,49 +210,99 @@ def resolve(a):
         sections[k["section"]] = sections.get(k["section"], 0) + k["seconds"]
     print("\n" + "  ".join(f"{s} {tc(v)}" for s, v in sections.items()))
     print(f"TOTAL {tc(total)} from {len(out)} keeps")
+
+
+def resolve(a):
+    out, total, problems = resolve_edit(a.transcript, a.edit, a.resolved, a.audio)
+    print_table(out, total)
     for p in problems:
         print("PROBLEM:", p, file=sys.stderr)
     return 1 if problems else 0
+
+
+def inspect_lines(words, audio, t, pad=1.2):
+    """What inspect prints for one time, as a list of lines. Without audio only the words are shown."""
+    lo, hi = t - pad, t + pad
+    lines = [f"around {t:.2f} ({tc(t)})",
+             "  words: " + " ".join(f"{w['word']}@{w['start']:.2f}-{w['end']:.2f}" for w in words if lo <= w["start"] <= hi)]
+    if audio is None:
+        return lines
+    thr = audio.threshold()
+    runs, cur, x = [], None, lo
+    while x < hi:
+        quiet = audio.energy(x) < thr
+        if quiet and cur is None:
+            cur = x
+        if not quiet and cur is not None:
+            runs.append((cur, x)); cur = None
+        x += 0.01
+    if cur is not None:
+        runs.append((cur, hi))
+    lines.append("  quiet: " + (" ".join(f"{a0:.2f}-{b0:.2f}" for a0, b0 in runs if b0 - a0 >= 0.05) or "none"))
+    return lines
 
 
 def inspect(a):
     """Show the words Whisper placed around a time, and where the audio is actually quiet."""
     words = flat_words(json.load(open(a.transcript)))
     audio = Audio(a.audio)
-    thr = audio.threshold()
     for t in a.times:
-        lo, hi = t - a.pad, t + a.pad
-        print(f"around {t:.2f} ({tc(t)})")
-        print("  words:", " ".join(f"{w['word']}@{w['start']:.2f}-{w['end']:.2f}" for w in words if lo <= w["start"] <= hi))
-        runs, cur, x = [], None, lo
-        while x < hi:
-            quiet = audio.energy(x) < thr
-            if quiet and cur is None:
-                cur = x
-            if not quiet and cur is not None:
-                runs.append((cur, x)); cur = None
-            x += 0.01
-        if cur is not None:
-            runs.append((cur, hi))
-        print("  quiet:", " ".join(f"{a0:.2f}-{b0:.2f}" for a0, b0 in runs if b0 - a0 >= 0.05) or "none")
+        print("\n".join(inspect_lines(words, audio, t, a.pad)))
     return 0
 
 
-def render(a):
-    keeps = json.load(open(a.resolved))["keeps"]
-    work = a.workdir or os.path.join(os.path.dirname(os.path.abspath(a.out)), "segments")
+class Log:
+    """The check.log file: what the stages print in full. Safe to write to from several threads."""
+
+    def __init__(self, path):
+        self.path, self.lock = path, threading.Lock()
+        self.f = open(path, "w")
+
+    def write(self, text):
+        with self.lock:
+            self.f.write(text)
+            self.f.flush()
+        return len(text)
+
+    def flush(self):
+        pass
+
+
+class StageError(Exception):
+    """A program a stage ran failed; the message is the last lines of what it said."""
+
+
+def tail(text, n=5):
+    lines = [x.strip() for x in re.split(r"[\r\n]+", text) if x.strip()]
+    return "\n".join(lines[-n:]) or "(no output)"
+
+
+def sh(cmd, log=None):
+    """Run a program. With a log its output goes there and a failure raises StageError; without one it runs as before."""
+    if log is None:
+        subprocess.run(cmd, check=True)
+        return
+    p = subprocess.run(cmd, capture_output=True, text=True)
+    log.write(f"$ {' '.join(cmd)}\n{p.stdout}{p.stderr}\n")
+    if p.returncode:
+        raise StageError(f"{os.path.basename(cmd[0])} exited {p.returncode}: {tail(p.stderr or p.stdout)}")
+
+
+def render_cut(resolved, source, out, audio_track=0, workdir=None, log=None):
+    keeps = json.load(open(resolved))["keeps"]
+    work = workdir or os.path.join(os.path.dirname(os.path.abspath(out)), "segments")
     os.makedirs(work, exist_ok=True)
 
     def one(k):
         dur = k["end"] - k["start"]
         path = os.path.join(work, f"seg-{k['n']:03d}.mkv")
         fade = f"afade=t=in:d=0.015,afade=t=out:st={max(dur - 0.015, 0):.3f}:d=0.015"
-        src, track = (k["insert"], 0) if "insert" in k else (a.source, a.audio_track)
+        src, track = (k["insert"], 0) if "insert" in k else (source, audio_track)
         cmd = ["ffmpeg", "-v", "error", "-y", "-ss", f"{k['start']:.3f}", "-i", src, "-t", f"{dur:.3f}",
                "-map", "0:v:0", "-map", f"0:a:{track}", "-vf", "fps=30,scale=1920:1080,format=yuv420p",
                "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-g", "60",
                "-af", fade, "-c:a", "pcm_s16le", "-ar", "48000", "-ac", "2", path]
-        subprocess.run(cmd, check=True)
+        sh(cmd, log)
         return path
 
     with ThreadPoolExecutor(max_workers=4) as ex:
@@ -227,10 +311,185 @@ def render(a):
     with open(lst, "w") as f:
         for p in paths:
             f.write(f"file '{os.path.abspath(p)}'\n")
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", lst,
-                    "-c:v", "copy", "-af", "loudnorm=I=-16:TP=-1.5:LRA=11", "-c:a", "aac", "-b:a", "192k",
-                    "-ar", "48000", "-movflags", "+faststart", a.out], check=True)
+    sh(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", lst,
+        "-c:v", "copy", "-af", "loudnorm=I=-16:TP=-1.5:LRA=11", "-c:a", "aac", "-b:a", "192k",
+        "-ar", "48000", "-movflags", "+faststart", out], log)
+
+
+def render(a):
+    render_cut(a.resolved, a.source, a.out, a.audio_track, a.workdir)
     print(a.out)
+    return 0
+
+
+def mmss(t):
+    t = int(round(t))
+    return f"{t // 60}:{t % 60:02d}"
+
+
+def long_keeps(keeps):
+    """Keeps whose length is out of line with their word count, as (keep, words, seconds, median pace).
+
+    The pace is seconds per word. A keep is long when its pace is more than twice the median pace of all
+    keeps that have words, and it is at least 2.5 s longer than the median pace would need for its words.
+    Such a keep probably carries a pause, because a word was timed early. Inserts are never flagged."""
+    paced = [(k, len(k["text"].split())) for k in keeps if "insert" not in k and k["text"].split()]
+    if not paced:
+        return []
+    pace = sorted(k["seconds"] / n for k, n in paced)
+    median = pace[len(pace) // 2] if len(pace) % 2 else (pace[len(pace) // 2 - 1] + pace[len(pace) // 2]) / 2
+    return [(k, n, k["seconds"], median) for k, n in paced
+            if k["seconds"] / n > 2 * median and k["seconds"] - n * median >= 2.5]
+
+
+def profile_settings():
+    """(language, model) from the channel.json found from the current folder, else (None, None)."""
+    try:
+        import channel
+        path = channel.find(os.getcwd())
+        ch = json.load(open(path)) if path else {}
+    except Exception:
+        return None, None
+    return (ch.get("channel") or {}).get("language"), ((ch.get("recording") or {}).get("transcribe") or {}).get("model")
+
+
+def probe_duration(path):
+    return float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration",
+                                          "-of", "csv=p=0", path], text=True))
+
+
+def inspect_boundary(keeps, i, words, audio):
+    """Lines of what inspect shows at the cut in front of keeps[i]: the end of the keep before and the start of keeps[i]."""
+    spots = []
+    if keeps[i].get("insert") and i + 1 < len(keeps):
+        i += 1  # an insert has no source times: look at where the next keep starts instead
+    if i > 0 and "insert" not in keeps[i - 1]:
+        spots.append((f"end of #{keeps[i - 1]['n']:02d}:", keeps[i - 1]["end"]))
+    if "insert" not in keeps[i]:
+        spots.append((f"start of #{keeps[i]['n']:02d}:", keeps[i]["start"]))
+    lines = []
+    for label, t in spots:
+        got = inspect_lines(words, audio, t)
+        lines += [f"    {label} {got[0]}"] + [f"    {x}" for x in got[1:]]
+    return lines
+
+
+def check(a):
+    """Resolve, render, transcribe the cut and verify it; print a short answer. Returns the exit code."""
+    import verify_cut
+    work = a.workdir
+    os.makedirs(work, exist_ok=True)
+    out_path = a.out or os.path.join(work, "cut.mp4")
+    log = Log(os.path.join(work, "check.log"))
+    resolved_path = os.path.join(work, "resolved.json")
+    stage = "resolve"
+
+    def stopped(what):
+        print(f"FAILED    {stage}: {what}\n    (full output in {log.path})")
+        print(f"RESULT    stopped at {stage}")
+        return 2
+
+    try:
+        log.write("== resolve ==\n")
+        with contextlib.redirect_stdout(log), contextlib.redirect_stderr(log):
+            keeps, total, problems = resolve_edit(a.transcript, a.edit, resolved_path, a.audio)
+            print_table(keeps, total)
+        for p in problems:
+            log.write(f"PROBLEM: {p}\n")
+        note = "" if a.audio else "   (no --audio: cuts not moved to quiet instants)"
+        if problems:
+            print(f"resolve   {len(problems)} problem{'s' * (len(problems) != 1)}, {len(keeps)} keeps resolved{note}")
+            print("\n".join(f"    {p}" for p in problems))
+            print("RESULT    not rendered: fix the paper edit for the problems above, then run check again")
+            return 2
+        print(f"resolve   {len(keeps)} keeps, {mmss(total)} total{note}")
+        for k, n, secs, median in long_keeps(keeps):
+            print(f"long      #{k['n']:02d} {k['section']:<14} {secs:.1f}s for {n} words: may carry a pause")
+
+        stage = "render"
+        log.write("== render ==\n")
+        render_cut(resolved_path, a.source, out_path, a.audio_track, os.path.join(work, "segments"), log)
+        print(f"render    {out_path}  {mmss(probe_duration(out_path))}")
+
+        stage = "extract audio"
+        log.write("== extract audio ==\n")
+        cut_wav = os.path.join(work, "cut.wav")
+        sh(["ffmpeg", "-v", "error", "-y", "-i", out_path, "-vn", "-map", "0:a:0", "-ac", "1", "-ar", "16000", cut_wav], log)
+
+        stage = "transcribe"
+        log.write("== transcribe ==\n")
+        language, model = profile_settings()
+        language, model = a.language or language, a.model or model
+        cmd = ["uv", "run", "--python", "3.12", "--with", "faster-whisper", os.path.join(HERE, "transcribe.py"),
+               cut_wav, os.path.join(work, "verify")]
+        cmd += (["--language", language] if language else []) + (["--model", model] if model else [])
+        sh(cmd, log)
+
+        stage = "verify"
+        log.write("== verify ==\n")
+        diffs, st = verify_cut.compare(json.load(open(resolved_path)),
+                                       json.load(open(os.path.join(work, "verify", "transcript.json"))))
+        for d in diffs:
+            log.write(verify_cut.diff_line(d) + "\n")
+        print(f"verify    {st['meant']} words meant, {st['heard']} heard, match {st['ratio']:.1%}; "
+              f"{st['flagged']} difference{'s' * (st['flagged'] != 1)} at cuts, {st['noise']} elsewhere")
+
+        stage = "inspect"
+        words = audio = None
+        done = []  # keeps whose cut has been inspected
+        flagged = sorted({d["index"] for d in diffs})
+        for d in diffs:
+            print(verify_cut.diff_line(d))
+            if a.no_inspect or d["index"] in done or len(done) >= 8:
+                continue
+            if words is None:
+                words = flat_words(json.load(open(a.transcript)))
+                audio = Audio(a.audio) if a.audio else None
+            done.append(d["index"])
+            print("\n".join(inspect_boundary(keeps, d["index"], words, audio)))
+        if not a.no_inspect and len(flagged) > len(done):
+            print(f"    (inspected the first {len(done)} of {len(flagged)} flagged cuts; "
+                  f"run cutlist.py inspect for the others)")
+        if not diffs:
+            print("RESULT    clean")
+            return 0
+        print(f"RESULT    {len(flagged)} cut{'s' * (len(flagged) != 1)} to pin "
+              f"(start_at / end_at in {os.path.basename(a.edit)}), then run check again")
+        return 1
+    except (StageError, subprocess.CalledProcessError, OSError, ValueError, KeyError, SystemExit) as e:
+        what = tail(str(e.code) if isinstance(e, SystemExit) else str(e))
+        log.write(f"FAILED {stage}: {what}\n")
+        return stopped(what.replace("\n", "\n    "))
+
+
+def list_cut(a):
+    """Print a resolved edit as short text: one line per keep, or sections only, or full words."""
+    data = json.load(open(a.resolved))
+    keeps = data["keeps"]
+    width = max((len(k["section"]) for k in keeps), default=0)
+    run_of, run = {}, None  # the first keep of each run of a section -> that run's total seconds
+    for i, k in enumerate(keeps):
+        if i and keeps[i - 1]["section"] == k["section"]:
+            run_of[run] += k["seconds"]
+        else:
+            run = i
+            run_of[run] = k["seconds"]
+    for i, k in enumerate(keeps):
+        if a.sections and i not in run_of:
+            continue
+        head = f"{mmss(k['out_start'])}  {k['section']:<{width}}"
+        if a.sections:
+            head += f"  {mmss(run_of[i])}"
+        if "insert" in k:
+            print(f"{head}  [insert] {os.path.basename(k['insert'])}")
+        elif a.text:
+            print(head.rstrip())
+            print(f"    {k['text']}")
+        else:
+            words = k["text"].split()
+            print(f"{head}  {' '.join(words[:a.words])}{'…' if len(words) > a.words else ''}")
+    total = data.get("total_seconds", sum(k["seconds"] for k in keeps))
+    print(f"total {mmss(total)}, {len(keeps)} keeps")
     return 0
 
 
@@ -257,6 +516,20 @@ def main():
     d.add_argument("--audio-track", type=int, default=0)
     d.add_argument("--workdir")
     d.set_defaults(fn=render)
+    c = sub.add_parser("check")
+    c.add_argument("transcript"); c.add_argument("edit"); c.add_argument("source")
+    c.add_argument("--audio", help="the WAV that was transcribed; refines cuts to the quietest instant")
+    c.add_argument("--workdir", default="work"); c.add_argument("--out")
+    c.add_argument("--audio-track", type=int, default=0)
+    c.add_argument("--language"); c.add_argument("--model")
+    c.add_argument("--no-inspect", action="store_true", help="do not print inspect lines for flagged cuts")
+    c.set_defaults(fn=check)
+    l = sub.add_parser("list")
+    l.add_argument("resolved")
+    l.add_argument("--sections", action="store_true", help="only the first keep of each run of a section, with its length")
+    l.add_argument("--text", action="store_true", help="each keep's full words under its time and section")
+    l.add_argument("--words", type=int, default=8, help="words shown per keep (default 8)")
+    l.set_defaults(fn=list_cut)
     a = ap.parse_args()
     sys.exit(a.fn(a))
 

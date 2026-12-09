@@ -71,7 +71,7 @@ still applies.
 | 1, 2 intake, transcription | this session | a few commands; not worth an agent |
 | 3 redaction | one `bulk` agent | started as soon as the footage is in; runs beside step 4 |
 | 4 paper edit and its notes, and the lines for the title and chapter cards | **`design`** | the one full read of the transcript; sends back the two files and the card lines |
-| 5 to 7 resolve, render, verify, graphics, overlays, the page, the checks | one `bulk` agent, start to finish | gets the card lines; sends back the cut, the pins it made, each check's numbers |
+| 5 to 7 resolve, render, verify, graphics, overlays, the page, the checks | one `bulk` agent, start to finish | follows `cut.md`; gets the card lines; sends back the cut, the pins it made, each check's numbers |
 | 7 the review, the owner's redlines; 8 approval and deleting | this session | a redline that changes what is kept or said goes to `design`; the re-render to `bulk` |
 
 ## Steps
@@ -83,8 +83,8 @@ still applies.
   (`ffmpeg -f concat -safe 0 -i work/concat.txt -map 0:v:0 -map 0:a:<track> -c copy work/source-joined.mp4`), so
   the transcript, the paper edit, the overlays and the blur boxes share one clock. Table the clips and their
   start times in the README.
-- Contact sheets, one frame every 15 to 30 seconds with the time burnt in, answer "what is on screen". Put
-  `drawtext` before `fps` or the times are wrong.
+- A contact sheet answers "what is on screen" (`python3 $P/frames.py sheet work/source-joined.mp4
+  work/sheet.jpg --every 30`): one page of small frames with their times, a few pages for a long recording.
 
 ### 2. Transcribe
 
@@ -121,60 +121,33 @@ Write `edit/paper-edit.json`: the list of keeps in the order they will play, eac
 - If the take is mostly continuous talk there is little to remove. Say so, and list the stretches of content
   that could go with their lengths, instead of promising a tighter cut.
 
+Two things about phrases, or the cut points will not be found: hyphenated words are split by the transcriber
+("plug -in"), so write them as two words; and a phrase used twice in the recording needs `near` (seconds) to
+pick the right one.
+
 Write `edit/paper-edit-notes.json` beside it (format: `paper_edit_html.py`): a summary, why each larger stretch
 is out, the decisions that are the owner's with what the cut does now, pickups worth recording, and every place
 where what is said differs from the screen, the data or the product's own documentation.
 
-### 5. Resolve, render, verify
+**The words on screen** are part of this step. Following `edit.title_card` and `edit.chapter_cards` in the
+profile, write the title card's lines and one line per chapter card: chapter cards name what the viewer gets.
+A slip that changes the meaning of a main point gets a callout at the moment it is said (`edit.corrections`):
+write its text and the word it answers. A callout is a small card that slides in over the picture and out
+again (`callout.py`); it also serves for a short note beside what is being said, such as a name, a number or
+a link the viewer would otherwise miss. Use few, and only where the picture does not already show it. All of
+it in the brand's voice (`style` in the brand file): short, the
+owner's own phrases.
 
-```sh
-python3 $P/cutlist.py resolve work/transcript.json edit/paper-edit.json work/resolved.json --audio work/audio.wav
-python3 $P/cutlist.py render  work/resolved.json work/source-masked.mp4 work/cut.mp4
-ffmpeg -i work/cut.mp4 -ac 1 -ar 16000 work/cut.wav
-uv run --python 3.12 --with faster-whisper $P/transcribe.py work/cut.wav work/verify
-python3 $P/verify_cut.py work/resolved.json work/verify/transcript.json
-```
+### 5 to 7. The cut, the graphics, the page
 
-`resolve` prints each keep with its length: one far longer than its text carries a pause (see below).
-`verify_cut.py` compares what the cut says with what was meant. For each flagged cut,
-`cutlist.py inspect work/transcript.json work/audio.wav SECONDS`, pin it with `start_at` or `end_at` in the
-paper edit, and repeat until nothing is flagged.
+These steps are in `cut.md` beside this file; whoever does them reads it. They take the paper edit, its notes
+and the lines for the cards, and leave `rough-cut-vN.mp4` and `paper-edit.html` at the top of the video folder,
+with nothing flagged by the cut check, the frames looked at, and the cut searched for personal details when a
+blurred copy was made.
 
-### 6. Graphics
+### 7. The review
 
-All from the brand file; pass no colours, fonts or durations of your own. The brand decides how long cards
-stay and whether they have sound.
-
-```sh
-python3 $P/title_card.py $B ../../assets/graphics/title.mp4 --eyebrow "…" --line "…" --line "i:…"       # inserted: {"section": "Title", "insert": "…"}
-python3 $P/title_card.py $B ../../assets/graphics/part-1.mov --overlay --eyebrow "Part 01" --line "…"  # laid over speech at a section's start
-python3 $P/lower_third.py $B ../../assets/graphics/label.png --eyebrow "…" --title "…" --stat "…"      # label for a clip
-python3 $P/callout.py $B ../../assets/graphics/callout.mov --eyebrow "Correction" --text "the way a *human* would"
-```
-
-- Follow `edit.title_card` and `edit.chapter_cards` in the profile. Chapter cards name what the viewer gets.
-- A slip that changes the meaning of a main point gets a callout at the moment it is said (`edit.corrections`),
-  with `from` a tenth of a second before the word it answers.
-- Write on-screen text in the brand's voice (`style` in the brand file): short, the owner's own phrases.
-
-List them with any b-roll in `edit/overlays.json` (format: `overlay.py`; times are in the recording) and render:
-
-```sh
-python3 $P/overlay.py work/resolved.json work/cut.mp4 edit/overlays.json rough-cut-v1.mp4 --facecam W:H:X:Y
-```
-
-### 7. The review page and the checks
-
-```sh
-python3 $P/paper_edit_html.py work/transcript.json work/resolved.json edit/paper-edit-notes.json paper-edit.html \
-        --overlays edit/rough-cut-v1.mp4.overlays.json
-```
-
-Before showing anything: look at a sheet of frames from the cut (every card readable, nothing over the
-facecam, no black frames); if a blurred copy was made, scan the cut as the `redact` skill's step 6 says; and
-list the video folder: only the page, the cuts, `thumbnails/`, `edit/` and `work/` at the top.
-
-Then give the owner one review: the page to open first, the cut and its length against the recording, what is
+Give the owner one review: the page to open first, the cut and its length against the recording, what is
 out, the decisions with your recommendation for each, the differences between what is said and what is true,
 what was checked. **End it with the headshot question** (the `headshot` skill, step 1) when the profile puts a
 face on the thumbnails: while they watch the draft they note a time where they like how they look, and hand it
@@ -196,22 +169,9 @@ their timestamp, and the `publish` skill when they ask for the release.
 
 ## Problems seen before
 
-- **Whisper's word times drift by up to 0.4 s around pauses.** Snapping cuts to quiet (`--audio`) fixes most;
-  the verify step finds the rest.
-- **A word after a long silence can be timed at the start of the silence** (30 s early in one take, 1.5 s in
-  another), so a keep that starts on it carries the pause, or the word leaks into a neighbour. Pin `start_at`.
-  If a re-transcription hears a word the cut list does not expect, test by transcribing from two or three start
-  points a few hundredths apart.
-- **No quiet gap at a flagged cut**: print the loudness of `work/audio.wav` in 20 to 40 ms steps around it, find
-  the dip between words and pin the cut there, or move the cut to the nearest real silence and drop the word.
-- **Hyphenated words are split** ("plug -in"): write them as two words in a phrase, or `to` ends a word early.
-- **A phrase used twice** needs `near` (seconds) to pick the right one; an overlay on a line used twice needs
-  `section` or `keep`.
-- **Sound under a card** comes out hotter than the voice after loudness normalisation; if the brand uses one,
-  measure the card's stretch of the finished cut against a stretch of speech and set the gain.
-- **Long renders** run in the background; prepare the graphics, the notes and the README meanwhile.
 - **Disk.** A forty-minute recording leaves two or three gigabytes of segments, frames and working copies in
   `work/`. Nothing rejected and nothing spare is kept: test renders and dense frame dumps go when they have
   answered their question, superseded cuts go on approval, and `tidy.py` clears the rest. Never write
   intermediates outside `work/`.
-- More notes from past edits, by run, are in `lessons.md` beside this file.
+- Problems with cut points, renders and cards are in `cut.md`. More notes from past edits, by run, are in
+  `lessons.md` beside this file.

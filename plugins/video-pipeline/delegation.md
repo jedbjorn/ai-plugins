@@ -62,8 +62,9 @@ Give paths, never contents. The edit is already data in `edit/` and the project'
 so a brief is short:
 
 1. The goal in one sentence, and where the job stops.
-2. The folder to run in, and the skill file with the steps to follow, by full path and number. Do not retype
-   the steps.
+2. The folder to run in, and the file with the steps to follow, by full path: the step's own file where the
+   skill has one (`cut.md`, `thumbnails.md`, `short.md`), else the `SKILL.md` and the step numbers. Do not
+   retype the steps.
 3. What it reads and what it writes, as file names.
 4. What it must not decide (the list below).
 5. What to send back (the next section).
@@ -119,13 +120,22 @@ publish, the thumbnails, the upload text and the Short. Two agents never write t
 
 ## Tokens, with or without agents
 
-- **One full read of the transcript**, by the design tier. After that, work from `work/resolved.json` printed
-  as `m:ss section first-words`, which is the cut and a fraction of the length.
-- **Sheets, not frames.** One contact sheet answers what twelve stills would. Open a single frame only to read
-  a coordinate or to check one blur.
-- **Tool output goes to a file** in `work/` when it is long (`ffmpeg -hide_banner -loglevel error`, a scan's
-  listing); read the lines that matter.
+- **Let the tools do the rounds.** `cutlist.py check` is the whole verify round in one call; `screen_text.py
+  audit` is the whole search for personal details, with its control and its dense re-reads. Both answer in a
+  few lines and keep the rest in a file in `work/`. Run the single steps by hand only to look closer at
+  something they flagged.
+- **One full read of the transcript**, by the design tier. After that, work from the cut list:
+  `cutlist.py list work/resolved.json` (add `--text` for everything said). Do not open `resolved.json`, a
+  transcript's JSON or a text dump as a file.
+- **Pictures from `frames.py`**, which makes them at a size that is cheap to read: `sheet` for one page of
+  frames with their times, `still --grid` to take coordinates, `boxes` for each blur cropped to itself at
+  full sharpness. Do not open whole frames to check one small thing.
+- **Tool output goes to a file** in `work/` when it is long (`ffmpeg -hide_banner -loglevel error`); read the
+  lines that matter.
 - **The profile once a session**, in the short form. `--json` only for a setting the short form does not show.
+- **Each reader its own file.** A skill's `SKILL.md` holds the decisions and the order of work; the mechanics
+  of a step that is handed over are in a file beside it (`cut.md`, `thumbnails.md`, `short.md`). A brief names
+  that file, and the agent reads it instead of the whole skill.
 - **Renders run in the background** and report when they finish; do not poll them.
-- **Redlines change the paper edit.** Edit the keeps and run again from the resolve step; do not plan the video
+- **Redlines change the paper edit.** Edit the keeps and run again from the check; do not plan the video
   again from the transcript. A redline that changes what the video is about goes back to the design tier.

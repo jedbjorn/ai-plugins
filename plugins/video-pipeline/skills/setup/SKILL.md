@@ -83,7 +83,9 @@ python3 $P/channel.py init <workspace>      # writes channel.json and brand/ fro
 
 ### 3. Who (round one)
 
-Channel name; the presenter's name as it should appear; one line on what the channel covers; language spoken;
+Channel name; the presenter's name as it should appear; one line on what the channel covers; language spoken
+(the pipeline is English only for now: if they record in another language or their screen is in one, say that
+it has not been run that way before going on);
 a site if there is one; where the videos go (YouTube, Shorts, others). These fill `channel` and
 `publish.platforms`.
 

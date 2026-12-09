@@ -73,8 +73,8 @@ design work still applies.
 |---|---|---|
 | 1 the copy and its scan | this session | a few commands on a dump that exists |
 | 2 chapters; 4 each thumbnail's idea, headline and moment; 5 the upload text; 6 the Short's line and beats | **`design`**, in one pass | reads the cut's text once from `work/resolved.json`; writes `youtube.txt` and `edit/reel.json`, sends back the thumbnail specs |
-| 4 crops and renders of the thumbnails | one `bulk` agent | gets the specs; sends back the files and what collided or could not be read |
-| 6 stills, crop coordinates, render, verify, scan, cover | one `bulk` agent, beside the thumbnails | fills the crops into `edit/reel.json`; changes no beat or wording |
+| 4 crops and renders of the thumbnails | one `bulk` agent | follows `thumbnails.md`; gets the specs; sends back the files and what collided or could not be read |
+| 6 stills, crop coordinates, render, verify, scan, cover | one `bulk` agent, beside the thumbnails | follows `short.md`; fills the crops into `edit/reel.json`; changes no beat or wording |
 | 3 the headshot; 7 the review; 8 every deletion | this session | the owner's picks and `tidy.py --apply` are never handed over |
 
 ## Steps
@@ -83,24 +83,31 @@ design work still applies.
 
 Copy the approved cut to `published/YYYY-MM-<slug>/<slug>.mp4`. Record its length and size (`ffprobe`).
 
-Check the copy, not the working file, for personal details. Use the profile's `hide` and `ask` patterns and
-any the project README adds, and always a control pattern that is certainly on screen, so a clean result means something:
+Check the copy, not the working file, for personal details:
 
 ```sh
-python3 $P/screen_text.py read  published/.../<slug>.mp4 work/screen-text-published.json --ignore X:Y:W:H   # facecam corner
-python3 $P/screen_text.py find  work/screen-text-published.json --pattern '...' --pattern '...'             # expect 0 stretches
-python3 $P/screen_text.py find  work/screen-text-published.json --pattern 'a phrase on screen' --expect-hits  # the control
+python3 $P/screen_text.py audit published/.../<slug>.mp4 --expect clean --workdir work
 ```
+
+It takes the `hide` and `ask` patterns, the facecam corner and the screen language from the profile (add any
+the project README names with `--pattern`), reads the file, and chooses a control phrase that is certainly on
+screen, so a clean result means something. The answer is its `RESULT` line: `CLEAN`, with the control found.
 
 If anything is found, stop and fix the working copy (`mask.py`), re-render the cut, and start this step again.
 Do not blur the published file directly.
 
 ### 2. Chapter times
 
-Take them from `work/resolved.json`: every keep has `section`, `out_start` (seconds in the cut) and `text`.
-Print them as `m:ss section first-words`, then choose 12 to 22 moments a viewer would jump to. A section's
-first keep is a chapter; add one inside a long section where the subject changes. Name chapters by what the
-viewer gets, not by the section label ("Why it types like a person", not "Slow on purpose").
+Take them from the cut list, which is the cut as text and far shorter than the transcript:
+
+```sh
+python3 $P/cutlist.py list work/resolved.json              # m:ss  section  first words, one line per keep
+python3 $P/cutlist.py list work/resolved.json --text       # the same with everything said; read once, for steps 2, 4, 5 and 6
+```
+
+Choose 12 to 22 moments a viewer would jump to. A section's first keep is a chapter; add one inside a long
+section where the subject changes. Name chapters by what the viewer gets, not by the section label ("Why it
+types like a person", not "Slow on purpose").
 
 YouTube needs the first line to be `0:00`, at least three chapters, each 10 seconds or longer, no blank lines.
 
@@ -116,31 +123,18 @@ thumbnails wait for the headshot.
 
 ### 4. The thumbnails
 
-Make `publish.thumbnails.options` of them. All use the brand's layout (`thumbnail.layout` in the brand file;
-`thumbnail.py` picks it up when `--layout` is left out), so the user chooses between ideas, not between
-layouts: they differ in headline and graphic. The layouts and what each wants are at the top of `thumbnail.py`.
-For the `card` layout (short title on the left, one graphic as a tilted card on the right, the face in a circle
-over the card's lower corner):
+Make `publish.thumbnails.options` of them. All use the brand's layout (`thumbnail.layout` in the brand file),
+so the user chooses between ideas, not between layouts: they differ in headline and graphic. Decide for each:
 
-```sh
-python3 $P/thumbnail.py $B thumbnails/thumb-a-<word>.jpg \
-    --image work/thumb/card-a.png --image thumbnails/headshot.jpg \
-    --pill "PRODUCT · PLATFORM" --line "First line" --line "b:second line." \
-    --sub "A short line under it" --chips "ONE / TWO / THREE"
-```
-
-- **Headline**: two lines, about three words each, the second in the brand's highlight colour (`b:` prefix). One idea per
+- **Headline**: two lines, about three words each, the second in the brand's highlight colour. One idea per
   thumbnail: what it is, what is surprising about it, why it matters. Use the user's own phrases from the video
   where one fits. It should not repeat the video title word for word.
-- **Graphic**: a crop of the recording that shows the idea at a glance. Crop 4:5 (for example 400x500), tight
-  enough that its largest text is readable when the thumbnail is 320 px wide. Take it **from the blurred working
-  copy**, not from the original clips, and choose a moment without the mouse pointer over the subject. A number
-  or one strong UI element beats a full window.
-- **Sub**: at most about 26 characters at the default size, or it runs under the card. **Pill**: product and
-  platform. **Chips**: three related names or facts.
-- Look at them together, at full size and scaled to 320 px wide. Fix anything that collides or cannot be read.
+- **Graphic**: the moment of the recording that shows the idea at a glance, as a time and what to crop to. A
+  number or one strong UI element beats a full window.
+- **Sub**: at most about 26 characters. **Pill**: product and platform. **Chips**: three related names or facts.
 
-Copy them to the published folder. Do not pick for the user; say which you would choose and why.
+Rendering them (the crops, the command, the layouts, the check at 320 px) is in `thumbnails.md` beside this
+file; whoever renders them reads it. Do not pick for the user; say which you would choose and why.
 
 **When the user has chosen**, delete the thumbnails they did not choose, in `thumbnails/` and in the published
 folder, with the graphics cropped only for those. Update the `THUMBNAIL` block of the upload text to the one
@@ -179,27 +173,17 @@ Rules for what is written:
 ### 6. The Short
 
 Only when `publish.short.make` is true. One idea from the video, `publish.short.seconds` long, in the user's
-words. Read the transcript for the strongest line
-and open with it, even if it comes late in the video; then the request or problem, one or two facts, the result,
-and a closing card that points to the long video. Five to seven beats.
+words. Read the cut's text for the strongest line and open with it, even if it comes late in the video; then
+the request or problem, one or two facts, the result, and a closing card that points to the long video. Five
+to seven beats.
 
-Make the folder with `channel.py video <project> <slug>-short` and write its `edit/reel.json` (format: the top of `vertical.py`, and the newest `reel.json` in
-any project; paths in it are relative to the Short's folder, not to `edit/`). `source` is the **blurred working copy**; `transcript` and `audio` are the video folder's;
-`facecam` and `avoid` come from the profile's facecam box. Then:
-
-1. Pull stills with a 200 px grid for each moment to show and read the crop coordinates off them.
-2. `python3 $P/vertical.py edit/reel.json work/<slug>-short.mp4 --brand $B --workdir work` (add `--guides` for a
-   first look at where phone UI covers the frame).
-3. Look at a sheet of 12 frames from the result: each label readable, captions clear of the picture's key
-   content, the facecam not over the subject.
-4. Check the speech: extract the audio, `transcribe.py`, `verify_cut.py work/<slug>-short.mp4.resolved.json ...`.
-   Fix every flagged cut (see Problems below) and render again.
-5. Scan its on-screen text as in step 1 (`--fps 6`), with a control.
-6. Cover: `vertical.py edit/reel.json ... --only 1 --no-captions`, then one frame from it as `cover.jpg`.
-7. Copy the Short and the cover to `published/YYYY-MM-<slug>-short/` and write `youtube-short.txt`: `FILE`,
-   `TITLE`, `ALTERNATIVES`, `DESCRIPTION` (three sentences, `[PASTE LINK TO THE LONG VIDEO]`, links, `#Shorts`
-   first among the hashtags), `WHEN POSTING` (upload the long video first, set it as the related video, anything
-   a sharp viewer may spot).
+Make the folder with `channel.py video <project> <slug>-short` and write the beats into its `edit/reel.json`
+(format: the top of `vertical.py`, and the newest `reel.json` in any project): the lines said, the captions,
+the labels and the closing card. Building it from there (stills, crops, render, the checks, the cover, the
+published copy) is in `short.md` beside this file; whoever builds it reads it. Then write `youtube-short.txt`:
+`FILE`, `TITLE`, `ALTERNATIVES`, `DESCRIPTION` (three sentences, `[PASTE LINK TO THE LONG VIDEO]`, links,
+`#Shorts` first among the hashtags), `WHEN POSTING` (upload the long video first, set it as the related video,
+anything a sharp viewer may spot).
 
 ### 7. Finish
 
@@ -232,17 +216,7 @@ python3 $P/tidy.py <video folder> <the Short's folder> --approved rough-cut-vN.m
 
 ## Problems seen before
 
-- **A caption's word count must equal the spoken words** of its `say` line; `vertical.py` stops otherwise. If a
-  word should be in the caption, put it in the `from` phrase.
-- **Whisper mistimes a word that follows a long silence** (an "oh" placed 1.5 s early). When `verify_cut.py`
-  reports a leaked or clipped word and `cutlist.py inspect` shows no quiet gap, print the loudness of
-  `work/audio.wav` in 20 to 40 ms steps around the cut, find the dip between words, and pin `start_at`/`end_at`
-  there. A stray word at the very start of the Short can be confirmed by transcribing from two or three later
-  start points.
-- **A crop that leaves the frame** stops the render with the offending numbers; move its centre.
 - **Blur boxes** must be made by `mask.py` (it blurs in RGB; blurring small boxes in YUV leaves green streaks).
-  After any change to the boxes, re-read the working copy at 30 frames a second around each box's start and end:
-  three frames a second can miss a detail that is on screen for a few frames.
-- **`ffmpeg -vsync`** is gone in current builds; use `-fps_mode passthrough` with `select` and `tile`.
-- **Contact-sheet times** are unreliable when `drawtext` follows `fps`; take times from the transcript.
-- Long renders run in the background; the stills, the upload text and the Short's spec can be prepared meanwhile.
+  After any change to the boxes, run the `redact` skill's step 5 again on the working copy.
+- **Do not blur a published file.** Fix the working copy, render again, copy again.
+- Problems with thumbnails are in `thumbnails.md`, with the Short in `short.md`.
