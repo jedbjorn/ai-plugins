@@ -58,6 +58,22 @@ python3 $P/channel.py video <project> <slug>    # a new video in it: content/YYY
   obvious from the footage, ask; everything else has a default.
 - Write the README as you go, not at the end: the next session starts from it.
 
+## Who does what
+
+The profile names two tiers of model (the `agents` row of `channel.py show`). The same row gives the path of
+`delegation.md`, the rules for handing work to an agent: which tier you are, what a brief holds, what comes
+back, what a bulk agent must not decide. Read it before the first hand-over. Hand the work over as
+the table says. With `delegate` off, do the steps in order yourself; the question it sets for design work
+still applies.
+
+| Steps | Who | Hand-over |
+|---|---|---|
+| 1, 2 intake, transcription | this session | a few commands; not worth an agent |
+| 3 redaction | one `bulk` agent | started as soon as the footage is in; runs beside step 4 |
+| 4 paper edit and its notes, and the lines for the title and chapter cards | **`design`** | the one full read of the transcript; sends back the two files and the card lines |
+| 5 to 7 resolve, render, verify, graphics, overlays, the page, the checks | one `bulk` agent, start to finish | gets the card lines; sends back the cut, the pins it made, each check's numbers |
+| 7 the review, the owner's redlines; 8 approval and deleting | this session | a redline that changes what is kept or said goes to `design`; the re-render to `bulk` |
+
 ## Steps
 
 ### 1. Take in the footage

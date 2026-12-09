@@ -185,6 +185,15 @@ when the owner says so.
 - Links that go under every video (`publish.links`).
 - Whether each video gets a vertical Short, and how long (`publish.short`).
 - The pipeline produces files and never uploads; `publish.upload` stays `by hand`.
+- Which models do the work (`working.agents`). Explain the two tiers in a sentence each: `design` decides what
+  is kept, the order and every word a viewer reads; `bulk` runs the tools until the checks pass. Ask which
+  model families they want for each, in order of preference; they may name models from more than one provider,
+  and a session uses the first one available, so the last entries are fallbacks. The top models cost the most:
+  an owner who wants to spend less, or has one provider only, moves a cheaper model up or takes the dearer
+  one off the `design` list. Write down what they chose. Agents run at high thinking
+  (`effort`), which is the package's recommendation; change it only if they ask. Ask whether the main chat
+  should hand work to agents at all (`delegate`). The starter lists are examples, not a decision. The rules the skills follow are in
+  `delegation.md` in the package.
 
 ### 9. The first project, and how work flows
 

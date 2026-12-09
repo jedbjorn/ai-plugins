@@ -19,6 +19,7 @@ video-pipeline/
 │   ├── redact/     read the screen's text, blur personal details in one working copy, prove it
 │   ├── headshot/   between draft and publish: the owner gives a timestamp and picks their thumbnail photo
 │   └── publish/    approved cut -> published folder: video, thumbnails, upload text, Short and cover
+├── delegation.md   which model does which work, and how a session hands work to agents
 ├── tools/          the programs the skills run; each has its usage at the top of the file
 ├── templates/      the starter channel.json, brand kit and project README that setup copies and then replaces
 └── LICENSE         Apache 2.0
@@ -52,7 +53,8 @@ Both sit in the owner's workspace, the folder that holds their video projects, n
 below it): the channel and presenter, the language, where the brand file is, the facecam corner and the
 microphone track, names the transcriber should know and how it mishears them, what must never be on screen
 (`privacy.hide`), what to flag and ask about, how many thumbnails to offer, how descriptions should sound, the
-links under every video, and whether a Short is made and how long.
+links under every video, whether a Short is made and how long, and which models do the design and the bulk
+work.
 
 **`brand/brand.json`**, the look, is what every graphics tool takes as its first argument:
 
@@ -119,6 +121,24 @@ folder must stay whole. Then run the setup skill in the folder that will hold th
 
 `channel.py project NAME` and `channel.py video PROJECT SLUG` make these folders. Paths written inside the
 files in `edit/` are relative to the video folder, so a spec reads the same wherever it is kept.
+
+## Models and agents
+
+The skills sort their steps into two tiers, and the owner's profile says which models serve each
+(`working.agents`), by family name and across providers:
+
+- **design**: what is kept and in what order, the outline, every word a viewer reads, judgement calls. One
+  full read of the transcript happens here.
+- **bulk**: running the tools until the checks pass (the redaction scans, the verify loop, renders, crops).
+
+The main chat can be any model. Each list is in order of preference, later entries being fallbacks. If the
+main chat is the first design model the session can use, it designs in the conversation and hands bulk jobs to
+agents; otherwise it hands the design work up and the bulk work down. The top models cost the most, so the
+last design entry is a cheaper model from each provider; an owner who wants to spend less moves it up. Where
+no listed design model is available, the session asks the owner before designing with another. Agents run at high thinking (`effort`), are briefed with paths, not contents,
+and answer in ten lines with each check's numbers; a tool, not a second model, proves bulk work.
+`delegation.md` has the rules, and each skill has a "Who does what" table. Set `delegate` to false to have one
+session do everything.
 
 ## Speech and screen reading
 

@@ -20,6 +20,15 @@ Run the commands from the video folder (`content/YYYY-MM-<slug>/`): the box list
 the text dumps and the working copy in `work/`.
 The project's `README.md` lists what earlier videos in the project had to cover.
 
+## Who does what
+
+All of this skill is `bulk` work (the `agents` row of `channel.py show`; the rules are in `delegation.md`,
+whose path is on that row): much tool output to read, and a tool proves every result. One agent runs steps 1
+to 7 and sends back the boxes it made, each scan's numbers with its control, and the decisions for the owner
+with a time and a still's path each. It does not settle an `ask` match and does not write the project
+`README.md`; the session that talks to the owner does both, and runs the last search of step 6 itself on any
+file about to be shown or published.
+
 ## Steps
 
 ### 1. Read the screen

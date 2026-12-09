@@ -1,6 +1,6 @@
 {
   "name": "video-pipeline",
   "description": "Turn raw footage into a draft video from its transcript, hide personal details on screen, and package the release (thumbnails, upload text, a vertical Short) in the owner's own brand and voice. Starts with a setup skill that builds the brand kit, the channel profile and the folder structure.",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "license": "Apache-2.0"
 }

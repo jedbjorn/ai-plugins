@@ -62,6 +62,21 @@ folder under any project's `published/` is the model for format, and `publish.de
 names the model for tone: read them before writing new text. On a first release there is no model; follow
 step 5 and the profile's `voice`.
 
+## Who does what
+
+The profile names two tiers of model (the `agents` row of `channel.py show`). The same row gives the path of
+`delegation.md`, the rules for handing work to an agent; read it before the first hand-over, and hand the
+work over as the table says. With `delegate` off, do the steps in order yourself; the question it sets for
+design work still applies.
+
+| Steps | Who | Hand-over |
+|---|---|---|
+| 1 the copy and its scan | this session | a few commands on a dump that exists |
+| 2 chapters; 4 each thumbnail's idea, headline and moment; 5 the upload text; 6 the Short's line and beats | **`design`**, in one pass | reads the cut's text once from `work/resolved.json`; writes `youtube.txt` and `edit/reel.json`, sends back the thumbnail specs |
+| 4 crops and renders of the thumbnails | one `bulk` agent | gets the specs; sends back the files and what collided or could not be read |
+| 6 stills, crop coordinates, render, verify, scan, cover | one `bulk` agent, beside the thumbnails | fills the crops into `edit/reel.json`; changes no beat or wording |
+| 3 the headshot; 7 the review; 8 every deletion | this session | the owner's picks and `tidy.py --apply` are never handed over |
+
 ## Steps
 
 ### 1. The video

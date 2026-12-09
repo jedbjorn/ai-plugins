@@ -251,6 +251,13 @@ def show(a):
     short = pub.get("short") or {}
     rows += [("platforms", ", ".join(pub.get("platforms", [])) + f"   upload {pub.get('upload', 'by hand')}, review {pub.get('review', '')}"),
              ("short", f"{short.get('seconds', ['', ''])[0]} to {short.get('seconds', ['', ''])[1]} s" if short.get("make") else "none")]
+    ag = (ch.get("working") or {}).get("agents")
+    rules = os.path.normpath(os.path.join(HERE, "..", "delegation.md"))
+    if not ag:
+        rows += [("agents", f"not set (working.agents): this session does every step; the tiers are explained in {rules}")]
+    else:
+        rows += [("agents", f"design: {', '.join(ag.get('design', [])) or '(none)'}   bulk: {', '.join(ag.get('bulk', [])) or '(none)'}   "
+                            f"effort: {ag.get('effort', 'high')}   delegate {'on' if ag.get('delegate', True) else 'off'}   rules: {rules}")]
     for k, v in rows:
         print(f"{k:10} {v}")
     for p in problems:
