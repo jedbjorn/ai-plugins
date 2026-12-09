@@ -1,0 +1,13 @@
+{
+  "name": "ai-plugins",
+  "owner": {
+    "name": "jedbjorn"
+  },
+  "description": "Open-source plugins for Claude Code.",
+  "plugins": [
+    {
+      "name": "video-pipeline",
+      "source": "./plugins/video-pipeline"
+    }
+  ]
+}

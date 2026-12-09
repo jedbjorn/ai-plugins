@@ -1,0 +1,166 @@
+# video-pipeline
+
+Cut a long talking recording into a video from its transcript, hide personal details that are on screen, and
+package the release (thumbnails, upload text with chapters, a vertical Short), in the owner's own look and
+voice. It is a set of five Claude Code skills and the command-line tools they drive.
+
+Nothing in the package belongs to one person. The look and the habits live in two files in the owner's own
+folder, and the first skill writes them.
+
+## What is in it
+
+```
+video-pipeline/
+├── .claude-plugin/plugin.json
+├── skills/
+│   ├── setup/      first run: programs, brand kit, channel profile, a specimen sheet of every graphic
+│   ├── draft/      raw footage -> transcript -> paper edit -> verified cut -> cards and b-roll -> review page
+│   │   └── lessons.md    notes from past edits, by run
+│   ├── redact/     read the screen's text, blur personal details in one working copy, prove it
+│   ├── headshot/   between draft and publish: the owner gives a timestamp and picks their thumbnail photo
+│   └── publish/    approved cut -> published folder: video, thumbnails, upload text, Short and cover
+├── tools/          the programs the skills run; each has its usage at the top of the file
+├── templates/      the starter channel.json, brand kit and project README that setup copies and then replaces
+└── LICENSE         Apache 2.0
+```
+
+| Tool | What it does |
+|---|---|
+| `channel.py` | `check` the programs, `init` a workspace, `show` the profile as resolved, draw the `specimen`, make a `project` or a `video` folder |
+| `kit.py` | Reads a brand file for the graphics tools: roles to colours, fonts, mark, type habits, defaults |
+| `transcribe.py` | Speech to text with word times (faster-whisper on CPU) |
+| `cutlist.py` | Paper edit (phrases to keep) to exact cut points, and the render; `inspect` a cut |
+| `verify_cut.py` | Compares a re-transcription of the cut with what was meant |
+| `overlay.py` | B-roll, chapter cards and callouts over the cut; keeps the voice and the facecam |
+| `paper_edit_html.py` | The review page: what is in, what is out and why, what needs a decision |
+| `screen_text.py` | Reads on-screen text with positions; finds patterns; writes blur boxes |
+| `mask.py` | Blurs a list of boxes into the working copy |
+| `title_card.py`, `lower_third.py`, `callout.py` | Title and chapter cards, clip labels, on-screen notes |
+| `headshots.py` | `grab` three frames a second from a timestamp onto one numbered sheet; `pick` one and delete the rest |
+| `thumbnail.py` | 1280x720 thumbnail in one of four layouts |
+| `vertical.py` | A 1080x1920 Short from the same recording and transcript, with captions |
+| `tidy.py` | Lists, and with `--apply` deletes, what a video folder no longer needs |
+
+Needs `ffmpeg`, `rsvg-convert`, ImageMagick, fontconfig, Python 3.10 or newer with Pillow; `tesseract` for the
+redaction checks and `uv` for transcription. `python3 tools/channel.py check` lists what is missing.
+
+## The two files that make it yours
+
+Both sit in the owner's workspace, the folder that holds their video projects, not in this package.
+
+**`channel.json`**, the profile, is what the skills read first (`channel.py show` finds it from any folder
+below it): the channel and presenter, the language, where the brand file is, the facecam corner and the
+microphone track, names the transcriber should know and how it mishears them, what must never be on screen
+(`privacy.hide`), what to flag and ask about, how many thumbnails to offer, how descriptions should sound, the
+links under every video, and whether a Short is made and how long.
+
+**`brand/brand.json`**, the look, is what every graphics tool takes as its first argument:
+
+- `colors` is the brand's palette under its own names; `roles` says which colour does which job
+  (`background`, `text`, `accent`, `highlight`, `surface`, `thumbnail_headline`, `caption`, `caption_edge`,
+  `caption_highlight`).
+  The tools only know roles.
+- `fonts` names a family for `display`, `body` and `label`; `fonts.conf` makes the files in `brand/fonts/`
+  visible without installing them. `mark` is an SVG, or `null`.
+- `type` holds habits: labels in capitals or as written, a slash before labels or not, the separator between
+  facts, emphasis in italic or plain.
+- `cards` sets how long title and chapter cards stay and whether they have sound; `thumbnail` sets the layout
+  every thumbnail uses, its tilt and its headline face.
+
+Change a value, run `python3 tools/channel.py specimen brand/brand.json brand/specimen`, and look.
+The `setup` skill explains every key and builds both files with the owner.
+
+## Installing
+
+From the `ai-plugins` marketplace on GitHub, in a Claude Code session (skills: `/video-pipeline:setup`, `:draft`,
+`:redact`, `:headshot`, `:publish`):
+
+```
+/plugin marketplace add jedbjorn/ai-plugins
+/plugin install video-pipeline@ai-plugins
+```
+
+Or as a plugin from a local copy, for one session or to try it:
+
+```sh
+claude --plugin-dir /path/to/video-pipeline      # skills: /video-pipeline:setup, :draft, :redact, :headshot, :publish
+claude plugin validate /path/to/video-pipeline
+```
+
+Or link the skills into one workspace, where they appear as `/setup`, `/draft`, `/redact`, `/headshot` and `/publish`:
+
+```sh
+mkdir -p .claude/skills && for s in setup draft redact headshot publish; do ln -s /path/to/video-pipeline/skills/$s .claude/skills/$s; done
+```
+
+Any way the skills find the tools beside themselves (`${CLAUDE_SKILL_DIR}/../../tools`), so the package
+folder must stay whole. Then run the setup skill in the folder that will hold the projects.
+
+## The order of work
+
+1. **setup**, once: brand kit, profile, specimen approved, first project folder made.
+2. **draft**, per recording: point it at raw footage. It calls on **redact** before the first cut when the
+   footage shows a screen.
+3. **headshot**, per draft: the owner watches the draft and gives a timestamp; they get three frames a second
+   for fifteen seconds from there on one numbered sheet and pick one. It goes on every thumbnail option.
+4. **publish**, per approved draft. Files only; the owner uploads by hand.
+
+```
+<workspace>/channel.json, brand/
+<workspace>/<project>/
+    source/                      raw footage as it arrived, never edited
+    assets/graphics/             cards and clips made for reuse
+    content/YYYY-MM-<slug>/      the draft: paper-edit.html and rough-cut-vN.mp4 at the top for the owner;
+        edit/                    the edit as data (every JSON file and script), kept out of the way
+        work/                    intermediates that can be made again
+    published/YYYY-MM-<slug>/    what goes online
+    README.md                    build commands, what is blurred, transcript spellings
+```
+
+`channel.py project NAME` and `channel.py video PROJECT SLUG` make these folders. Paths written inside the
+files in `edit/` are relative to the video folder, so a spec reads the same wherever it is kept.
+
+## Speech and screen reading
+
+Two programs do the pipeline's reading. Both run on the owner's machine; nothing is sent anywhere.
+
+- **Speech to text** is faster-whisper (`transcribe.py`), run through `uv` so nothing is installed by hand, on
+  the CPU. It gives every word a start and an end time, which is what lets an edit be written as phrases. It is
+  used three times per video: on the recording, on each rendered cut to prove the cut says what was meant
+  (`verify_cut.py`), and on the Short. The model (`recording.transcribe.model`, default `large-v3-turbo`) is
+  downloaded on first use into the Hugging Face cache in the home folder, about 1.6 GB, once.
+- **Screen reading** is tesseract (`screen_text.py`). It reads the text on screen three times a second with
+  positions, so personal details can be searched for by pattern, boxed and blurred, and so a clean result can be
+  proved on the working copy, the cut and the published file. It needs the language data for the screen's
+  language (`recording.screen_language`).
+
+`python3 tools/channel.py check --deep` reads a test clip with the screen reader and reports whether the
+speech model is downloaded.
+
+## Disk space
+
+A draft of a forty-minute recording leaves two to three gigabytes of intermediates. The rule the skills follow:
+an option that is not chosen is deleted when the choice is made (headshot candidates, thumbnails, superseded
+cuts), and once a release is accepted `tidy.py --published --apply` clears everything in `work/` that can be made
+again, and the cut in the video folder when it is byte-for-byte the published file. What stays is small: `edit/`,
+the review page, the transcript, the headshot and the chosen thumbnail. `source/` and `published/` are never
+touched.
+
+## By hand
+
+The skills are the documentation of the workflow; the tools also run on their own.
+
+```sh
+P=/path/to/video-pipeline/tools; B=/path/to/workspace/brand/brand.json
+ffmpeg -i recording.mp4 -map 0:a:0 -ac 1 -ar 16000 work/audio.wav
+uv run --python 3.12 --with faster-whisper $P/transcribe.py work/audio.wav work --prompt "names, jargon"
+python3 $P/cutlist.py resolve work/transcript.json edit/paper-edit.json work/resolved.json --audio work/audio.wav
+python3 $P/cutlist.py render  work/resolved.json recording.mp4 work/cut.mp4
+python3 $P/title_card.py $B title.mp4 --eyebrow "…" --line "A title." --line "i:Its second line."
+python3 $P/thumbnail.py $B thumb.jpg --image picture.png --image face.jpg --line "Short headline" --line "b:second line."
+python3 $P/vertical.py edit/reel.json work/short.mp4 --brand $B --guides
+```
+
+## Licence
+
+Apache 2.0; see `LICENSE`.
