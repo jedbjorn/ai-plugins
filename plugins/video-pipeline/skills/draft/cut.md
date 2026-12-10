@@ -46,12 +46,21 @@ python3 "$P"/callout.py "$B" ../../assets/graphics/callout.mov --eyebrow "Correc
 A callout's `from` is a tenth of a second before the word it answers; where it sits and which edge it comes
 from are `--pos` and `--from` (the top of `callout.py`), clear of the facecam and of what is being shown.
 
+When the video has a montage or b-roll made from other people's clips (the `clips` skill), build those
+first as `../clips/build.md` says. Its b-roll step writes its items into `edit/overlays.json` ahead of whatever
+is listed there and leaves the cards and callouts alone, so add graphics to that file, do not replace it. The
+montage and its quiet card are inserts in the paper edit; the check in step 5 reports the montage's own
+speech as leaked words at that insert, which is expected and not pinned.
+
 List the graphics with any b-roll in `edit/overlays.json` (format: `overlay.py`; times are in the recording)
 and render:
 
 ```sh
 python3 "$P"/overlay.py work/resolved.json work/cut.mp4 edit/overlays.json rough-cut-v1.mp4 --facecam W:H:X:Y
 ```
+
+The camera corner can change size part-way through a recording. Check a still from late in the recording against
+the profile's box; where it differs, give those overlays their own box (`"facecam": "W:H:X:Y"`) instead of `true`.
 
 ## 7. The review page and the checks
 

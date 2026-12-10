@@ -10,7 +10,8 @@ paper edit use; they are converted to positions in the cut through RESOLVED.json
      "section": "Opus",                 # optional: only look in this section (needed when a line is used twice)
      "keep": 18,                        # optional: or pin to one keep by its number
      "align": "end",                    # "end": clip finishes as the overlay ends; "start"; or seconds in
-     "facecam": true,                   # put the facecam corner back on top
+     "facecam": true,                   # put the facecam corner back on top (the --facecam box), or
+                                        # "W:H:X:Y" for this overlay's own box (the corner moved mid-recording)
      "alpha": true,                     # the clip has transparency (a chapter card from title_card.py --overlay)
      "sound": "brand/audio/accent.wav", "sound_gain": 0.5}   # mix a short sound in as the overlay starts
 A top-level facecam box comes from --facecam W:H:X:Y (pixels in the cut's frame).
@@ -62,7 +63,13 @@ def main():
             if o.get(key):
                 o[key] = os.path.normpath(os.path.join(base, o[key]))
     inputs, chains, last, face_windows, report, sounds = ["-i", a.cut], [], "base", [], [], []
-    chains.append("[0:v]split=2[base][fcsrc]" if a.facecam else "[0:v]null[base]")
+    boxes = sorted({o["facecam"] for o in overlays if isinstance(o.get("facecam"), str)})
+    if any(o.get("facecam") is True for o in overlays) and not a.facecam:
+        sys.exit("an overlay has facecam: true but no --facecam box was given")
+    if a.facecam:
+        boxes = sorted(set(boxes) | {a.facecam})
+    chains.append(f"[0:v]split={len(boxes) + 1}[base]" + "".join(f"[fcsrc{j}]" for j in range(len(boxes)))
+                  if boxes else "[0:v]null[base]")
     for i, o in enumerate(overlays, 1):
         t0 = out_time(resolved["keeps"], o["from"], o.get("keep"), o.get("section"))
         t1 = out_time(resolved["keeps"], o["to"], o.get("keep_to", o.get("keep")), o.get("section"))
@@ -81,15 +88,18 @@ def main():
             sounds.append((o["sound"], t0, float(o.get("sound_gain", 1.0))))
         last = f"v{i}"
         if o.get("facecam"):
-            face_windows.append(f"between(t,{t0:.3f},{t1:.3f})")
+            box = o["facecam"] if isinstance(o["facecam"], str) else a.facecam
+            face_windows.append((box, f"between(t,{t0:.3f},{t1:.3f})"))
         report.append(dict(clip=os.path.relpath(o["clip"], base), out_from=round(t0, 2), out_to=round(t1, 2), seconds=round(dur, 2)))
-    if a.facecam and face_windows:
-        w, h, x, y = a.facecam.split(":")
-        chains.append(f"[fcsrc]crop={w}:{h}:{x}:{y}[face]")
-        chains.append(f"[{last}][face]overlay={x}:{y}:enable='{'+'.join(face_windows)}'[vout]")
-        last = "vout"
-    elif a.facecam:
-        chains.append("[fcsrc]nullsink")
+    for j, box in enumerate(boxes):
+        windows = [win for b, win in face_windows if b == box]
+        if not windows:
+            chains.append(f"[fcsrc{j}]nullsink")
+            continue
+        w, h, x, y = box.split(":")
+        chains.append(f"[fcsrc{j}]crop={w}:{h}:{x}:{y}[face{j}]")
+        chains.append(f"[{last}][face{j}]overlay={x}:{y}:enable='{'+'.join(windows)}'[vf{j}]")
+        last = f"vf{j}"
     chains.append(f"[{last}]format=yuv420p[final]")
     audio = ["-map", "0:a", "-c:a", "copy"]
     if sounds:  # mix short sounds in at their overlay's start; the commentary keeps its level

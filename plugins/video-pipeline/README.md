@@ -2,7 +2,8 @@
 
 Cut a long talking recording into a video from its transcript, hide personal details that are on screen, and
 package the release (thumbnails, upload text with chapters, a vertical Short), in the owner's own look and
-voice. It is a set of five Claude Code skills and the command-line tools they drive.
+voice. On request it also opens a video with a montage of internet clips and lays news clips and headline
+screenshots over the sections. It is a set of six Claude Code skills and the command-line tools they drive.
 
 **English only for now.** It is built and tested on recordings spoken in English with an English screen. The
 profile has settings for the spoken language and the screen's language, but other languages have not been
@@ -21,6 +22,8 @@ video-pipeline/
 │   ├── draft/      raw footage -> transcript -> paper edit -> verified cut -> cards and b-roll -> review page
 │   │   ├── cut.md        steps 5 to 7 (the cut, the graphics, the checks), for whoever builds the draft
 │   │   └── lessons.md    notes from past edits, by run
+│   ├── clips/      optional: a montage of internet clips to open the video, b-roll from clips and page screenshots
+│   │   └── build.md      fetching, re-timing from the words, building and placing, for whoever builds them
 │   ├── redact/     read the screen's text, blur personal details in one working copy, prove it
 │   ├── headshot/   between draft and publish: the owner gives a timestamp and picks their thumbnail photo
 │   └── publish/    approved cut -> published folder: video, thumbnails, upload text, Short and cover
@@ -41,6 +44,11 @@ video-pipeline/
 | `verify_cut.py` | Compares a re-transcription of the cut with what was meant |
 | `overlay.py` | B-roll, chapter cards and callouts over the cut; keeps the voice and the facecam |
 | `paper_edit_html.py` | The review page: what is in, what is out and why, what needs a decision |
+| `clips_fetch.py` | `look` at a video's listing and captions; `fetch` only the seconds a plan asks for (yt-dlp) and screenshots of pages, into a manifest; print the `credits` |
+| `clips_words.py` | Re-times each fetched clip from a word-by-word transcript of it, because caption times are rough; `pin` one by hand |
+| `montage.py` | Lays a plan out on a `timeline`, `build`s the montage (clips that pile up, one sound mix, a hard cut at the end), measures a `level` |
+| `broll.py` | `build`s silent b-roll clips from fetched clips and stills (lower-third labels, a slow push-in, a picture-in-picture card) into `overlays.json`; `check`s where they lie |
+| `quiet_card.py` | The silent card after a montage: one line, then a second that arrives beneath it |
 | `screen_text.py` | Reads on-screen text with positions; finds patterns; writes blur boxes; `audit` runs the whole search for the profile's patterns with a control and dense re-reads |
 | `frames.py` | Pictures sized to be cheap to read: a `sheet` of frames with their times, a `still` with a pixel grid, each blur box cropped to itself (`boxes`) |
 | `mask.py` | Blurs a list of boxes into the working copy |
@@ -51,7 +59,8 @@ video-pipeline/
 | `tidy.py` | Lists, and with `--apply` deletes, what a video folder no longer needs |
 
 Needs `ffmpeg`, `rsvg-convert`, ImageMagick, fontconfig, Python 3.10 or newer with Pillow; `tesseract` for the
-redaction checks and `uv` for transcription. `python3 tools/channel.py check` lists what is missing.
+redaction checks and `uv` for transcription. `python3 tools/channel.py check` lists what is missing. The clips
+skill alone also uses `yt-dlp` and a Chromium or Chrome browser; the check lists them as optional.
 
 ## The two files that make it yours
 
@@ -83,7 +92,7 @@ The `setup` skill explains every key and builds both files with the owner.
 ## Installing
 
 From the `ai-plugins` marketplace on GitHub, in a Claude Code session (skills: `/video-pipeline:setup`, `:draft`,
-`:redact`, `:headshot`, `:publish`):
+`:clips`, `:redact`, `:headshot`, `:publish`):
 
 ```
 /plugin marketplace add jedbjorn/ai-plugins
@@ -93,14 +102,14 @@ From the `ai-plugins` marketplace on GitHub, in a Claude Code session (skills: `
 Or as a plugin from a local copy, for one session or to try it:
 
 ```sh
-claude --plugin-dir /path/to/video-pipeline      # skills: /video-pipeline:setup, :draft, :redact, :headshot, :publish
+claude --plugin-dir /path/to/video-pipeline      # skills: /video-pipeline:setup, :draft, :clips, :redact, :headshot, :publish
 claude plugin validate /path/to/video-pipeline
 ```
 
-Or link the skills into one workspace, where they appear as `/setup`, `/draft`, `/redact`, `/headshot` and `/publish`:
+Or link the skills into one workspace, where they appear as `/setup`, `/draft`, `/clips`, `/redact`, `/headshot` and `/publish`:
 
 ```sh
-mkdir -p .claude/skills && for s in setup draft redact headshot publish; do ln -s /path/to/video-pipeline/skills/$s .claude/skills/$s; done
+mkdir -p .claude/skills && for s in setup draft clips redact headshot publish; do ln -s /path/to/video-pipeline/skills/$s .claude/skills/$s; done
 ```
 
 Any way the skills find the tools beside themselves (`${CLAUDE_SKILL_DIR}/../../tools`), so the package
@@ -110,7 +119,8 @@ folder must stay whole. Then run the setup skill in the folder that will hold th
 
 1. **setup**, once: brand kit, profile, specimen approved, first project folder made.
 2. **draft**, per recording: point it at raw footage. It calls on **redact** before the first cut when the
-   footage shows a screen.
+   footage shows a screen, and on **clips** only when the owner asks for a montage or for b-roll from the
+   internet (see below).
 3. **headshot**, per draft: the owner watches the draft and gives a timestamp; they get three frames a second
    for fifteen seconds from there on one numbered sheet and pick one. It goes on every thumbnail option.
 4. **publish**, per approved draft. Files only; the owner uploads by hand.
@@ -120,6 +130,7 @@ folder must stay whole. Then run the setup skill in the folder that will hold th
 <workspace>/<project>/
     source/                      raw footage as it arrived, never edited
     assets/graphics/             cards and clips made for reuse
+    assets/montage/, broll/      with the clips skill: downloads in src/, the built montage and b-roll clips
     content/YYYY-MM-<slug>/      the draft: paper-edit.html and rough-cut-vN.mp4 at the top for the owner;
         edit/                    the edit as data (every JSON file and script), kept out of the way
         work/                    intermediates that can be made again
@@ -129,6 +140,23 @@ folder must stay whole. Then run the setup skill in the folder that will hold th
 
 `channel.py project NAME` and `channel.py video PROJECT SLUG` make these folders. Paths written inside the
 files in `edit/` are relative to the video folder, so a spec reads the same wherever it is kept.
+
+## Other people's clips (optional)
+
+The `clips` skill makes two things when the owner asks for them, and nothing otherwise:
+
+- **A montage to open the video.** Short clips and headlines found online come one voice at a time, then pile
+  up, then all play at once, and stop on one frame. A silent card asks one question, a second line arrives
+  under it, and the owner's first line follows.
+- **B-roll over the sections.** Where the owner names a story, a few seconds of the clip or a screenshot of
+  the headline lie over their words, silent, labelled, with the camera corner kept on top.
+
+The design tier writes a plan for each (`edit/montage-plan.json`, `edit/broll-plan.json`): which stories,
+which words, how fast, where each item lies. The tools fetch only the seconds needed, move every cut onto the
+words actually spoken, build the clips in the brand's look and keep a manifest of sources for the credits.
+Publishing other people's footage is the owner's decision each time: the skill says so before it starts and
+puts it on the review page. `edit.clips` in the profile holds the standing choices (`use`: `when asked` or
+`never`).
 
 ## Models and agents
 

@@ -158,6 +158,10 @@ Plain text, the blocks of `publish.description.blocks` in that order (copy the l
 - `TAGS`: about `publish.description.tags`, comma separated.
 - `BEFORE POSTING`: what the user must decide or check: which thumbnail, anything blurred, statements they may
   want to reconsider, anything you could not verify.
+- When the cut uses other people's clips or pages (the `clips` skill; `edit/credits.txt` exists in the video
+  folder): add a `Credits` list to the description from that file when `edit.clips.credits` in the profile
+  says so, and say in `BEFORE POSTING` that the video carries other people's footage, with any `FLAG` line
+  from the credits (a licence that limits use). Make the file again from the manifest if the cut changed.
 
 Rules for what is written:
 

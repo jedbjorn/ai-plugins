@@ -2,7 +2,8 @@
 """The channel profile: who the videos are for and how their owner likes them made.
 
     channel.py check [--deep]              are the programs the tools need installed? --deep also reads a test clip
-                                           with the screen reader and checks the speech model
+                                           with the screen reader and checks the speech model. Programs only the
+                                           optional clips skill uses are listed as ok or absent and fail nothing
     channel.py init DIR                    put a starter channel.json and brand/ in DIR (never overwrites)
     channel.py show [--dir DIR] [--json]   find channel.json in DIR or above it, check it, print what it resolves to
     channel.py project NAME                make a project folder (source/ assets/ content/ published/ README.md)
@@ -36,6 +37,11 @@ NEEDS = [  # program, what stops working without it, package names (Arch / Debia
     ("tesseract", "reading on-screen text (redaction checks)", "tesseract tesseract-data-eng / tesseract-ocr / tesseract"),
     ("uv", "transcription (runs faster-whisper without installing it)", "uv / pipx install uv / uv"),
 ]
+OPTIONAL = [  # any one of these programs, what it is for, package names; a missing one is reported and fails nothing
+    (("yt-dlp",), "the clips skill: downloading a clip's seconds from a video site", "yt-dlp / yt-dlp / yt-dlp, or pipx install yt-dlp"),
+    (("chromium", "chromium-browser", "google-chrome", "google-chrome-stable", "chrome", "brave", "microsoft-edge"),
+     "the clips skill: screenshots of pages", "chromium / chromium / --cask chromium"),
+]
 
 
 def check(a):
@@ -52,6 +58,9 @@ def check(a):
         print("MISSING Pillow        needed for: callouts   (python-pillow / python3-pil / pip install pillow)")
     print(f"ok      python        {sys.version.split()[0]}" if sys.version_info >= (3, 10)
           else f"OLD     python        {sys.version.split()[0]}: 3.10 or newer is needed")
+    for progs, why, pkg in OPTIONAL:
+        path = next((w for w in map(shutil.which, progs) if w), None)
+        print(f"{'ok     ' if path else 'absent '} {progs[0]:13} {path or 'optional, only for ' + why + '   (' + pkg + ')'}")
     if a.deep:
         missing += deep(a)
     sys.exit(1 if missing or sys.version_info < (3, 10) else 0)
@@ -251,6 +260,13 @@ def show(a):
     short = pub.get("short") or {}
     rows += [("platforms", ", ".join(pub.get("platforms", [])) + f"   upload {pub.get('upload', 'by hand')}, review {pub.get('review', '')}"),
              ("short", f"{short.get('seconds', ['', ''])[0]} to {short.get('seconds', ['', ''])[1]} s" if short.get("make") else "none")]
+    cl = (ch.get("edit") or {}).get("clips") or {}
+    mo, br = cl.get("montage") or {}, cl.get("broll") or {}
+    span = mo.get("seconds") or [25, 40]
+    rows += [("clips", "never: no footage or pages from other people" if cl.get("use") == "never" else
+              f"{cl.get('use', 'when asked')}; montage {span[0]} to {span[1]} s, labels {'on' if mo.get('labels', True) else 'off'}, "
+              f"ending card {'on' if mo.get('ending_card', True) else 'off'}; b-roll labels {'on' if br.get('labels', True) else 'off'}; "
+              f"credits {cl.get('credits', 'in the upload text')}" + ("" if cl else "   (edit.clips is not set: these are the starter values)"))]
     ag = (ch.get("working") or {}).get("agents")
     rules = os.path.normpath(os.path.join(HERE, "..", "delegation.md"))
     if not ag:

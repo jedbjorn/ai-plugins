@@ -63,7 +63,7 @@ so a brief is short:
 
 1. The goal in one sentence, and where the job stops.
 2. The folder to run in, and the file with the steps to follow, by full path: the step's own file where the
-   skill has one (`cut.md`, `thumbnails.md`, `short.md`), else the `SKILL.md` and the step numbers. Do not
+   skill has one (`cut.md`, `build.md`, `thumbnails.md`, `short.md`), else the `SKILL.md` and the step numbers. Do not
    retype the steps.
 3. What it reads and what it writes, as file names.
 4. What it must not decide (the list below).
@@ -146,7 +146,7 @@ publish, the thumbnails, the upload text and the Short. Two agents never write t
   lines that matter.
 - **The profile once a session**, in the short form. `--json` only for a setting the short form does not show.
 - **Each reader its own file.** A skill's `SKILL.md` holds the decisions and the order of work; the mechanics
-  of a step that is handed over are in a file beside it (`cut.md`, `thumbnails.md`, `short.md`). A brief names
+  of a step that is handed over are in a file beside it (`cut.md`, `build.md`, `thumbnails.md`, `short.md`). A brief names
   that file, and the agent reads it instead of the whole skill.
 - **Renders run in the background** and report when they finish; do not poll them.
 - **Redlines change the paper edit.** Edit the keeps and run again from the check; do not plan the video

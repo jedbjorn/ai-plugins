@@ -75,6 +75,10 @@ only with the owner's go-ahead. Two of them do the pipeline's reading and deserv
 `check --deep` says whether the model is already downloaded. The real test of Whisper comes in step 6, on
 their own voice.
 
+Two programs are listed as optional (`ok` or `absent`, never `MISSING`): `yt-dlp` and a Chromium or Chrome
+browser. Only the `clips` skill uses them, to fetch other people's clips and screenshots of pages. Leave them
+until the owner wants that.
+
 ### 2. Where
 
 The workspace is the folder that will hold the projects (the current folder unless they say otherwise).
@@ -189,6 +193,12 @@ when the owner says so.
 - Links that go under every video (`publish.links`).
 - Whether each video gets a vertical Short, and how long (`publish.short`).
 - The pipeline produces files and never uploads; `publish.upload` stays `by hand`.
+- Whether other people's footage may ever be used (`edit.clips`): a montage of internet clips to open a
+  video, news clips and headline screenshots over the sections. The starter value is `when asked`, which means
+  only on a video where they ask for it; `never` if they do not want it at all. Tell them it is their
+  decision on every video, because a copyright claim on the upload is possible. The other values (montage
+  length, source labels, the quiet card after the montage, credits in the upload text) are asked the first
+  time it is used.
 - Which models do the work (`working.agents`). Explain the two tiers in a sentence each: `design` decides what
   is kept, the order and every word a viewer reads; `bulk` runs the tools until the checks pass. Ask which
   model families they want for each, in order of preference; they may name models from more than one provider,

@@ -8,6 +8,7 @@ One line on what this project is about.
 {{project}}/
 ├── source/                      raw footage and other material as it arrived; never edited here
 ├── assets/graphics/             title card, chapter cards, callouts and clips made for reuse
+├── assets/montage/, broll/      only with the clips skill: other people's clips and pages (src/) and what was built from them
 ├── content/YYYY-MM-<slug>/      one video in the making (a draft)
 │   ├── paper-edit.html          the review page: open this first
 │   ├── rough-cut-vN.mp4         the cuts

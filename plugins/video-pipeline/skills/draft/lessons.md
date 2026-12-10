@@ -61,3 +61,16 @@ out of these; this file keeps the cases behind them.
   897.8). If a re-transcription hears a word the cut list does not expect, test by transcribing from two or three
   start points a few hundredths apart.
 - Releasing a cut is its own pass with its own checks: the `publish` skill.
+
+## What was learned on the fourth run (a 26-minute take plus a 3-minute add-on, an internet montage, 24 b-roll items)
+
+- A recording can arrive with every audio track silent (the microphone was not captured). Measure the peak of each
+  track as soon as a clip lands, and say so before any other work; the owner re-recorded in minutes.
+- An add-on take recorded later is joined after the main one like any multi-clip take; transcribing it alone and
+  shifting its word times by the first clip's length onto the joined clock spares a second full transcription.
+- The camera corner shrank part-way through the take (485 px wide to 407 px at about 9 minutes), so one facecam box
+  restored the wrong size over late b-roll. `overlay.py` now takes a box per overlay.
+- An inserted clip with its own speech (a montage) is always flagged by the cut check as a "leak"; that flag is
+  expected and cannot be pinned away.
+- Montage sources: plan times read from captions were off by up to 1.5 s; re-time each window from a word-level
+  transcript of the downloaded seconds. Download only the window (`--download-sections`), never the whole video.

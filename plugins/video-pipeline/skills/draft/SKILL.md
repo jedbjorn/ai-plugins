@@ -46,6 +46,7 @@ python3 "$P"/channel.py video <project> <slug>    # a new video in it: content/Y
         thumbnails/                  (made at publish)
         edit/                    yours: the edit as data. paper-edit.json, paper-edit-notes.json, overlays.json,
                                  mask-boxes.json, reel.json, the overlay report, any script written for this video
+                                 (and, with the clips skill, montage-plan.json, broll-plan.json, media-manifest.json)
         work/                    yours: everything that can be made again (audio, transcript, working copy, renders, sheets)
     published/                   made by the publish skill
 ```
@@ -139,6 +140,12 @@ again (`callout.py`); it also serves for a short note beside what is being said,
 a link the viewer would otherwise miss. Use few, and only where the picture does not already show it. All of
 it in the brand's voice (`style` in the brand file): short, the
 owner's own phrases.
+
+**Clips from the internet are optional.** When the owner asks for a montage of other people's clips to open
+the video, or for news clips and screenshots laid over the sections ("spice up the sections", "pepper in
+clips"), that is the `clips` skill: its plans are written here, beside the paper edit, by the same tier; its
+build runs before step 6. Do not add other people's footage unless the owner asked for it on this video, and
+say the rights point to them before any is fetched (`edit.clips` in the profile holds their standing choices).
 
 ### 5 to 7. The cut, the graphics, the page
 

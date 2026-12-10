@@ -38,7 +38,23 @@
   "review_page": true,
   "title_card": true,
   "chapter_cards": true,
-  "corrections": "A slip that changes the meaning of a main point gets an on-screen callout at the moment it is said; smaller ones go in the description's Corrections block."
+  "corrections": "A slip that changes the meaning of a main point gets an on-screen callout at the moment it is said; smaller ones go in the description's Corrections block.",
+  "clips": {
+   "use": "when asked",
+   "montage": {
+    "seconds": [
+     25,
+     40
+    ],
+    "labels": true,
+    "ending_card": true
+   },
+   "broll": {
+    "labels": true
+   },
+   "credits": "in the upload text",
+   "note": "Other people's clips and page screenshots, through the clips skill: a montage that opens the video and b-roll over the sections. use: 'when asked' (only on a video where the owner asks for it) or 'never'. montage.seconds: how long a montage runs; labels: a small source label on its slower clips; ending_card: a silent question card between the montage and the owner's first line. broll.labels: each clip and headline names whose it is. credits: where the list of sources goes. Publishing other people's footage is the owner's decision on every video and is put to them on the review page."
+  }
  },
  "publish": {
   "platforms": [
