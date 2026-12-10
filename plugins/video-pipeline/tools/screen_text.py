@@ -256,7 +256,14 @@ def read_video(a, quiet=False):
     end = min(a.end, duration) if a.end else duration
     sw, sh = width // SCALE, height // SCALE
     sy = height / sh
-    ignores = [parse_ignore(s) for s in a.ignore]
+    ignores = []
+    for g in (parse_ignore(s) for s in a.ignore):
+        x, y, w, h = g["rect"]   # clip to the frame; a profile's facecam box can lie outside a vertical Short
+        x0, y0, x1, y1 = max(0, x), max(0, y), min(width, x + w), min(height, y + h)
+        if x1 <= x0 or y1 <= y0:
+            print(f"  ignore {x}:{y}:{w}:{h} is outside the {width}x{height} frame; dropped", file=sys.stderr)
+            continue
+        ignores.append(dict(g, rect=[x0, y0, x1 - x0, y1 - y0]))
     frame_bytes = width * height
 
     r_fd, w_fd = os.pipe()

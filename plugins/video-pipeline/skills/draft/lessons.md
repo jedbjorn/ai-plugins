@@ -74,3 +74,7 @@ out of these; this file keeps the cases behind them.
   expected and cannot be pinned away.
 - Montage sources: plan times read from captions were off by up to 1.5 s; re-time each window from a word-level
   transcript of the downloaded seconds. Download only the window (`--download-sections`), never the whole video.
+- `screen_text.py audit` on a vertical Short crashed on the profile's facecam-ignore box (it lies outside a 1080-wide
+  frame); the scan was run with a dummy `--ignore 0:0:2:2`. Fixed in 0.6.1: ignore boxes are clipped to the frame
+  and one wholly outside it is dropped with a note.
+- The mouse pointer can sit on the same box for a whole slide; a thumbnail still then needs the pointer painted out.
