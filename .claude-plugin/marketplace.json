@@ -8,6 +8,10 @@
     {
       "name": "video-pipeline",
       "source": "./plugins/video-pipeline"
+    },
+    {
+      "name": "presentation-pipeline",
+      "source": "./plugins/presentation-pipeline"
     }
   ]
 }
