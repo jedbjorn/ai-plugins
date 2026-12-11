@@ -7,11 +7,23 @@
   "plugins": [
     {
       "name": "video-pipeline",
-      "source": "./plugins/video-pipeline"
+      "source": "./plugins/arch-linux/video-pipeline",
+      "description": "Arch Linux: turn raw footage into a draft video from its transcript, hide personal details on screen, and package the release in the owner's brand."
     },
     {
       "name": "presentation-pipeline",
-      "source": "./plugins/presentation-pipeline"
+      "source": "./plugins/arch-linux/presentation-pipeline",
+      "description": "Arch Linux: offline HTML presentations in the owner's brand, with staged diagrams, real footage, a presenter window, and zip, PDF and video exports."
+    },
+    {
+      "name": "video-pipeline-windows",
+      "source": "./plugins/windows/video-pipeline-windows",
+      "description": "Windows 10/11: the video pipeline (transcript-driven draft cuts, on-screen redaction, thumbnails, Shorts), patched for python, MSYS2 fontconfig and Windows pipes."
+    },
+    {
+      "name": "presentation-pipeline-windows",
+      "source": "./plugins/windows/presentation-pipeline-windows",
+      "description": "Windows 10/11: the presentation pipeline (offline branded HTML decks, presenter window, zip/PDF/video), driving the built-in Microsoft Edge."
     }
   ]
 }

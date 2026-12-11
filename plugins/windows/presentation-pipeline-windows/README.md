@@ -1,4 +1,8 @@
-# presentation-pipeline
+# presentation-pipeline-windows
+
+**Platform: Windows 10 and 11.** This is the Windows build of the presentation pipeline. The Arch Linux build is
+[`presentation-pipeline`](../../arch-linux/presentation-pipeline) in the same marketplace; both read and write the
+same `presentations.json`, `brand/brand.json` and `deck.json`, and the decks they build are identical.
 
 Make presentations that open from a folder with no internet, in the owner's own brand: slides with diagrams
 that build in stages as the presenter talks, real product footage in steady frames, a second window with the
@@ -19,24 +23,42 @@ looks, and cheaper ones run the tools until the checks pass.
 
 ```
 /plugin marketplace add jedbjorn/ai-plugins
-/plugin install presentation-pipeline@ai-plugins
+/plugin install presentation-pipeline-windows@ai-plugins
 ```
 
-Then, in the folder that will hold your decks: `/presentation-pipeline:setup`.
+Then, in the folder that will hold your decks: `/presentation-pipeline-windows:setup`. Install only one of
+`presentation-pipeline` and `presentation-pipeline-windows` on a machine.
 
-Needs Python 3.10 or newer and a Chromium-family browser that is already installed (Chrome, Edge, Chromium or
-Brave). Pillow joins the review pictures into sheets; `ffmpeg` makes stills for clips and encodes the video
-export; poppler (`pdftoppm`, `pdftotext`, `pdffonts`) helps read a brand guide that is a PDF. There is no
-Node, no Playwright and nothing to install into the browser. `python3 tools/deck.py check` lists what is
-there and what is missing.
+Needs Python 3.10 or newer, run as `python`, and a Chromium-family browser: the Microsoft Edge that comes with
+Windows is found by itself (`DECK_BROWSER` names Chrome or Brave instead). Pillow joins the review pictures into
+sheets; `ffmpeg` makes stills for clips and encodes the video export; poppler (`pdftoppm`, `pdftotext`,
+`pdffonts`) helps read a brand guide that is a PDF. There is no Node, no Playwright and nothing to install into
+the browser. `python tools/deck.py check` lists what is there and what is missing, with the command for each:
 
-Built and tested on Linux. The tools look for the browser in the usual places on macOS and Windows as well,
-but those have not been run yet.
+```
+winget install Python.Python.3.13
+winget install Gyan.FFmpeg
+python -m pip install pillow
+# only to read PDF brand guides, from an MSYS2 UCRT64 shell (https://www.msys2.org):
+pacman -S mingw-w64-ucrt-x86_64-poppler      # then put C:\msys64\ucrt64\bin on the Windows PATH
+```
+
+What differs from the Linux build:
+
+- the tools are run with `python` (`python3` only opens the Microsoft Store on Windows);
+- the browser driver copes with Edge and Chrome on Windows, which hand the work to a new process and keep their
+  profile's files locked until every process of it has ended;
+- every file and every program's output is read and written as UTF-8, and `record.py plan` writes its plan
+  with `--out` (PowerShell 5.1's `>` would save it as UTF-16); a plan saved as UTF-16 still loads;
+- a build says which program to close when Windows will not let it replace `dist/` (a file in it is open);
+- `pdftotext` is asked for UTF-8, which the copy that comes with Git for Windows does not write by default;
+- the skills' commands are written for the Bash tool (Git Bash), which Claude Code runs on Windows, and say how
+  to type them in PowerShell.
 
 ## What is in it
 
 ```
-presentation-pipeline/
+presentation-pipeline-windows/
 ├── .claude-plugin/plugin.json
 ├── skills/
 │   ├── setup/      first run: programs, workspace, who presents and how, what may be shown, what is delivered
@@ -94,7 +116,7 @@ models do the design and the bulk work.
   the key mapping, and the timing of builds and clips.
 - `voice` and `graphics` say how the words sound and what diagrams and pictures look like.
 
-It has the same shape as the [video-pipeline](../video-pipeline)'s `brand.json`. One file can serve both: a
+It has the same shape as the [video-pipeline-windows](../video-pipeline-windows)'s `brand.json`. One file can serve both: a
 deck reads the roles it needs and ignores the rest.
 
 ## A deck, start to finish

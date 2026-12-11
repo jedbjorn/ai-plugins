@@ -1,5 +1,14 @@
 # video-pipeline
 
+**Platform: Arch Linux.** This build expects a Linux system (`python3`, Linux paths for fontconfig, and ffmpeg
+reading from two pipes). On Windows, install [`video-pipeline-windows`](../../windows/video-pipeline-windows)
+from the same marketplace instead; it does the same work with the same workspace files. Install this one with:
+
+```
+/plugin marketplace add jedbjorn/ai-plugins
+/plugin install video-pipeline@ai-plugins
+```
+
 Cut a long talking recording into a video from its transcript, hide personal details that are on screen, and
 package the release (thumbnails, upload text with chapters, a vertical Short), in the owner's own look and
 voice. On request it also opens a video with a montage of internet clips and lays news clips and headline
