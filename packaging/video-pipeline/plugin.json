@@ -1,0 +1,20 @@
+{
+ "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+ "name": "video-pipeline",
+ "version": "0.7.0",
+ "description": "Draft and redact videos, design editable Canva thumbnails using the channel style and real portraits, then prepare upload copy and Shorts for manual publishing.",
+ "extensions": {
+  "com.openai": {
+   "apps": "./.app.json",
+   "interface": {
+    "displayName": "Video Pipeline",
+    "shortDescription": "Draft, check and package your videos",
+    "category": "Productivity",
+    "defaultPrompt": [
+     "Create editable Canva thumbnail options that suit this episode and channel.",
+     "Build a draft from my recording."
+    ]
+   }
+  }
+ }
+}

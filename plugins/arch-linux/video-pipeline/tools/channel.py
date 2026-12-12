@@ -243,13 +243,18 @@ def show(a):
     face = (rec.get("facecam") or {}).get("box")
     rows = [("channel", f"{ch['channel'].get('name')}   ({path})"), ("root", root), ("brand", brand_path), ("tools", HERE)]
     if brand:
+        thumbs = pub.get("thumbnails") or {}
+        mode = thumbs.get("mode") or f"layout {brand.thumbnail['layout']}"
+        portrait = "no face"
+        if thumbs.get("face"):
+            grab = thumbs.get("headshot") or {}
+            portrait = f"headshot from {grab.get('fps', 3)} frames a second for {grab.get('seconds', 15)} s"
+            if thumbs.get("portraits"):
+                portrait = "portrait library"
         rows += [("look", ", ".join(f"{k} {v}" for k, v in brand.c.items() if k in ("background", "text", "accent", "highlight"))),
                  ("fonts", ", ".join(f"{k}: {v}" for k, v in brand.f.items())),
                  ("cards", f"title {brand.cards['title_seconds']} s, chapter {brand.cards['chapter_seconds']} s, sound {brand.cards['sound']}"),
-                 ("thumbnail", f"layout {brand.thumbnail['layout']}, {(pub.get('thumbnails') or {}).get('options', 1)} options, "
-                               + (f"headshot from {((pub.get('thumbnails') or {}).get('headshot') or {}).get('fps', 3)} frames a second for "
-                                  f"{((pub.get('thumbnails') or {}).get('headshot') or {}).get('seconds', 15)} s"
-                                  if (pub.get("thumbnails") or {}).get("face") else "no face"))]
+                 ("thumbnail", f"{mode}, {thumbs.get('options', 1)} options, {portrait}")]
     rows += [("language", f"{ch['channel'].get('language', 'en')} spoken, model {(rec.get('transcribe') or {}).get('model', 'large-v3-turbo')}; "
                           f"screen text {rec.get('screen_language', 'eng')}"),
              ("facecam", "W:H:X:Y " + ":".join(str(face[i]) for i in (2, 3, 0, 1)) + "   X:Y:W:H " + ":".join(map(str, face))

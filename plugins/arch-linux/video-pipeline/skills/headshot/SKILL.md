@@ -1,23 +1,20 @@
 ---
 name: headshot
-description: The step between draft and publish - get the presenter's headshot for the thumbnail from a moment the owner picks. The owner watches the draft and gives a timestamp; this grabs three frames a second for fifteen seconds from there, shows them numbered on one sheet, keeps the one the owner chooses and deletes the rest. Use every time a draft is done and before publish, when the user gives a timestamp for the thumbnail photo, says "headshot", "face for the thumbnail", "grab frames at 1:23", "use number 12", or asks for a different face on a thumbnail.
-argument-hint: "[timestamp in the draft, or the number of the candidate to keep]"
+description: Select a reusable presenter portrait for a video thumbnail or extract and review new numbered headshot candidates from a timestamp.
 ---
 
-# The headshot for the thumbnail
+# Select a presenter photo
 
-```
-draft done  ->  owner watches it and gives a timestamp  ->  candidates on one sheet  ->  owner picks a number
-            ->  that one is kept, the rest are deleted   ->  publish makes the thumbnails with it
-```
+Skip when `publish.thumbnails.face` is false. Unless a fresh selection is requested, prefer the existing
+episode pick. Otherwise read the index at `publish.thumbnails.portraits` relative to the channel root,
+choose an appropriate expression and use the file relative to the index. Record its name in the episode
+spec. Never run candidate cleanup on the shared library. Add photos to it only when requested.
+If neither source is available or the owner wants a new frame, use the timestamp workflow below.
 
-This happens for every video whose thumbnails carry a face (`publish.thumbnails.face` in the profile). The
-owner chooses their own picture. Do not choose it for them and do not go looking for a moment yourself: ask.
-
-`P` is the tools folder: `${CLAUDE_SKILL_DIR}/../../tools`.
+`P` is the tools folder: `../../tools` relative to the **resolved directory containing this SKILL.md**, following symlinks. Use an absolute path. Read [runtime notes](../../runtime.md) first.
 Paths here can hold spaces (a folder named "Content Creation"): set it quoted, `P="…/tools"`, and keep the
 quotes around `"$P"`, `"$B"` and every path you type. Run from the video folder
-(`content/YYYY-MM-<slug>/`). `python3 "$P"/channel.py show` gives the facecam box and the grab settings
+(`content/YYYY-MM-<slug>/`). `python3 "$P"/channel.py show --json` gives the facecam box and the grab settings
 (`publish.thumbnails.headshot`: frames a second and seconds; three and fifteen unless the profile says otherwise).
 
 ## Steps
@@ -69,8 +66,8 @@ upper half.
 
 ### 4. Hand on
 
-Note the choice in the project README (the time and the candidate number) and go on to the `publish` skill,
-which uses `thumbnails/headshot.jpg` for all the thumbnail options.
+Note the time and candidate number in the project README. Return the selected path to
+the calling workflow. Start `publish` only for a requested release of an approved cut.
 
 ## Rules
 

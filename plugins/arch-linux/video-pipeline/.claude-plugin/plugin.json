@@ -1,6 +1,13 @@
 {
-  "name": "video-pipeline",
-  "description": "Turn raw footage into a draft video from its transcript, hide personal details on screen, and package the release (thumbnails, upload text, a vertical Short) in the owner's own brand and voice. Optionally opens a video with a montage of internet clips and lays news clips and headline screenshots over its sections. Starts with a setup skill that builds the brand kit, the channel profile and the folder structure.",
-  "version": "0.6.1",
-  "license": "Apache-2.0"
+ "name": "video-pipeline",
+ "author": {"name": "jedbjorn"},
+ "description": "Draft and redact videos, design editable Canva thumbnails using the channel style and real portraits, then prepare upload copy and Shorts for manual publishing.",
+ "version": "0.7.0",
+ "license": "Apache-2.0",
+ "mcpServers": {
+  "canva": {
+   "type": "http",
+   "url": "https://mcp.canva.com/mcp"
+  }
+ }
 }

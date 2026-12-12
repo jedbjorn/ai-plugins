@@ -1,22 +1,21 @@
 ---
 name: publish
-description: Package an approved video cut for release - the published folder with the final video, a choice of thumbnails in the brand's layout, the upload text with chapters, a vertical Short with cover and its own upload text, all following the owner's channel profile. Files only, nothing is uploaded. Use when a draft or cut is approved and the user says publish, release, ship it, "get it into published", "it's done", or asks for the thumbnail, the Short, the description or the upload text.
-argument-hint: "[project folder or cut file] [what to redo: thumbnails | text | short]"
+description: Package an approved video cut for release - the published folder with the final video, a choice of branded thumbnails, the upload text with chapters, a vertical Short with cover and its own upload text, all following the owner's channel profile. Include editable Canva drafts on Canva-enabled channels. YouTube upload stays manual. Use when a draft or cut is approved and the user says publish, release, ship it, "get it into published", "it's done", or asks for the Short, the description or the upload text.
 ---
 
 # Publish an approved draft
 
-`source/` raw footage -> `content/` the draft (draft skill) -> the owner's headshot (headshot skill) ->
+`source/` raw footage -> `content/` the draft (draft skill) -> reusable portrait or episode headshot ->
 **`published/` what goes online (this skill)**.
 
 Take a cut the user has approved and produce everything they need to upload it by hand. Run straight through
 without stopping for approval, then show everything once at the end and revise on their redlines.
 
-**Never upload, post or schedule anything.** The output is files in a folder.
+**Never upload, post or schedule a release.** Canva-enabled profiles include editable thumbnail drafts as part of step 4. Only the reviewed design assets go to Canva. Video delivery stays local.
 
 ## Where things are
 
-`P` is the tools folder: `${CLAUDE_SKILL_DIR}/../../tools`.
+`P` is the tools folder: `../../tools` relative to the **resolved directory containing this SKILL.md**, following symlinks. Use an absolute path. Read [runtime notes](../../runtime.md) first.
 Paths here can hold spaces (a folder named "Content Creation"): set it quoted, `P="…/tools"`, and keep the
 quotes around `"$P"`, `"$B"` and every path you type. Start with the profile; do not assume project names,
 a brand or a house style.
@@ -66,16 +65,14 @@ step 5 and the profile's `voice`.
 
 ## Who does what
 
-The profile names two tiers of model (the `agents` row of `channel.py show`). The same row gives the path of
-`delegation.md`, the rules for handing work to an agent; read it before the first hand-over, and hand the
-work over as the table says. With `delegate` off, do the steps in order yourself; the question it sets for
-design work still applies.
+When the [runtime](../../runtime.md) permits delegation, follow [delegation.md](../../delegation.md)
+and the table below. Otherwise run each step and check in this session.
 
 | Steps | Who | Hand-over |
 |---|---|---|
 | 1 the copy and its scan | this session | a few commands on a dump that exists |
 | 2 chapters; 4 each thumbnail's idea, headline and moment; 5 the upload text; 6 the Short's line and beats | **`design`**, in one pass | reads the cut's text once from `work/resolved.json`; writes `youtube.txt` and `edit/reel.json`, sends back the thumbnail specs |
-| 4 crops and renders of the thumbnails | one `bulk` agent | follows `thumbnails.md`; gets the specs; sends back the files and what collided or could not be read |
+| 4 crops and renders of the thumbnails | one `bulk` agent | follows the thumbnails skill; gets the specs; sends back the files and what collided or could not be read |
 | 6 stills, crop coordinates, render, verify, scan, cover | one `bulk` agent, beside the thumbnails | follows `short.md`; fills the crops into `edit/reel.json`; changes no beat or wording |
 | 3 the headshot; 7 the review; 8 every deletion | this session | the owner's picks and `tidy.py --apply` are never handed over |
 
@@ -115,28 +112,15 @@ YouTube needs the first line to be `0:00`, at least three chapters, each 10 seco
 
 ### 3. The headshot
 
-Skip this step when `publish.thumbnails.face` is false or the brand's layout has no place for a face.
-
-The face on the thumbnails is `thumbnails/headshot.jpg`, chosen by the owner in the `headshot` skill, the step
-between draft and publish. If the file is not there, do not pick a face yourself: run the `headshot` skill (it
-asks the owner for a timestamp in the draft, shows them fifteen seconds of frames from there and keeps the one
-they choose). While you wait for their answer, do every step that does not need it (1, 2, 5 and 6); the
-thumbnails wait for the headshot.
+Skip portraits when `publish.thumbnails.face` is false. Otherwise prefer the episode pick, then an appropriate
+photo from the configured reusable library. Only ask for a new timestamp when neither is available or the
+owner wants new frames. Continue independent work while waiting.
 
 ### 4. The thumbnails
 
-Make `publish.thumbnails.options` of them. All use the brand's layout (`thumbnail.layout` in the brand file),
-so the user chooses between ideas, not between layouts: they differ in headline and graphic. Decide for each:
-
-- **Headline**: two lines, about three words each, the second in the brand's highlight colour. One idea per
-  thumbnail: what it is, what is surprising about it, why it matters. Use the user's own phrases from the video
-  where one fits. It should not repeat the video title word for word.
-- **Graphic**: the moment of the recording that shows the idea at a glance, as a time and what to crop to. A
-  number or one strong UI element beats a full window.
-- **Sub**: at most about 26 characters. **Pill**: product and platform. **Chips**: three related names or facts.
-
-Rendering them (the crops, the command, the layouts, the check at 320 px) is in `thumbnails.md` beside this
-file; whoever renders them reads it. Do not pick for the user; say which you would choose and why.
+Use [thumbnails](../thumbnails/SKILL.md) for concepts, local rendering and the final size checks.
+Respect the profile count, give one recommendation, then let the owner choose. Keep the master layouts,
+portrait library and original footage outside the episode cleanup.
 
 **When the user has chosen**, delete the thumbnails they did not choose, in `thumbnails/` and in the published
 folder, with the graphics cropped only for those. Update the `THUMBNAIL` block of the upload text to the one
@@ -196,7 +180,7 @@ anything a sharp viewer may spot).
 - Update the project's `README.md`: the published folders, the Short's folder and how to rebuild it.
 - If the release taught something that should hold for every video (a preference the user stated, a new
   mishearing, a detail to hide), put it in `channel.json` or the brand file, with their words and the date.
-- Give the user one review, in this order: where the files are; the thumbnails and your pick; the title and
+- Give the user one review, in this order: where the files are; the thumbnail proofs, the Canva edit link when enabled and your pick; the title and
   alternatives; the Short in one line per beat; what was checked and the result; what they have to decide. Then
   revise on their redlines.
 
@@ -205,7 +189,8 @@ anything a sharp viewer may spot).
 Nothing that was offered and not chosen is kept, and nothing that can be made again stays once the release is
 accepted. Drafts are large; a channel's worth of leftovers fills a disk.
 
-- At each decision: delete the options that lost (thumbnails, covers, alternate Short renders, test renders).
+- After each decision, clean up rejected local episode files only. Preserve reusable
+  media, shared portraits, templates, pending Canva packages and remote designs.
 - When the user accepts the release:
 
 ```sh

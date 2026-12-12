@@ -1,7 +1,6 @@
 ---
 name: setup
 description: First-run setup and onboarding for the video pipeline - checks the programs it needs, builds the owner's brand kit (colours, fonts, mark, thumbnail layout, card timing), records how they record and publish and what must stay off screen in channel.json, shows a specimen sheet of every graphic in their look until they approve it, and creates the folder structure for their first project. Use when there is no channel.json, when someone is new to the pipeline or says "set this up", "onboard me", "configure", when another pipeline skill says setup is needed, or when the user wants to change their brand, privacy list or publishing defaults.
-argument-hint: "[folder to set up] [what to change: brand | recording | privacy | publishing]"
 ---
 
 # Set up the video pipeline for one person
@@ -21,7 +20,7 @@ with the owner, and proves the look with pictures before any video exists.
         raw footage    the draft (draft skill)        what goes online (publish skill)
 ```
 
-`P` below is the tools folder: `${CLAUDE_SKILL_DIR}/../../tools`.
+`P` below is the tools folder: `../../tools` relative to the **resolved directory containing this SKILL.md**, following symlinks. Use an absolute path. Read [runtime notes](../../runtime.md) first.
 Paths here can hold spaces (a folder named "Content Creation"): set it quoted, `P="…/tools"`, and keep the
 quotes around `"$P"`, `"$B"` and every path you type.
 
@@ -122,7 +121,7 @@ Then write `brand/brand.json`:
 | `type.emphasis` | `italic` or `plain`: how highlighted lines and words are set, besides their colour. |
 | `cards.title_seconds`, `cards.chapter_seconds` | How long title and chapter cards stay up. |
 | `cards.sound` | `none`, or `swell` for the built-in sound under an inserted title card. |
-| `thumbnail.layout` | `card` (headline, a tilted picture, a face in a circle), `hero` (one picture full width), `series` (a grid) or `versus` (two pictures, one line). The layout every thumbnail uses unless a video needs another. |
+| `thumbnail.layout` | `card` (headline, a tilted picture, a face in a circle), `hero` (one picture full width), `series` (a grid) or `versus` (two pictures, one line). Fallback layout for channels without a template set. |
 | `thumbnail.tilt`, `.headline_font`, `.headline_weight` | Lean of the card in degrees; which of the three fonts the headline uses and how heavy. |
 | `style` | A few sentences on the brand, for whoever writes on-screen text later. |
 | `notes` | The owner's own words on choices they made, with dates. |
@@ -178,10 +177,10 @@ when the owner says so.
 
 ### 8. How they publish (round four)
 
-- How many thumbnails to choose from (`publish.thumbnails.options`) and whether their face is on them. If it
-  is, explain the headshot step now, because it needs them every time: after each draft they give a timestamp
-  where they like how they look, get about 45 frames from the next fifteen seconds on one sheet
-  (`publish.thumbnails.headshot` sets the rate and length), and pick one by number.
+- Record thumbnail count and whether to show the presenter. Offer an existing portrait library or a new
+  timestamp selection. Configure `publish.thumbnails.portraits` only for a supplied library. For a channel
+  with prepared layouts beside the brand file, use `mode: templates` and read the thumbnails skill.
+  Preserve existing layouts, portrait indexes and Canva IDs when updating a profile.
 - Tell them the housekeeping rule, since it deletes things: options they do not choose (thumbnails, headshot
   candidates, superseded cuts) are deleted when they decide, and once a release is accepted the intermediates
   are cleared. Their raw footage in `source/`, the edit in `edit/` and everything in `published/` are never
@@ -192,7 +191,7 @@ when the owner says so.
   write the first one plainly and ask them to redline it.
 - Links that go under every video (`publish.links`).
 - Whether each video gets a vertical Short, and how long (`publish.short`).
-- The pipeline produces files and never uploads; `publish.upload` stays `by hand`.
+- Keep `publish.upload` at `by hand`. For channels choosing Canva, set `publish.thumbnails.mode` to `canva` and record their guide, master design, page map, portrait index and episode folder. Verify connector access without posting a release. Keep cloud design off for channels that have not opted in.
 - Whether other people's footage may ever be used (`edit.clips`): a montage of internet clips to open a
   video, news clips and headline screenshots over the sections. The starter value is `when asked`, which means
   only on a video where they ask for it; `never` if they do not want it at all. Tell them it is their
@@ -220,7 +219,7 @@ Ask what their first video is about and make its project folder. Then explain th
 their own paths: raw footage goes into `<project>/source/` (or they point at it wherever it is and it is
 copied there); the `draft` skill turns it into a draft under `<project>/content/`, where they will find a
 review page and a rough cut and nothing else they need to open (`edit/` and `work/` inside it are the
-pipeline's); they watch the draft, send redlines or approve it, and give a timestamp for their thumbnail
+pipeline's); they watch the draft, send redlines or approve it, and optionally choose a new thumbnail
 headshot (`headshot` skill); then the `publish` skill fills `<project>/published/` and they upload from there. If their footage is recorded on another machine, note where it arrives from in `recording.arrives`.
 
 ### 10. Finish

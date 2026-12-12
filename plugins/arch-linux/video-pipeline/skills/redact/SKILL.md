@@ -1,7 +1,6 @@
 ---
 name: redact
 description: Find and blur personal details in a screen recording before anything is cut or published - reads the on-screen text of the whole recording, searches it for the owner's privacy list and for anything else that looks personal, blurs it in one working copy, and proves the result. Use when the user says redact, blur, hide or mask something, says something leaked or "my email is showing", when a recording shows an e-mail address, a home address, account details or keys, and before the first cut of any screen recording (the draft skill calls on it).
-argument-hint: "[recording or video folder] [what to hide]"
 ---
 
 # Hide personal details in a recording
@@ -9,7 +8,7 @@ argument-hint: "[recording or video folder] [what to hide]"
 Blur once, in one working copy of the recording, and cut everything from that copy. Then a restored line, a
 re-used clip, a thumbnail or a Short cannot bring a detail back.
 
-`P` is the tools folder: `${CLAUDE_SKILL_DIR}/../../tools`.
+`P` is the tools folder: `../../tools` relative to the **resolved directory containing this SKILL.md**, following symlinks. Use an absolute path. Read [runtime notes](../../runtime.md) first.
 Paths here can hold spaces (a folder named "Content Creation"): set it quoted, `P="…/tools"`, and keep the
 quotes around `"$P"`, `"$B"` and every path you type. Start with the profile:
 
@@ -24,7 +23,8 @@ The project's `README.md` lists what earlier videos in the project had to cover.
 
 ## Who does what
 
-All of this skill is `bulk` work (the `agents` row of `channel.py show`; the rules are in `delegation.md`,
+Run all steps here unless the runtime permits delegation. For delegated work, use the
+`bulk` tier (the `agents` row of `channel.py show`; the rules are in `delegation.md`,
 whose path is on that row): much tool output to read, and a tool proves every result. One agent runs steps 1
 to 7 and sends back the boxes it made, each scan's numbers with its control, and the decisions for the owner
 with a time and a still's path each. It does not settle an `ask` match and does not write the project

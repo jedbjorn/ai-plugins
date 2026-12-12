@@ -1,5 +1,7 @@
 # Rendering the thumbnails (publish, step 4)
 
+For custom channel layouts use [the thumbnails skill](../thumbnails/SKILL.md). The following describes the classic renderer. Pill, chips and subtitle are optional.
+
 For whoever renders them. The ideas are decided already: each thumbnail's headline, sub, pill, chips and the
 moment of the recording its graphic comes from. This file is how to make the files. Change no wording; if a
 line does not fit, say so and send the numbers back.
@@ -36,14 +38,13 @@ quotes around `"$P"`, `"$B"` and every path you type.
        --sub "A short line under it" --chips "ONE / TWO / THREE"
    ```
 
-   The `b:` prefix puts a line in the brand's highlight colour. The face is `thumbnails/headshot.jpg`, chosen
-   by the owner; if it is not there, stop and say so.
+   The `b:` prefix puts a line in the brand's highlight colour. For a library portrait, substitute its path for `thumbnails/headshot.jpg`. Omit the face argument when disabled.
 
 3. **Look at them** together, at full size and scaled to 320 px wide. Fix anything that collides or cannot be
    read by changing the crop or the size; a headline or sub that is too long goes back to whoever wrote it.
 
-4. **Copy them** to the published folder. Delete nothing: the options that lose are deleted after the owner
-   chooses, by the session that talks to them.
+4. **For an approved release only**, copy the proofs to the published folder. For
+   thumbnail-only work leave them in the episode. Retain all options for review.
 
 ## Send back
 

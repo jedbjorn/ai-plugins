@@ -1,0 +1,17 @@
+{
+ "name": "video-pipeline",
+ "version": "0.7.0",
+ "description": "Transcript editing, redaction, reusable presenter photos, Canva thumbnails, Shorts and upload copy.",
+ "license": "Apache-2.0",
+ "skills": "./skills/",
+ "interface": {
+  "displayName": "Video Pipeline",
+  "shortDescription": "Draft, check and package your videos",
+  "category": "Productivity",
+  "defaultPrompt": [
+   "Create editable Canva thumbnail options that suit this episode and channel.",
+   "Build a draft from my recording."
+  ]
+ },
+ "apps": "./.app.json"
+}

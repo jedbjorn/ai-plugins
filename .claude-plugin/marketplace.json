@@ -8,7 +8,7 @@
     {
       "name": "video-pipeline",
       "source": "./plugins/arch-linux/video-pipeline",
-      "description": "Arch Linux: turn raw footage into a draft video from its transcript, hide personal details on screen, and package the release in the owner's brand."
+      "description": "Arch Linux: edit video from transcripts, redact personal details, create local or editable Canva thumbnails and prepare a release for manual upload."
     },
     {
       "name": "presentation-pipeline",

@@ -1,7 +1,6 @@
 ---
 name: draft
 description: Turn raw footage into a draft video - takes a recording the user points at, sets up the project and video folders, transcribes it, plans the edit from the transcript as a paper edit, renders and verifies the cut, adds the brand's title card, chapter cards, labels and b-roll, and builds a review page of what is in, what is out and what needs a decision. Use when the user points at raw footage or a new recording, says "process this", "make a draft", "rough cut", "edit this", "start a new video", or sends redlines on a draft.
-argument-hint: "[raw footage or project folder] [what to change]"
 ---
 
 # From raw footage to a draft
@@ -15,7 +14,7 @@ source/  raw footage      ->   content/YYYY-MM-<slug>/  the draft      ->   head
 Read the transcript, decide what stays as text, and let the tools find the cut points. The owner reviews a page
 and a rough cut, not a timeline.
 
-`P` is the tools folder: `${CLAUDE_SKILL_DIR}/../../tools`.
+`P` is the tools folder: `../../tools` relative to the **resolved directory containing this SKILL.md**, following symlinks. Use an absolute path. Read [runtime notes](../../runtime.md) first.
 Paths here can hold spaces (a folder named "Content Creation"): set it quoted, `P="…/tools"`, and keep the
 quotes around `"$P"`, `"$B"` and every path you type. Each tool's usage is at the top of its file. Start
 with the profile:
@@ -63,11 +62,8 @@ python3 "$P"/channel.py video <project> <slug>    # a new video in it: content/Y
 
 ## Who does what
 
-The profile names two tiers of model (the `agents` row of `channel.py show`). The same row gives the path of
-`delegation.md`, the rules for handing work to an agent: which tier you are, what a brief holds, what comes
-back, what a bulk agent must not decide. Read it before the first hand-over. Hand the work over as
-the table says. With `delegate` off, do the steps in order yourself; the question it sets for design work
-still applies.
+When the [runtime](../../runtime.md) permits delegation, follow [delegation.md](../../delegation.md)
+and the table below. Otherwise run each step and check in this session.
 
 | Steps | Who | Hand-over |
 |---|---|---|
@@ -158,9 +154,8 @@ blurred copy was made.
 
 Give the owner one review: the page to open first, the cut and its length against the recording, what is
 out, the decisions with your recommendation for each, the differences between what is said and what is true,
-what was checked. **End it with the headshot question** (the `headshot` skill, step 1) when the profile puts a
-face on the thumbnails: while they watch the draft they note a time where they like how they look, and hand it
-back with their redlines or their approval.
+what was checked. For face thumbnails use the existing episode pick or the channel portrait library when available.
+Only ask for a timestamp if a fresh portrait is needed. See [headshot](../headshot/SKILL.md).
 
 Revise on their redlines as `rough-cut-v2.mp4` and so on. Earlier versions stay only until one is approved.
 When the work on a version is done and it is with the owner, clear the render leftovers:
@@ -173,8 +168,7 @@ python3 "$P"/tidy.py . --apply    # cut segments, frames, sheets, verify audio, 
 ### 8. Approved
 
 When they approve a draft, say which file you take as approved and update the README. Delete the versions that
-were not approved (`python3 "$P"/tidy.py . --approved rough-cut-vN.mp4 --apply`). Then the `headshot` skill with
-their timestamp, and the `publish` skill when they ask for the release.
+were not approved (`python3 "$P"/tidy.py . --approved rough-cut-vN.mp4 --apply`). Then the `headshot` skill if needed, and the `publish` skill when they ask for the release.
 
 ## Problems seen before
 

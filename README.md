@@ -2,7 +2,7 @@
 
 # 🎬 ai-plugins
 
-**Claude Code plugins that turn raw material into finished, on-brand work: videos from footage, decks from ideas.**
+**Video editing for Claude Code and Codex. Presentation production for Claude Code.**
 
 [![License: Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
 [![Claude Code plugin](https://img.shields.io/badge/Claude%20Code-plugin%20marketplace-D97757)](https://code.claude.com)
@@ -18,14 +18,15 @@ of skills plus the command-line tools they drive, and each one starts by learnin
 then proves that look in a specimen before any real work exists. Nothing in a package belongs to one person:
 your brand and profile live in your own workspace folder, written by the plugin's `setup` skill.
 
-Everything runs on your machine. The plugins make files. They never upload, post or send anything for you.
+Video processing runs locally and you publish by hand. On Arch Linux you can opt in to
+editable Canva thumbnails. Only approved artwork and public copy go into the design.
 
 ## 📦 The plugins
 
 | Plugin | What it does | Platform |
 | :- | :- | :-: |
 | [`video-pipeline`](plugins/arch-linux/video-pipeline) | From raw footage to a release in your own brand: a draft cut planned from the transcript, personal details on screen found and blurred, a headshot picked for the thumbnail, thumbnails, upload text with chapters and a vertical Short. Optionally an intro montage and b-roll from internet clips. | Arch Linux |
-| [`video-pipeline-windows`](plugins/windows/video-pipeline-windows) | The same pipeline, patched for Windows 10 and 11. | Windows |
+| [`video-pipeline-windows`](plugins/windows/video-pipeline-windows) | Windows 10 and 11 edition for Claude Code with local thumbnails. | Windows |
 | [`presentation-pipeline`](plugins/arch-linux/presentation-pipeline) | Offline HTML presentations in your own brand: diagrams that build in stages, real product footage, a synchronized notes window, and exports to a zip, a PDF and a video. Reads your brand from a site, a PDF, Office files or nothing at all, and proves every slide in a browser. | Arch Linux |
 | [`presentation-pipeline-windows`](plugins/windows/presentation-pipeline-windows) | The same pipeline, patched for Windows 10 and 11. | Windows |
 
@@ -35,8 +36,24 @@ Everything runs on your machine. The plugins make files. They never upload, post
 
 ## 🧭 Pick your platform
 
-Add the marketplace once, then install the variant for your system. Install one variant of each plugin, not
-both.
+### Codex on Arch Linux
+
+Codex and Claude Code use the same seven [video-pipeline skills](plugins/arch-linux/video-pipeline/skills),
+templates and tools. Install from GitHub with:
+
+```sh
+codex plugin marketplace add jedbjorn/ai-plugins
+codex plugin add video-pipeline@video-tools
+codex plugin list --marketplace video-tools --json
+```
+
+For a local checkout, use `codex plugin marketplace add "$PWD"` from the repository root
+in the first step. Start a new session in your channel workspace. Keep your channel
+configuration, portraits and brand files there. Connect Canva for editable drafts.
+
+### Claude Code
+
+Add the marketplace once and install the variant for your system.
 
 ### 🐧 Arch Linux
 
@@ -78,7 +95,7 @@ the programs it needs, asks you the questions it needs answered, and shows you a
 <br>
 
 Cuts a long talking recording into a video from its transcript, hides personal details that are on screen, and
-packages the release in the owner's own look and voice. Six skills and the tools they drive.
+packages the release in the owner's own look and voice. The Arch Linux edition has seven skills.
 
 | Skill | What it does |
 | :- | :- |
@@ -86,7 +103,8 @@ packages the release in the owner's own look and voice. Six skills and the tools
 | `draft` | Raw footage → transcript → paper edit → verified cut → title and chapter cards, labels and b-roll → a review page of what is in, what is out and what needs a decision. |
 | `redact` | Reads the on-screen text of the whole recording, searches it for your privacy list and anything else that looks personal, blurs it in one working copy and proves the result. Called by `draft` before the first cut of a screen recording. |
 | `clips` | Optional. An intro montage of short internet clips and headlines that ends on a quiet question card, and b-roll from news clips and page screenshots over the sections, with labels and a credits list. Used only when you ask. |
-| `headshot` | Between draft and publish: you give a timestamp, it grabs three frames a second for fifteen seconds onto one numbered sheet, you pick one for the thumbnail. |
+| `headshot` | Reuse a portrait on Arch Linux or choose a new frame from a numbered contact sheet. |
+| `thumbnails` | Arch Linux only. Prepare local proofs and optional editable Canva drafts independently of a release. |
 | `publish` | Approved cut → published folder: the final video, a choice of thumbnails in your layout, upload text with chapters, a vertical Short with its cover and its own text. Files only; you upload by hand. |
 
 **Your two files:** `channel.json` (the profile: presenter, language, facecam corner, transcription spellings,
@@ -186,6 +204,8 @@ Windows notes: [plugins/windows/presentation-pipeline-windows/README.md](plugins
 
 ```
 ai-plugins/
+├── .agents/plugins/
+│   └── marketplace.json             Codex marketplace (video-tools)
 ├── .claude-plugin/
 │   └── marketplace.json             the marketplace: ai-plugins, by jedbjorn
 ├── plugins/
@@ -200,8 +220,23 @@ ai-plugins/
 ```
 
 Each plugin folder holds `.claude-plugin/plugin.json`, `skills/`, `tools/`, `templates/`, its own README and
-licence. The skills find their tools beside themselves through `${CLAUDE_SKILL_DIR}`, so a plugin folder must
-stay whole.
+licence. Keep each plugin folder together. The Arch Linux video plugin also includes
+`.codex-plugin/plugin.json`, a Canva app declaration and [shared runtime instructions](plugins/arch-linux/video-pipeline/runtime.md).
+
+### Package video-pipeline
+
+The two marketplaces reference the same plugin folder. Keep the portable manifest
+in `packaging/video-pipeline/` until building the ZIP. With a root `plugin.json` in
+the checkout, Codex 0.177.3 discovers the skills but skips the Canva app.
+
+Run the offline checks and build from a clean checkout of the release commit.
+
+```sh
+python3 -m unittest discover -s tests
+mkdir -p dist
+git archive --format=zip --output=dist/video-pipeline.zip \
+  --add-file=packaging/video-pipeline/plugin.json HEAD:plugins/arch-linux/video-pipeline
+```
 
 ## 📄 License
 

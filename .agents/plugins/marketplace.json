@@ -1,0 +1,10 @@
+{
+  "name": "video-tools",
+  "interface": {"displayName": "Video Tools"},
+  "plugins": [{
+    "name": "video-pipeline",
+    "source": {"source": "local", "path": "./plugins/arch-linux/video-pipeline"},
+    "policy": {"installation": "AVAILABLE", "authentication": "ON_INSTALL"},
+    "category": "Productivity"
+  }]
+}

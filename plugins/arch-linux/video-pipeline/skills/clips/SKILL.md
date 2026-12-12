@@ -1,7 +1,6 @@
 ---
 name: clips
 description: Add other people's footage to a draft in the owner's look - an intro montage of short internet clips and headlines that starts slowly, piles up into overwhelm and stops dead on a quiet question card before the owner's first line, and b-roll for the sections (news clips, screenshots of headlines and pages) laid over the owner's words with labels and a credits list. Optional; the draft skill calls on it only when the owner asks for internet media. Use when the user says montage, hype reel, cold open montage, flashing montage, "clips from YouTube", yt-dlp, "rip clips", news clips, b-roll from the internet, screenshots of headlines or stories, "spice up the sections", "pepper in clips", "add clips from online", asks for a question card or ending card after a montage, or asks about credits or rights for clips that were used.
-argument-hint: "[video folder] [montage | b-roll | both] [what it should feel like]"
 ---
 
 # Clips from the internet: a montage and b-roll
@@ -23,7 +22,7 @@ This skill is optional and never runs on its own initiative. The `draft` skill c
 for internet media on a video; `edit.clips` in the profile holds their standing choices (`channel.py show`
 prints the row). With `"use": "never"`, say so and stop.
 
-`P` is the tools folder: `${CLAUDE_SKILL_DIR}/../../tools`. Paths can hold spaces: set it quoted and keep the
+`P` is the tools folder: `../../tools` relative to the **resolved directory containing this SKILL.md**, following symlinks. Use an absolute path. Read [runtime notes](../../runtime.md) first. Paths can hold spaces: set it quoted and keep the
 quotes around `"$P"`, `"$B"` and every path. Run from the video folder (`content/YYYY-MM-<slug>/`).
 
 ## Before any work
@@ -54,7 +53,7 @@ Downloads stay in `assets/`, not `work/`: a video that is taken down cannot be f
 ## Who does what
 
 The tiers and the hand-over rules are in `delegation.md` (the `agents` row of `channel.py show` gives its
-path). Hand the work over as the table says.
+path). Use the table only when the runtime permits delegation. Otherwise perform every step here.
 
 | Steps | Who | Hand-over |
 |---|---|---|

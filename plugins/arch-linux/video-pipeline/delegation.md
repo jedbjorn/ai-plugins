@@ -1,5 +1,7 @@
 # Who does the work: models and agents
 
+Use these handoff rules only when delegation is enabled and authorized. Follow [runtime notes](runtime.md) for a single-session host.
+
 A video has two kinds of work in it. A few decisions shape the whole thing: what stays, in what order, what the
 cards, the thumbnails and the upload text say. They take few tokens and are expensive to get wrong. Nearly
 everything else is running the tools and reading what they print until a check passes. That takes many tokens
@@ -36,10 +38,8 @@ to this session, as an agent or as you.
 - **It is another model**, whether you are lower on the list or not on it. Hand the design work to an agent
   of that model and take its decisions as made; do not redo or adjust them yourself. Bulk jobs go to `bulk`
   agents; if you are on the `bulk` list, do the short ones yourself.
-- **None of them is available.** Tell the owner before the first design step which model would do it, and let
-  them choose between switching the session and going ahead.
-- **`delegate` is false**: no agents; you do every step. The same question applies if you are not on the
-  `design` list.
+- **No listed agent is available for a tier.** Do that work and its checks in the current session.
+- **`delegate` is false or handoffs are unavailable or unauthorized.** Do every step in this session.
 
 Hand work over as each skill's table says. Do not do a bulk agent's job in the conversation because it looks
 quick, and do not make a design decision yourself because the answer looks obvious.

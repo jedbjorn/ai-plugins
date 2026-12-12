@@ -2,7 +2,7 @@
 
 **Platform: Arch Linux.** This build expects a Linux system (`python3`, Linux paths for fontconfig, and ffmpeg
 reading from two pipes). On Windows, install [`video-pipeline-windows`](../../windows/video-pipeline-windows)
-from the same marketplace instead; it does the same work with the same workspace files. Install this one with:
+for Claude Code. The Windows edition uses local thumbnails. Install the Arch Linux edition in Claude Code with:
 
 ```
 /plugin marketplace add jedbjorn/ai-plugins
@@ -12,7 +12,13 @@ from the same marketplace instead; it does the same work with the same workspace
 Cut a long talking recording into a video from its transcript, hide personal details that are on screen, and
 package the release (thumbnails, upload text with chapters, a vertical Short), in the owner's own look and
 voice. On request it also opens a video with a montage of internet clips and lays news clips and headline
-screenshots over the sections. It is a set of six Claude Code skills and the command-line tools they drive.
+screenshots over the sections. It is a set of seven skills for Claude Code, Codex and ChatGPT and the command-line tools they drive.
+
+For Codex, register the local marketplace root with `codex plugin marketplace add /path/to/marketplace`,
+then use `codex plugin add video-pipeline@video-tools` for the supplied standalone catalog. ChatGPT
+can use the portable plugin archive where plugin uploads are enabled. See [runtime notes](runtime.md).
+The [thumbnail workflow](skills/thumbnails/SKILL.md) loads the active channel's templates and portraits.
+A clean plugin installation contains no channel media.
 
 **English only for now.** It is built and tested on recordings spoken in English with an English screen. The
 profile has settings for the spoken language and the screen's language, but other languages have not been
@@ -26,6 +32,9 @@ folder, and the first skill writes them.
 ```
 video-pipeline/
 ├── .claude-plugin/plugin.json
+├── .codex-plugin/plugin.json
+├── .app.json       Canva app for Codex
+├── runtime.md      shared paths, permissions and host capabilities
 ├── skills/
 │   ├── setup/      first run: programs, brand kit, channel profile, a specimen sheet of every graphic
 │   ├── draft/      raw footage -> transcript -> paper edit -> verified cut -> cards and b-roll -> review page
@@ -34,7 +43,8 @@ video-pipeline/
 │   ├── clips/      optional: a montage of internet clips to open the video, b-roll from clips and page screenshots
 │   │   └── build.md      fetching, re-timing from the words, building and placing, for whoever builds them
 │   ├── redact/     read the screen's text, blur personal details in one working copy, prove it
-│   ├── headshot/   between draft and publish: the owner gives a timestamp and picks their thumbnail photo
+│   ├── headshot/   reuse a portrait or select new frames
+│   ├── thumbnails/  create local options and editable Canva layouts
 │   └── publish/    approved cut -> published folder: video, thumbnails, upload text, Short and cover
 │       ├── thumbnails.md   rendering the thumbnails
 │       └── short.md        building the Short
@@ -63,6 +73,7 @@ video-pipeline/
 | `mask.py` | Blurs a list of boxes into the working copy |
 | `title_card.py`, `lower_third.py`, `callout.py` | Title and chapter cards, clip labels, on-screen notes |
 | `headshots.py` | `grab` three frames a second from a timestamp onto one numbered sheet; `pick` one and delete the rest |
+| `thumbnail_set.py` | Channel templates, local previews and editable Canva import ZIP |
 | `thumbnail.py` | 1280x720 thumbnail in one of four layouts |
 | `vertical.py` | A 1080x1920 Short from the same recording and transcript, with captions |
 | `tidy.py` | Lists, and with `--apply` deletes, what a video folder no longer needs |
@@ -92,16 +103,31 @@ work.
   visible without installing them. `mark` is an SVG, or `null`.
 - `type` holds habits: labels in capitals or as written, a slash before labels or not, the separator between
   facts, emphasis in italic or plain.
-- `cards` sets how long title and chapter cards stay and whether they have sound; `thumbnail` sets the layout
-  every thumbnail uses, its tilt and its headline face.
+- `cards` sets how long title and chapter cards stay and whether they have sound; `thumbnail` sets the fallback layout, its tilt and its headline face.
 
 Change a value, run `python3 tools/channel.py specimen brand/brand.json brand/specimen`, and look.
 The `setup` skill explains every key and builds both files with the owner.
 
+## Canva workflow
+
+Sign in through the host's Canva connector. The Claude plugin declares the [Canva MCP connection](https://claude.com/marketplace/connectors/canva).
+The OpenAI plugin declares the Canva app. Authentication and available tools depend on the host.
+A local skills-only install can use an existing connection. With Canva enabled in the channel,
+prepare a new editable design and local proofs for one review. See the [creative guide](skills/thumbnails/direction.md)
+and [Canva steps](skills/thumbnails/canva.md). Other channels retain their local workflow.
+
+### Privacy
+
+The renderer writes files locally. The import ZIP contains the page titles, text and
+the supplied image files, including any embedded metadata. Review and strip sensitive
+metadata before rendering. Only send approved artwork and public copy to Canva for
+requested designs. Keep raw footage, transcripts and channel configuration local.
+See [Canva's privacy policy](https://www.canva.com/policies/privacy-policy/).
+
 ## Installing
 
 From the `ai-plugins` marketplace on GitHub, in a Claude Code session (skills: `/video-pipeline:setup`, `:draft`,
-`:clips`, `:redact`, `:headshot`, `:publish`):
+`:clips`, `:redact`, `:headshot`, `:thumbnails`, `:publish`):
 
 ```
 /plugin marketplace add jedbjorn/ai-plugins
@@ -111,18 +137,19 @@ From the `ai-plugins` marketplace on GitHub, in a Claude Code session (skills: `
 Or as a plugin from a local copy, for one session or to try it:
 
 ```sh
-claude --plugin-dir /path/to/video-pipeline      # skills: /video-pipeline:setup, :draft, :clips, :redact, :headshot, :publish
+claude --plugin-dir /path/to/video-pipeline      # skills: /video-pipeline:setup, :draft, :clips, :redact, :headshot, :thumbnails, :publish
 claude plugin validate /path/to/video-pipeline
 ```
 
-Or link the skills into one workspace, where they appear as `/setup`, `/draft`, `/clips`, `/redact`, `/headshot` and `/publish`:
+Or link the skills into one workspace, where they appear as `/setup`, `/draft`, `/clips`, `/redact`, `/headshot`, `/thumbnails` and `/publish`:
 
 ```sh
-mkdir -p .claude/skills && for s in setup draft clips redact headshot publish; do ln -s /path/to/video-pipeline/skills/$s .claude/skills/$s; done
+mkdir -p .claude/skills && for s in setup draft clips redact headshot thumbnails publish; do ln -s /path/to/video-pipeline/skills/$s .claude/skills/$s; done
 ```
 
-Any way the skills find the tools beside themselves (`${CLAUDE_SKILL_DIR}/../../tools`), so the package
-folder must stay whole. Then run the setup skill in the folder that will hold the projects.
+Keep the package together. Each skill resolves symlinks and finds `../../tools` from its
+own directory. Run setup in the channel workspace only when setting up a new channel
+or updating its settings.
 
 ## The order of work
 
@@ -130,9 +157,9 @@ folder must stay whole. Then run the setup skill in the folder that will hold th
 2. **draft**, per recording: point it at raw footage. It calls on **redact** before the first cut when the
    footage shows a screen, and on **clips** only when the owner asks for a montage or for b-roll from the
    internet (see below).
-3. **headshot**, per draft: the owner watches the draft and gives a timestamp; they get three frames a second
-   for fifteen seconds from there on one numbered sheet and pick one. It goes on every thumbnail option.
-4. **publish**, per approved draft. Files only; the owner uploads by hand.
+3. **headshot** uses the configured library or extracts new frames on request. **thumbnails** prepares
+   individual concepts or an editable set. See [runtime notes](runtime.md) for provider setup.
+4. **publish**, per approved draft. Create editable drafts when Canva is enabled. The owner posts the video by hand.
 
 ```
 <workspace>/channel.json, brand/
@@ -148,7 +175,8 @@ folder must stay whole. Then run the setup skill in the folder that will hold th
 ```
 
 `channel.py project NAME` and `channel.py video PROJECT SLUG` make these folders. Paths written inside the
-files in `edit/` are relative to the video folder, so a spec reads the same wherever it is kept.
+files in `edit/` are generally relative to the video folder. For `thumbnail_set.py`,
+image paths are relative to the JSON file containing them.
 
 ## Other people's clips (optional)
 
@@ -176,14 +204,10 @@ The skills sort their steps into two tiers, and the owner's profile says which m
   full read of the transcript happens here.
 - **bulk**: running the tools until the checks pass (the redaction scans, the verify loop, renders, crops).
 
-The main chat can be any model. Each list is in order of preference, later entries being fallbacks. If the
-main chat is the first design model the session can use, it designs in the conversation and hands bulk jobs to
-agents; otherwise it hands the design work up and the bulk work down. The top models cost the most, so the
-last design entry is a cheaper model from each provider; an owner who wants to spend less moves it up. Where
-no listed design model is available, the session asks the owner before designing with another. Agents run at high thinking (`effort`), are briefed with paths, not contents,
-and answer in ten lines with each check's numbers; a tool, not a second model, proves bulk work.
-`delegation.md` has the rules, and each skill has a "Who does what" table. Set `delegate` to false to have one
-session do everything.
+Either provider can run the entire workflow in one session. When the owner and host
+allow delegation and the profile enables it, follow [delegation.md](delegation.md).
+The lists set the order of preference for available agents. Set `delegate` to false
+to do all work and checks in the current session.
 
 ## Speech and screen reading
 
