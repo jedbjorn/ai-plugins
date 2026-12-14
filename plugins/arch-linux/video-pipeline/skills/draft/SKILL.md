@@ -117,6 +117,8 @@ Write `edit/paper-edit.json`: the list of keeps in the order they will play, eac
   to", "another thing I talked about"); they are usually in the recording, attached to another place.
 - A cold open is one strong line from later in the video, placed first.
 - Slow speech while typing cuts well as two or three short keeps.
+- Prefer whole phrases with a breath on each side. Leave connected speech together when a tighter
+  trim would cost a consonant. Review the sound at cuts as described in [cut.md](cut.md).
 - If the take is mostly continuous talk there is little to remove. Say so, and list the stretches of content
   that could go with their lengths, instead of promising a tighter cut.
 

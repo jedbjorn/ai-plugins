@@ -26,7 +26,28 @@ keeps the rest in `work/check.log`.
 - A `long` line is a keep far longer than its words: it carries a pause (see below).
 - A `CUT` line is a word leaked in or clipped at a cut. Under it are the words and the quiet gaps around that
   cut. Pin the cut with `start_at` or `end_at` (seconds in the recording) on that keep in the paper edit.
-- Run it again until the last line is `RESULT    clean`.
+- A `LISTEN` line means the source has sound in the first or last 40 ms kept. Check these edges even
+  when the transcript matches. A transcriber can recognise a word with its ending missing.
+
+### Listen to the joins
+
+Use the WAV from the same track and timeline as the transcript. Automatic cuts look outwards for a
+pause lasting at least 50 ms, without crossing the adjacent word's timestamp. Explicit pins win.
+Where speech runs together, prefer the whole phrase over shaving off a syllable.
+
+1. Play `work/joins/review.wav` locally. Each excerpt comes from the render, with up to a second
+   on either side. `work/joins/index.txt` lists reel time, cut time, keep number, source time and word.
+   Listen for missing consonants, a stray syllable, clicks or a rushed change of breath.
+2. Compare a suspect edge with the original using
+   `python3 "$P"/cutlist.py inspect work/transcript.json work/audio.wav SECONDS`.
+   Try moving that edge out into a pause. Check any suggested pause against the source before
+   pinning it, since it can include a discarded word. Never extend a fade across speech to hide a cut.
+3. Rerun the check after changes. Resolve transcript flags and listen again to the flagged edits.
+   Room noise can also trigger the check. Report any remaining concerns by time, including edges
+   you could not hear. If there is no clean cut, return the phrase for an edit decision.
+
+The reel stays in `work/` for review. Keep it private. When rendering separately, rebuild it with
+`python3 "$P"/cutlist.py joins work/resolved.json work/audio.wav work/cut.wav`.
 
 The steps also run on their own (`cutlist.py resolve`, `render`, `inspect`; `verify_cut.py`) when one needs a
 closer look.
@@ -84,8 +105,7 @@ sheet that looks wrong, with its time.
 
 ## Problems seen before
 
-- **Whisper's word times drift by up to 0.4 s around pauses.** Snapping cuts to quiet (`--audio`) fixes most;
-  the check finds the rest.
+- **Whisper's word times drift by up to 0.4 s around pauses.** Use `--audio` and review tight joins.
 - **A word after a long silence can be timed at the start of the silence** (30 s early in one take, 1.5 s in
   another), so a keep that starts on it carries the pause, or the word leaks into a neighbour. Pin `start_at`.
   If a re-transcription hears a word the cut list does not expect, test by transcribing from two or three start

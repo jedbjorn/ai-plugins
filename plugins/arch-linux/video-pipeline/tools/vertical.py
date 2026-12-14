@@ -183,6 +183,8 @@ def resolve_say(words, audio, k):
     i1 = ends[0][1]
     start, end = cutlist.cut_points(words, i0, i1, audio)
     start, end = k.get("start_at", start), k.get("end_at", end)
+    if start < 0 or round(end, 3) <= round(start, 3):
+        sys.exit(f"say: invalid interval {start:.3f}-{end:.3f}, check word times and pins")
     said = words[i0:i1 + 1]
     if k.get("caption"):
         shown = k["caption"].split()
@@ -311,8 +313,7 @@ def render_beat(n, beat, spec, brand, work, base, guides, captions=True):
     k = len(says)
     # speech
     for i, s in enumerate(says):
-        d = s["end"] - s["start"]
-        chains.append(f"[{i}:a:{track}]afade=t=in:d=0.015,afade=t=out:st={max(d - 0.015, 0):.3f}:d=0.015,"
+        chains.append(f"[{i}:a:{track}]{s['fade']},"
                       f"aresample=48000,aformat=channel_layouts=stereo[a{i}]")
     chains.append("".join(f"[a{i}]" for i in range(k)) + f"concat=n={k}:v=0:a=1,apad=pad_dur={pad:.3f}[a]")
     # picture
@@ -418,6 +419,8 @@ def main():
                               seconds=round(s["end"] - s["start"], 2), out_start=round(t, 2), text=s["text"]))
             t += s["end"] - s["start"]
         t += beat.get("pad", 0.0)
+    for i, s in enumerate(s for b in spec["beats"] for s in b.get("_says", [])):
+        s["fade"] = cutlist.fades(keeps, i)
     for k in keeps:
         print(f"#{k['n']:02d} {k['section'][:22]:<22} {cutlist.tc(k['start'])}-{cutlist.tc(k['end'])} "
               f"{k['seconds']:5.1f}s  at {k['out_start']:5.1f}  {k['text']}")

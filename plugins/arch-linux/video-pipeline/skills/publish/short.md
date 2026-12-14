@@ -38,12 +38,16 @@ quotes around `"$P"`, `"$B"` and every path you type.
 4. **Check the speech.** Extract the audio, transcribe it, and compare with what was meant:
 
    ```sh
-   ffmpeg -hide_banner -loglevel error -i work/<slug>-short.mp4 -ac 1 -ar 16000 work/short.wav
+   ffmpeg -hide_banner -loglevel error -y -i work/<slug>-short.mp4 -ac 1 -ar 16000 work/short.wav
+   source_wav=$(python3 -c 'import json; print(json.load(open("edit/reel.json"))["audio"])')
+   python3 "$P"/cutlist.py joins work/<slug>-short.mp4.resolved.json "$source_wav" work/short.wav
    uv run --python 3.12 --with faster-whisper "$P"/transcribe.py work/short.wav work/verify
    python3 "$P"/verify_cut.py work/<slug>-short.mp4.resolved.json work/verify/transcript.json
    ```
 
-   Fix every flagged cut (see below) and render again.
+   Follow [Listen to the joins](../draft/cut.md#listen-to-the-joins) on the full Short, even if the
+   words match. Pin a correction on its `say` entry. Render again and refresh the WAV and checks.
+   A beat's `pad` adds silence and cannot restore a clipped word.
 
 5. **Check the screen** for personal details. The answer is the `RESULT` line: `CLEAN`, with the control found.
 

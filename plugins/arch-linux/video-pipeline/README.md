@@ -78,6 +78,11 @@ video-pipeline/
 | `vertical.py` | A 1080x1920 Short from the same recording and transcript, with captions |
 | `tidy.py` | Lists, and with `--apply` deletes, what a video folder no longer needs |
 
+For [speech cuts](skills/draft/cut.md#listen-to-the-joins), supply the transcript WAV with
+`cutlist.py check --audio` or the Short's `audio` field. The tools look for pauses outside the
+kept words and skip fades across continuous speech. The draft check and the Short's `joins`
+step make an indexed listening reel of tight edits for review.
+
 Needs `ffmpeg`, `rsvg-convert`, ImageMagick, fontconfig, Python 3.10 or newer with Pillow; `tesseract` for the
 redaction checks and `uv` for transcription. `python3 tools/channel.py check` lists what is missing. The clips
 skill alone also uses `yt-dlp` and a Chromium or Chrome browser; the check lists them as optional.

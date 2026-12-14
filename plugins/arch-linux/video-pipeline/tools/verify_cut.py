@@ -36,6 +36,9 @@ def compare(resolved, heard):
     for i, k in enumerate(resolved["keeps"]):
         cuts.append((len(exp), k["n"], k["section"], i))
         exp += [n for n in (norm(w) for w in k["text"].split()) if n]
+    if cuts:
+        # The last word has no following keep to mark its boundary.
+        cuts.append((len(exp), *cuts[-1][1:]))
     got = [(norm(w["word"]), w["start"]) for s in heard["segments"] for w in s["words"] if norm(w["word"])]
     g = [x[0] for x in got]
     sm = difflib.SequenceMatcher(None, exp, g, autojunk=False)
@@ -48,7 +51,7 @@ def compare(resolved, heard):
         if not near:
             noise += 1
             continue
-        t = got[min(j1, len(got) - 1)][1]
+        t = got[min(j1, len(got) - 1)][1] if got else 0.0
         e, h = " ".join(exp[i1:i2]), " ".join(g[j1:j2])
         kind = "leak?" if tag == "insert" else "clipped?" if tag == "delete" or len(h) < len(e) else "differs"
         if tag == "insert" and set(g[j1:j2]) <= FILLERS:

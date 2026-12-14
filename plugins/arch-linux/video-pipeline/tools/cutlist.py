@@ -5,6 +5,7 @@
     cutlist.py render  RESOLVED.json SOURCE_VIDEO OUT.mp4 [--audio-track 0] [--workdir DIR]
 
     cutlist.py inspect TRANSCRIPT.json AUDIO_16K.wav SECONDS [SECONDS ...]
+    cutlist.py joins RESOLVED.json SOURCE.wav CUT.wav [--workdir work]
 
     cutlist.py check TRANSCRIPT.json EDIT.json SOURCE_VIDEO [--audio AUDIO_16K.wav] [--workdir work]
                      [--out work/cut.mp4] [--audio-track 0] [--language LANG] [--model MODEL] [--no-inspect]
@@ -18,14 +19,14 @@ that ends after `from`. Phrases are compared lowercase with punctuation removed,
 copied straight out of transcript.txt.
 
 resolve snaps each cut to the word timestamps (a little air either side, never into a neighbouring
-word). Whisper's word times are only good to about a tenth of a second, so with --audio (the same WAV
-that was transcribed) each cut is then moved to the nearest quiet instant next to the kept word, which
-stops neighbouring words leaking in or word endings being clipped. It writes RESOLVED.json, including the exact words kept so the edit can be proof-read as text.
+word). With --audio (the WAV that was transcribed), look outwards for a sustained pause.
+RESOLVED.json includes the exact words kept so the edit can be proof-read as text.
 Word times can still be off by a few tenths around pauses. When verify_cut.py flags a cut, look at it
 with inspect (it prints the words and the quiet gaps around a time) and pin the cut by adding
 "start_at" or "end_at" (seconds in the source) to that keep.
-render cuts each keep frame-accurately, puts a 15 ms audio fade on both sides of every cut, joins them
-and normalises loudness.
+render fades real edits briefly, leaves continuous speech alone and normalises loudness.
+joins collects edits with sound close to the boundary into joins/review.wav and index.txt.
+check runs this with --audio. Review these even when all words match.
 
 check does the whole round in one call: resolve, render, take the cut's sound out, transcribe it and
 compare it with what was meant (verify_cut.py). Give it --audio, or the cuts are not moved to the quiet
@@ -33,13 +34,13 @@ instants. It writes resolved.json, cut.mp4, cut.wav, verify/ and check.log into 
 Everything the stages print in full goes to check.log. The terminal gets a few lines: how many keeps and how
 long, any keep that is "long", the cut, the match, then one CUT line per cut that looks wrong. For each of
 those it also prints what inspect shows at the cut: the end of the keep before it and the start of the keep
-itself (the first 8 cuts only; --no-inspect leaves them out). The last line is RESULT: clean, or how many
+itself (the first 8 cuts only; --no-inspect leaves them out). RESULT reports clean, listening review pending, or how many
 cuts to pin with start_at / end_at. If resolve has problems, check prints them and stops before rendering.
 --language and --model go to the transcriber; without them they come from channel.json (the channel's
 language and recording.transcribe.model) if one is found from the current folder, else the transcriber's
 own defaults apply. A keep is "long" when its seconds per word is more than twice the median of all keeps
 and it is at least 2.5 s longer than that median pace would need: it probably carries a pause, because a
-word was timed early. Inserts are never flagged. Exit code: 0 clean, 1 some cuts flagged, 2 it stopped
+word was timed early. Inserts are never flagged. Exit code: 0 no transcript flags, 1 some cuts flagged, 2 it stopped
 (resolve problems, or a stage failed: the stage and the last lines of its error are printed).
 
 list shows a resolved edit as short text. One line per keep: its time in the cut (m:ss), its section and its
@@ -59,6 +60,7 @@ import re
 import subprocess
 import sys
 import threading
+import wave
 from concurrent.futures import ThreadPoolExecutor
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -96,13 +98,15 @@ class Audio:
 
     def __init__(self, path):
         import array
-        import wave
         with wave.open(path, "rb") as w:
             if w.getnchannels() != 1 or w.getsampwidth() != 2:
                 sys.exit(f"{path}: need mono 16-bit WAV")
             self.sr = w.getframerate()
             self.samples = array.array("h")
             self.samples.frombytes(w.readframes(w.getnframes()))
+        if not self.samples:
+            raise ValueError(f"{path}: empty WAV")
+        self.duration = len(self.samples) / self.sr
 
     def energy(self, t, win=0.03):
         a = max(0, int((t - win / 2) * self.sr))
@@ -110,42 +114,68 @@ class Audio:
         return sum(x * x for x in chunk) / max(len(chunk), 1)
 
     def threshold(self):
-        """Energy below which a 30 ms window counts as quiet: midway (in dB) between the room and speech."""
+        """Midway in dB between room and speech, capped 12 dB below speech in noisy takes."""
         if not hasattr(self, "_thr"):
             step = int(0.25 * self.sr)
             e = sorted(self.energy(i / self.sr) for i in range(0, len(self.samples), step))
-            self._thr = (max(e[len(e) // 10], 1.0) * e[len(e) * 9 // 10]) ** 0.5
+            speech = e[len(e) * 9 // 10]
+            self._thr = max(1.0, min((max(e[len(e) // 10], 1.0) * speech) ** 0.5, speech / 16))
         return self._thr
 
-    def edge(self, start, limit, air):
-        """Walk from `start` towards `limit` in 10 ms steps and stop at the first quiet instant, then take
-        up to `air` seconds more of that quiet. If it never goes quiet, return the quietest instant passed."""
+    def edge(self, start, limit, air, *, require_pause=False):
+        """Walk away from speech. A brief dip may be the closure before a final consonant."""
         step = 0.01 if limit >= start else -0.01
-        thr, t, best, best_e = self.threshold(), start, start, float("inf")
-        while (t - limit) * step <= 0:
+        run = []
+        best, best_e = start, float("inf")
+        for i in range(int(abs(limit - start) * 100 + 1e-6) + 1):
+            t = start + i * step
             e = self.energy(t)
-            if e < best_e:
+            if e < self.threshold():
+                run.append(t)
+            elif len(run) >= 6:  # at least 50 ms between quiet window centres
+                break
+            else:
+                run.clear()
+            if i * .01 <= air and e < best_e:
                 best, best_e = t, e
-            if e < thr:
-                stop = t + (air if step > 0 else -air)
-                while (t + step - stop) * step <= 0 and (t + step - limit) * step <= 0 and self.energy(t + step) < thr:
-                    t += step
-                return t
-            t += step
-        return best
+        if len(run) < 6:
+            return None if require_pause else best
+        # Centre a short pause. In a long pause cap the room tone we keep.
+        return run[0] + (1 if step > 0 else -1) * min(abs(run[-1] - run[0]) / 2, air)
 
 
 def cut_points(words, i0, i1, audio=None):
     """Where to cut so that words[i0..i1] are kept whole: (start, end) in seconds. Also used by vertical.py."""
     prev_end = words[i0 - 1]["end"] if i0 else 0.0
     next_start = words[i1 + 1]["start"] if i1 + 1 < len(words) else words[i1]["end"] + 1.0
-    start = max(words[i0]["start"] - LEAD, (prev_end + words[i0]["start"]) / 2, 0.0)
-    end = min(words[i1]["end"] + TAIL, (words[i1]["end"] + next_start) / 2)
+    a, b = words[i0]["start"], words[i1]["end"]
     if audio:
-        # trust the word times to a few hundredths; look for quiet between this word and its neighbour
-        start = audio.edge(words[i0]["start"] + 0.04, max(prev_end - 0.03, words[i0]["start"] - 0.45, 0.0), LEAD)
-        end = audio.edge(words[i1]["end"] - 0.04, min(next_start + 0.03, words[i1]["end"] + 0.45), TAIL)
-    return start, end
+        b = min(b, audio.duration)
+        next_start = min(next_start, audio.duration)
+    before, after = max(0, a - prev_end), max(0, next_start - b)
+    if not audio:
+        return a - min(LEAD, before / 2), b + min(TAIL, after / 2)
+    return (audio.edge(a, a - min(before, .45), LEAD),
+            audio.edge(b, b + min(after, .45), TAIL))
+
+
+def continuous(left, right):
+    """Two sections of one uninterrupted take, with no insert or pad between them."""
+    return ("insert" not in left and "insert" not in right and left["end"] == right["start"]
+            and abs(right["out_start"] - left["out_start"] - (left["end"] - left["start"])) < .012)
+
+
+def fades(keeps, i):
+    k = keeps[i]
+    dur = k["end"] - k["start"]
+    # A short ramp suppresses clicks without swallowing a soft onset on a tight edit.
+    d = min(.015 if "insert" in k else .005, dur / 2)
+    filters = []
+    if not i or not continuous(keeps[i - 1], k):
+        filters.append(f"afade=t=in:d={d:.4f}")
+    if i + 1 == len(keeps) or not continuous(k, keeps[i + 1]):
+        filters.append(f"afade=t=out:st={dur - d:.4f}:d={d:.4f}")
+    return ",".join(filters) or "anull"
 
 
 def tc(t):
@@ -154,8 +184,10 @@ def tc(t):
 
 def resolve_edit(transcript, edit_path, resolved_path, audio_path=None):
     """Resolve the paper edit and write RESOLVED.json. Returns (keeps, total seconds, problems); prints nothing."""
-    words = flat_words(json.load(open(transcript)))
-    edit = json.load(open(edit_path))
+    with open(transcript) as f:
+        words = flat_words(json.load(f))
+    with open(edit_path) as f:
+        edit = json.load(f)
     audio = Audio(audio_path) if audio_path else None
     out, problems, total, last_word = [], [], 0.0, -2
     base = spec_base(edit_path)
@@ -188,6 +220,8 @@ def resolve_edit(transcript, edit_path, resolved_path, audio_path=None):
             # carries straight on from the previous keep: no cut if the words run together, and never overlap
             start = out[-1]["end"] if words[i0]["start"] - prev_end < 0.6 else max(start, out[-1]["end"])
         last_word = i1
+        if start < 0 or round(end, 3) <= round(start, 3):
+            problems.append(f"#{n} invalid interval {start:.3f}-{end:.3f}, check word times and pins")
         if out and "insert" not in out[-1] and start < out[-1]["end"] - 0.01:
             # keeps listed in source order must not overlap; out-of-order keeps (re-used lines) are fine
             if start > out[-1]["start"]:
@@ -197,7 +231,8 @@ def resolve_edit(transcript, edit_path, resolved_path, audio_path=None):
                         seconds=round(end - start, 2), out_start=round(total, 2),
                         note=k.get("note", ""), visual=k.get("visual", ""), text=text))
         total += end - start
-    json.dump(dict(total_seconds=round(total, 1), keeps=out), open(resolved_path, "w"), indent=1)
+    with open(resolved_path, "w") as f:
+        json.dump(dict(total_seconds=round(total, 1), keeps=out), f, indent=1)
     return out, total, problems
 
 
@@ -251,6 +286,63 @@ def inspect(a):
     return 0
 
 
+def review_joins(keeps, source, rendered, work):
+    """Test the unfaded source, but play the actual output around each suspect join."""
+    audio = Audio(source)
+    spots = {}
+    for i, k in enumerate(keeps):
+        if "insert" in k:
+            continue
+        for side, sign in (("start", 1), ("end", -1)):
+            if side == "start" and i and continuous(keeps[i - 1], k):
+                continue
+            if side == "end" and i + 1 < len(keeps) and continuous(k, keeps[i + 1]):
+                continue
+            t = k[side]
+            if audio.energy(t + sign * .020, .040) < audio.threshold():
+                continue
+            at = k["out_start"] + t - k["start"]
+            if spots and abs(at - next(reversed(spots))) < .012:
+                at = next(reversed(spots))
+            word = k["text"].split()[0 if sign == 1 else -1]
+            label = f"#{k['n']:02d} {side}_at {t:.3f} ({word})"
+            # A nearby pause may be past an excluded word. Suggest it for listening only.
+            limit = max(0, min(audio.duration, t - sign * .35))
+            pause = audio.edge(t, limit, .08, require_pause=True)
+            if pause is not None:
+                label += f" [check pause at {pause:.3f}]"
+            spots.setdefault(at, []).append(label)
+
+    folder = os.path.join(work, "joins")
+    os.makedirs(folder, exist_ok=True)
+    path = os.path.join(folder, "review.wav")
+    if os.path.exists(path) and any(os.path.samefile(path, p) for p in (source, rendered)):
+        raise ValueError("Choose a joins workdir separate from the input WAVs")
+    with wave.open(rendered, "rb") as src, wave.open(path, "wb") as dst, \
+            open(os.path.join(folder, "index.txt"), "w", encoding="utf-8") as index:
+        rate = src.getframerate()
+        dst.setparams(src.getparams())
+        for at, labels in spots.items():
+            pos = max(0, round((at - 1) * rate))
+            if pos >= src.getnframes():
+                raise ValueError("Join outside rendered WAV, check that the full render matches the cut list")
+            src.setpos(pos)
+            print(f"play {tc(dst.getnframes() / rate)}  cut {tc(at)}  " + ", ".join(labels), file=index)
+            dst.writeframes(src.readframes(round((at + 1) * rate) - pos))
+            dst.writeframes(bytes(rate // 3 * src.getsampwidth() * src.getnchannels()))
+    if spots:
+        print(f"LISTEN    {len(spots)} edits with sound within 40 ms of the cut: {path} (see index.txt)")
+    return len(spots)
+
+
+def joins(a):
+    with open(a.resolved) as f:
+        keeps = json.load(f)["keeps"]
+    if not review_joins(keeps, a.audio, a.rendered, a.workdir):
+        print("No speech edges flagged.")
+    return 0
+
+
 class Log:
     """The check.log file: what the stages print in full. Safe to write to from several threads."""
 
@@ -293,10 +385,11 @@ def render_cut(resolved, source, out, audio_track=0, workdir=None, log=None):
     work = workdir or os.path.join(os.path.dirname(os.path.abspath(out)), "segments")
     os.makedirs(work, exist_ok=True)
 
-    def one(k):
+    def one(i):
+        k = keeps[i]
         dur = k["end"] - k["start"]
         path = os.path.join(work, f"seg-{k['n']:03d}.mkv")
-        fade = f"afade=t=in:d=0.015,afade=t=out:st={max(dur - 0.015, 0):.3f}:d=0.015"
+        fade = fades(keeps, i)
         src, track = (k["insert"], 0) if "insert" in k else (source, audio_track)
         cmd = ["ffmpeg", "-v", "error", "-y", "-ss", f"{k['start']:.3f}", "-i", src, "-t", f"{dur:.3f}",
                "-map", "0:v:0", "-map", f"0:a:{track}", "-vf", "fps=30,scale=1920:1080,format=yuv420p",
@@ -306,7 +399,7 @@ def render_cut(resolved, source, out, audio_track=0, workdir=None, log=None):
         return path
 
     with ThreadPoolExecutor(max_workers=4) as ex:
-        paths = list(ex.map(one, keeps))
+        paths = list(ex.map(one, range(len(keeps))))
     lst = os.path.join(work, "concat.txt")
     with open(lst, "w") as f:
         for p in paths:
@@ -415,6 +508,7 @@ def check(a):
         log.write("== extract audio ==\n")
         cut_wav = os.path.join(work, "cut.wav")
         sh(["ffmpeg", "-v", "error", "-y", "-i", out_path, "-vn", "-map", "0:a:0", "-ac", "1", "-ar", "16000", cut_wav], log)
+        reviews = review_joins(keeps, a.audio, cut_wav, work) if a.audio else 0
 
         stage = "transcribe"
         log.write("== transcribe ==\n")
@@ -451,7 +545,7 @@ def check(a):
             print(f"    (inspected the first {len(done)} of {len(flagged)} flagged cuts; "
                   f"run cutlist.py inspect for the others)")
         if not diffs:
-            print("RESULT    clean")
+            print("RESULT    words match at cuts, listening review pending" if reviews else "RESULT    clean")
             return 0
         print(f"RESULT    {len(flagged)} cut{'s' * (len(flagged) != 1)} to pin "
               f"(start_at / end_at in {os.path.basename(a.edit)}), then run check again")
@@ -505,12 +599,16 @@ def main():
     sub = ap.add_subparsers(dest="cmd", required=True)
     r = sub.add_parser("resolve")
     r.add_argument("transcript"); r.add_argument("edit"); r.add_argument("resolved")
-    r.add_argument("--audio", help="the WAV that was transcribed; refines cuts to the quietest instant")
+    r.add_argument("--audio", help="the WAV that was transcribed; looks for pauses outside the kept words")
     r.set_defaults(fn=resolve)
     i = sub.add_parser("inspect")
     i.add_argument("transcript"); i.add_argument("audio"); i.add_argument("times", type=float, nargs="+")
     i.add_argument("--pad", type=float, default=1.2)
     i.set_defaults(fn=inspect)
+    j = sub.add_parser("joins", help="make a listening reel of tight speech edits")
+    j.add_argument("resolved"); j.add_argument("audio"); j.add_argument("rendered")
+    j.add_argument("--workdir", default="work")
+    j.set_defaults(fn=joins)
     d = sub.add_parser("render")
     d.add_argument("resolved"); d.add_argument("source"); d.add_argument("out")
     d.add_argument("--audio-track", type=int, default=0)
