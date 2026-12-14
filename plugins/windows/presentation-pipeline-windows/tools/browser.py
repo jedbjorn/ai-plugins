@@ -158,7 +158,16 @@ class Browser:
         self.pid = None
         port_file = os.path.join(self.profile, "DevToolsActivePort")
         deadline = time.monotonic() + 30
-        while not (os.path.exists(port_file) and len(read_text(port_file).split("\n")) >= 2):
+        while True:
+            # Windows may expose the file while Chromium still holds its write lock.
+            # Use a single snapshot so the second read cannot race another write.
+            try:
+                lines = read_text(port_file).splitlines()
+            except (FileNotFoundError, PermissionError):
+                lines = []
+            if len(lines) >= 2 and lines[0].isdigit() and lines[1].startswith("/devtools/browser/"):
+                port, path = lines[:2]
+                break
             # On Windows, Edge and Chrome often start a fresh browser process and let the one started here exit
             # with 0 at once; the real browser still writes the port file. Only a failing exit is a failure.
             if self.process.poll() not in (None, 0) or time.monotonic() > deadline:
@@ -166,8 +175,11 @@ class Browser:
                 raise SystemExit(f"{program} did not start headless. Close any window of it that hangs, or set DECK_BROWSER "
                                  "to another Chrome, Edge or Brave.")
             time.sleep(0.05)
-        port, path = read_text(port_file).split("\n")[:2]
-        self.socket = Socket(f"ws://127.0.0.1:{port}{path}")
+        try:
+            self.socket = Socket(f"ws://127.0.0.1:{port}{path}")
+        except Exception:
+            self.close()
+            raise
         self.next_id = 0
         self.handlers = collections.defaultdict(list)
         self.events = collections.deque(maxlen=4000)
