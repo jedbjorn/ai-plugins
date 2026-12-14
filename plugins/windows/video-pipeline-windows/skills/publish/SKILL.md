@@ -84,6 +84,9 @@ design work still applies.
 ### 1. The video
 
 Copy the approved cut to `published/YYYY-MM-<slug>/<slug>.mp4`. Record its length and size (`ffprobe`).
+Measure the copy with `python "$P"/audio.py analyze "path/to/copy.mp4"`. Report the actual loudness
+and peak against the approved target. Preserve the approved audio byte for byte. Any change
+to the soundtrack belongs in a revised draft.
 
 Check the copy, not the working file, for personal details:
 

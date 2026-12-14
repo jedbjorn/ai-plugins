@@ -81,7 +81,14 @@ still applies.
 
 ### 1. Take in the footage
 
-- `ffprobe` every clip: size, frame rate, length, audio tracks. Measure each track's level; some are silent.
+- When a channel scan exists, look up each requested recording with
+  `python "$P"/audio_scan.py show ../../../work/audio.json --file FILE`.
+  Scan missing or changed clips together with
+  `python "$P"/audio_scan.py scan FILE... --report work/audio.json --json`.
+  Inspect only relevant IDs with `audio_scan.py show work/audio.json --id N` for dimensions,
+  frame rate, duration and audio tracks. Skip speech processing for silent footage. Check
+  distinct tracks before choosing the mic. For cleanup, use [audio previews](../audio/SKILL.md)
+  and record the chosen flags for the render.
 - A take recorded as several clips is joined first without re-encoding
   (`ffmpeg -f concat -safe 0 -i work/concat.txt -map 0:v:0 -map 0:a:<track> -c copy work/source-joined.mp4`), so
   the transcript, the paper edit, the overlays and the blur boxes share one clock. Table the clips and their
@@ -100,6 +107,9 @@ Language, glossary and model come from the profile (`channel.language`, `recordi
 `recording.transcribe.model`). Whisper runs on the CPU: about two minutes for forty minutes of speech on
 sixteen cores. The first run downloads the model (about 1.6 GB for `large-v3-turbo`) into the Hugging Face
 cache in the home folder, once for all projects; say so before starting it on a machine that has not run it.
+
+For breath review, use [audio_gaps.py](../audio/SKILL.md#review-breaths-after-transcription)
+on the original transcript WAV before marking any breath intervals.
 
 Read `work/transcript.txt` in full. Note how the transcriber spells the names (the profile's `mishearings` lists
 the known ones): phrases in the paper edit must use the transcript's spelling. Add new ones to the profile and

@@ -22,7 +22,8 @@ quotes around `"$P"`, `"$B"` and every path you type.
 
    Fill the crops into `edit/reel.json`.
 
-2. **Render.**
+2. **Render.** Use the channel audio settings and carry over any episode cleanup, marked
+   breaths or loudness overrides from the project README. Check and report the encoded levels.
 
    ```sh
    python3 "$P"/vertical.py edit/reel.json work/<slug>-short.mp4 --brand "$B" --workdir work      # add --guides for a first look at where phone UI covers the frame
@@ -32,6 +33,7 @@ quotes around `"$P"`, `"$B"` and every path you type.
    not over the subject.
 
    ```sh
+   python3 "$P"/audio.py analyze work/<slug>-short.mp4
    python3 "$P"/frames.py sheet work/<slug>-short.mp4 work/sheet-short.jpg --count 12 --cols 6 --black
    ```
 

@@ -38,7 +38,7 @@ class PluginTests(unittest.TestCase):
         self.assertTrue(read(PLUGIN / codex['apps'])['apps']['canva']['id'].startswith('connector_'))
         skills = PLUGIN / codex['skills']
         self.assertTrue(skills.samefile(PLUGIN / 'skills'))
-        for name in ('setup', 'draft', 'redact', 'clips', 'headshot', 'thumbnails', 'publish'):
+        for name in ('setup', 'audio', 'draft', 'redact', 'clips', 'headshot', 'thumbnails', 'publish'):
             doc = (skills / name / 'SKILL.md').read_text(encoding='utf-8')
             self.assertTrue(doc.startswith(f'---\nname: {name}\n'))
             self.assertIn('../../runtime.md', doc)

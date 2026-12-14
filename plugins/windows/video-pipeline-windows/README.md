@@ -23,7 +23,7 @@ which is what Claude Code runs on Windows.
 Cut a long talking recording into a video from its transcript, hide personal details that are on screen, and
 package the release (thumbnails, upload text with chapters, a vertical Short), in the owner's own look and
 voice. On request it also opens a video with a montage of internet clips and lays news clips and headline
-screenshots over the sections. It is a set of six Claude Code skills and the command-line tools they drive.
+screenshots over the sections. It is a set of seven Claude Code skills and the command-line tools they drive.
 
 **English only for now.** It is built and tested on recordings spoken in English with an English screen. The
 profile has settings for the spoken language and the screen's language, but other languages have not been
@@ -39,6 +39,7 @@ video-pipeline/
 ├── .claude-plugin/plugin.json
 ├── skills/
 │   ├── setup/      first run: programs, brand kit, channel profile, a specimen sheet of every graphic
+│   ├── audio/      measure levels, preview speech cleanup and normalize a recording
 │   ├── draft/      raw footage -> transcript -> paper edit -> verified cut -> cards and b-roll -> review page
 │   │   ├── cut.md        steps 5 to 7 (the cut, the graphics, the checks), for whoever builds the draft
 │   │   └── lessons.md    notes from past edits, by run
@@ -57,6 +58,9 @@ video-pipeline/
 
 | Tool | What it does |
 |---|---|
+| `audio_scan.py` | Scan files or folders, reuse cached measurements, inspect a single file or make a cleanup comparison |
+| `audio_gaps.py` | Find short sounds between transcript words and make a listening reel |
+| `audio.py` | Analyze a track or process a new WAV or MP4 with local FFmpeg |
 | `channel.py` | `check` the programs, `init` a workspace, `show` the profile as resolved, draw the `specimen`, make a `project` or a `video` folder |
 | `kit.py` | Reads a brand file for the graphics tools: roles to colours, fonts, mark, type habits, defaults |
 | `transcribe.py` | Speech to text with word times (faster-whisper on CPU) |
@@ -99,6 +103,40 @@ There is usually no Chromium on Windows: for the clips skill's page screenshots 
 install folders for Chrome and then Edge, which every Windows 10 and 11 machine has. `--browser PATH` names
 another.
 
+## Audio from raw footage
+
+The [audio skill](skills/audio/SKILL.md) gives a listening workflow and standalone commands.
+Drafts and Shorts measure the whole mix, apply one gain and limit peaks when needed.
+The YouTube preset targets **−14 integrated LUFS and −1.5 dBTP** before encoding.
+These are plugin defaults. Check actual loudness and peaks on the encoded file.
+Existing channels inherit the defaults without editing their files.
+
+To set defaults, add this top-level entry to `channel.json`.
+
+```json
+{"audio": {"preset": "youtube", "cleanup": "off"}}
+```
+
+Choose `noise` for steady background noise, `breaths` for quiet breaths, or `voice` for both.
+Optional numeric fields are `loudness` (LUFS), `true_peak` (dBTP) and `breath_threshold` (dBFS).
+Set `preset` to `off` to skip normalization. Command-line flags override the profile for a single render.
+Use `--breath START END` for a specific inhale in source seconds.
+
+### Working with many recordings
+
+From the channel folder, set `P` to the plugin's absolute tools path. Use a separate report per collection.
+
+```sh
+python "$P"/audio_scan.py scan . --sources-only --report work/audio.json --limit 0 --json
+python "$P"/audio_scan.py show work/audio.json --status ready --limit 5 --json
+python "$P"/audio_scan.py preview work/audio.json 3 work/check-3 --cleanup voice
+```
+
+Replace 3 with an ID from the current report. The first pass decodes all audio locally.
+Subsequent scans reuse unchanged files. The report stays local and contains paths, measurements
+and hashes. Only the requested rows go to the model. The preview creates two short WAVs.
+For breath review after transcription, see the [audio skill](skills/audio/SKILL.md).
+
 ## The two files that make it yours
 
 Both sit in the owner's workspace, the folder that holds their video projects, not in this package.
@@ -129,7 +167,7 @@ The `setup` skill explains every key and builds both files with the owner.
 ## Installing
 
 From the `ai-plugins` marketplace on GitHub, in a Claude Code session (skills: `/video-pipeline-windows:setup`,
-`:draft`, `:clips`, `:redact`, `:headshot`, `:publish`):
+`:audio`, `:draft`, `:clips`, `:redact`, `:headshot`, `:publish`):
 
 ```
 /plugin marketplace add jedbjorn/ai-plugins
@@ -141,7 +179,7 @@ Install only one of `video-pipeline` and `video-pipeline-windows` on a machine.
 Or as a plugin from a local copy, for one session or to try it:
 
 ```sh
-claude --plugin-dir /path/to/video-pipeline-windows      # skills: /video-pipeline-windows:setup, :draft, :clips, :redact, :headshot, :publish
+claude --plugin-dir /path/to/video-pipeline-windows      # skills: /video-pipeline-windows:setup, :audio, :draft, :clips, :redact, :headshot, :publish
 claude plugin validate /path/to/video-pipeline-windows
 ```
 

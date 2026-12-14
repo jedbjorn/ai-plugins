@@ -147,8 +147,10 @@ draw it again until they say it is theirs. "Fine" on the first look is not that;
 
 Ask for one typical recording, then read it instead of asking:
 
-- `ffprobe` for the size, the frame rate and the audio tracks; measure each track's level (some are silent)
-  and put the microphone's number in `recording.audio_track`.
+- Use the [audio skill](../audio/SKILL.md) to scan the sample for size, frame rate, duplicate
+  or silent tracks and preview any requested cleanup. Put the confirmed microphone's number
+  in `recording.audio_track`. Explain the YouTube default of −14 LUFS and
+  −1.5 dBTP. Leave `audio.cleanup` off unless the owner wants it as a standing preference.
 - A few frames across the recording to see whether the presenter's camera is in the picture and where.
   `recording.facecam.box` is `[x, y, w, h]`; note in `facecam.note` if it moves or fills the frame at times.
   No camera: `"facecam": null`, and `publish.thumbnails.face` is `false` unless they supply a portrait.

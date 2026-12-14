@@ -12,7 +12,7 @@ for Claude Code. The Windows edition uses local thumbnails. Install the Arch Lin
 Cut a long talking recording into a video from its transcript, hide personal details that are on screen, and
 package the release (thumbnails, upload text with chapters, a vertical Short), in the owner's own look and
 voice. On request it also opens a video with a montage of internet clips and lays news clips and headline
-screenshots over the sections. It is a set of seven skills for Claude Code, Codex and ChatGPT and the command-line tools they drive.
+screenshots over the sections. It is a set of eight skills for Claude Code, Codex and ChatGPT and the command-line tools they drive.
 
 For Codex, register the local marketplace root with `codex plugin marketplace add /path/to/marketplace`,
 then use `codex plugin add video-pipeline@video-tools` for the supplied standalone catalog. ChatGPT
@@ -37,6 +37,7 @@ video-pipeline/
 ├── runtime.md      shared paths, permissions and host capabilities
 ├── skills/
 │   ├── setup/      first run: programs, brand kit, channel profile, a specimen sheet of every graphic
+│   ├── audio/      measure levels, preview speech cleanup and normalize a recording
 │   ├── draft/      raw footage -> transcript -> paper edit -> verified cut -> cards and b-roll -> review page
 │   │   ├── cut.md        steps 5 to 7 (the cut, the graphics, the checks), for whoever builds the draft
 │   │   └── lessons.md    notes from past edits, by run
@@ -56,6 +57,9 @@ video-pipeline/
 
 | Tool | What it does |
 |---|---|
+| `audio_scan.py` | Scan files or folders, reuse cached measurements, inspect a single file or make a cleanup comparison |
+| `audio_gaps.py` | Find short sounds between transcript words and make a listening reel |
+| `audio.py` | Analyze a track or process a new WAV or MP4 with local FFmpeg |
 | `channel.py` | `check` the programs, `init` a workspace, `show` the profile as resolved, draw the `specimen`, make a `project` or a `video` folder |
 | `kit.py` | Reads a brand file for the graphics tools: roles to colours, fonts, mark, type habits, defaults |
 | `transcribe.py` | Speech to text with word times (faster-whisper on CPU) |
@@ -86,6 +90,40 @@ step make an indexed listening reel of tight edits for review.
 Needs `ffmpeg`, `rsvg-convert`, ImageMagick, fontconfig, Python 3.10 or newer with Pillow; `tesseract` for the
 redaction checks and `uv` for transcription. `python3 tools/channel.py check` lists what is missing. The clips
 skill alone also uses `yt-dlp` and a Chromium or Chrome browser; the check lists them as optional.
+
+## Audio from raw footage
+
+The [audio skill](skills/audio/SKILL.md) gives a listening workflow and standalone commands.
+Drafts and Shorts measure the whole mix, apply one gain and limit peaks when needed.
+The YouTube preset targets **−14 integrated LUFS and −1.5 dBTP** before encoding.
+These are plugin defaults. Check actual loudness and peaks on the encoded file.
+Existing channels inherit the defaults without editing their files.
+
+To set defaults, add this top-level entry to `channel.json`.
+
+```json
+{"audio": {"preset": "youtube", "cleanup": "off"}}
+```
+
+Choose `noise` for steady background noise, `breaths` for quiet breaths, or `voice` for both.
+Optional numeric fields are `loudness` (LUFS), `true_peak` (dBTP) and `breath_threshold` (dBFS).
+Set `preset` to `off` to skip normalization. Command-line flags override the profile for a single render.
+Use `--breath START END` for a specific inhale in source seconds.
+
+### Working with many recordings
+
+From the channel folder, set `P` to the plugin's absolute tools path. Use a separate report per collection.
+
+```sh
+python3 "$P"/audio_scan.py scan . --sources-only --report work/audio.json --limit 0 --json
+python3 "$P"/audio_scan.py show work/audio.json --status ready --limit 5 --json
+python3 "$P"/audio_scan.py preview work/audio.json 3 work/check-3 --cleanup voice
+```
+
+Replace 3 with an ID from the current report. The first pass decodes all audio locally.
+Subsequent scans reuse unchanged files. The report stays local and contains paths, measurements
+and hashes. Only the requested rows go to the model. The preview creates two short WAVs.
+For breath review after transcription, see the [audio skill](skills/audio/SKILL.md).
 
 ## The two files that make it yours
 
@@ -131,7 +169,7 @@ See [Canva's privacy policy](https://www.canva.com/policies/privacy-policy/).
 
 ## Installing
 
-From the `ai-plugins` marketplace on GitHub, in a Claude Code session (skills: `/video-pipeline:setup`, `:draft`,
+From the `ai-plugins` marketplace on GitHub, in a Claude Code session (skills: `/video-pipeline:setup`, `:audio`, `:draft`,
 `:clips`, `:redact`, `:headshot`, `:thumbnails`, `:publish`):
 
 ```
@@ -142,14 +180,14 @@ From the `ai-plugins` marketplace on GitHub, in a Claude Code session (skills: `
 Or as a plugin from a local copy, for one session or to try it:
 
 ```sh
-claude --plugin-dir /path/to/video-pipeline      # skills: /video-pipeline:setup, :draft, :clips, :redact, :headshot, :thumbnails, :publish
+claude --plugin-dir /path/to/video-pipeline      # skills: /video-pipeline:setup, :audio, :draft, :clips, :redact, :headshot, :thumbnails, :publish
 claude plugin validate /path/to/video-pipeline
 ```
 
-Or link the skills into one workspace, where they appear as `/setup`, `/draft`, `/clips`, `/redact`, `/headshot`, `/thumbnails` and `/publish`:
+Or link the skills into one workspace, where they appear as `/setup`, `/audio`, `/draft`, `/clips`, `/redact`, `/headshot`, `/thumbnails` and `/publish`:
 
 ```sh
-mkdir -p .claude/skills && for s in setup draft clips redact headshot thumbnails publish; do ln -s /path/to/video-pipeline/skills/$s .claude/skills/$s; done
+mkdir -p .claude/skills && for s in setup audio draft clips redact headshot thumbnails publish; do ln -s /path/to/video-pipeline/skills/$s .claude/skills/$s; done
 ```
 
 Keep the package together. Each skill resolves symlinks and finds `../../tools` from its

@@ -1,7 +1,7 @@
 {
  "name": "video-pipeline",
- "version": "0.7.1",
- "description": "Transcript editing, redaction, reusable presenter photos, Canva thumbnails, Shorts and upload copy.",
+ "version": "0.8.0",
+ "description": "Transcript editing, audio normalization and cleanup, redaction, reusable presenter photos, Canva thumbnails, Shorts and upload copy.",
  "license": "Apache-2.0",
  "skills": "./skills/",
  "interface": {

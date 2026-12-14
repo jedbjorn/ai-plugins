@@ -13,7 +13,7 @@
 channel.json sits at the top of the folder that holds the video projects. It names the brand file (the look) and
 holds what the skills otherwise have to ask every time: where the facecam is, which words the transcriber gets
 wrong, what must never be on screen, how many thumbnails to offer, how the descriptions should sound.
-The tools themselves only ever take BRAND.json; the profile is read by the skills (and by a person).
+Audio renders read the audio block from the nearest channel.json above the working folder.
 """
 import argparse
 import json
@@ -233,8 +233,16 @@ def show(a):
                 re.compile(item.get("pattern", ""))
             except re.error as err:
                 problems.append(f"privacy.{group} '{item.get('what')}': pattern does not compile ({err})")
+    import audio
+    try:
+        sound = audio.settings(ch)
+    except ValueError as err:
+        problems.append(str(err))
+        sound = None
     res = {"channel_file": path, "root": root, "brand_file": brand_path, "tools": HERE, "problems": problems,
            "channel": ch}
+    if sound:
+        res["audio"] = {k: v for k, v in vars(sound).items() if k != "breaths"}
     if brand:
         res["brand"] = {"name": brand.name, "roles": brand.c, "fonts": brand.f, "cards": brand.cards,
                         "thumbnail": brand.thumbnail, "mark": bool(brand.mark)}
@@ -262,6 +270,8 @@ def show(a):
     short = pub.get("short") or {}
     rows += [("platforms", ", ".join(pub.get("platforms", [])) + f"   upload {pub.get('upload', 'by hand')}, review {pub.get('review', '')}"),
              ("short", f"{short.get('seconds', ['', ''])[0]} to {short.get('seconds', ['', ''])[1]} s" if short.get("make") else "none")]
+    if sound:
+        rows.append(("audio", str(sound)))
     cl = (ch.get("edit") or {}).get("clips") or {}
     mo, br = cl.get("montage") or {}, cl.get("broll") or {}
     span = mo.get("seconds") or [25, 40]

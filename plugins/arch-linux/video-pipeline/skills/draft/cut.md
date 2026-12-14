@@ -15,6 +15,11 @@ copy (`work/source-masked.mp4`) when the project has one.
 
 ## 5. Resolve, render, verify
 
+The renderer reads `audio` from the channel profile and normalizes the assembled cut.
+Pass episode [cleanup options](../audio/SKILL.md) to `check` or `render`. They affect the
+recorded speech and skip inserts. Keep the transcript WAV unchanged. Pass any loudness
+overrides to `overlay.py` too when adding sounds, since it measures the new mix.
+
 ```sh
 python3 "$P"/cutlist.py check work/transcript.json edit/paper-edit.json work/source-masked.mp4 --audio work/audio.wav
 ```
@@ -88,6 +93,7 @@ the profile's box; where it differs, give those overlays their own box (`"faceca
 ```sh
 python3 "$P"/paper_edit_html.py work/transcript.json work/resolved.json edit/paper-edit-notes.json paper-edit.html \
         --overlays edit/rough-cut-v1.mp4.overlays.json
+python3 "$P"/audio.py analyze rough-cut-v1.mp4
 python3 "$P"/frames.py sheet rough-cut-v1.mp4 work/sheet-cut.jpg --count 24 --black
 python3 "$P"/screen_text.py audit rough-cut-v1.mp4 --expect clean --workdir work      # when a blurred copy was made
 ```
@@ -98,6 +104,9 @@ python3 "$P"/screen_text.py audit rough-cut-v1.mp4 --expect clean --workdir work
 - List the video folder: only the page, the cuts, `thumbnails/`, `edit/` and `work/` at the top.
 
 ## Send back
+
+Include the final integrated loudness and true peak. Flag audible changes to quiet words or
+room tone and any listening checks still needed.
 
 The cut's file and its length against the recording; the check's `verify` line and the cuts you pinned; the
 black stretches or none; the audit's `RESULT` line; any keep that could not be cut cleanly; anything on the

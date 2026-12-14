@@ -38,7 +38,7 @@ editable Canva thumbnails. Only approved artwork and public copy go into the des
 
 ### Codex on Arch Linux
 
-Codex and Claude Code use the same seven [video-pipeline skills](plugins/arch-linux/video-pipeline/skills),
+Codex and Claude Code use the same eight [video-pipeline skills](plugins/arch-linux/video-pipeline/skills),
 templates and tools. Install from GitHub with:
 
 ```sh
@@ -95,17 +95,22 @@ the programs it needs, asks you the questions it needs answered, and shows you a
 <br>
 
 Cuts a long talking recording into a video from its transcript, hides personal details that are on screen, and
-packages the release in the owner's own look and voice. The Arch Linux edition has seven skills.
+packages the release in the owner's own look and voice. The Arch Linux edition has eight skills.
 
 | Skill | What it does |
 | :- | :- |
 | `setup` | First run: checks the programs, builds the brand kit (colours, fonts, mark, thumbnail layout, card timing) and the channel profile, draws a specimen sheet of every graphic until you approve it, makes the first project folder. |
+| [`audio`](plugins/arch-linux/video-pipeline/skills/audio/SKILL.md) | Measure and normalize audio for YouTube, preview background noise and breath reduction, or soften a specific inhale. Runs locally on both platforms. |
 | `draft` | Raw footage → transcript → paper edit → verified cut → title and chapter cards, labels and b-roll → a review page of what is in, what is out and what needs a decision. |
 | `redact` | Reads the on-screen text of the whole recording, searches it for your privacy list and anything else that looks personal, blurs it in one working copy and proves the result. Called by `draft` before the first cut of a screen recording. |
 | `clips` | Optional. An intro montage of short internet clips and headlines that ends on a quiet question card, and b-roll from news clips and page screenshots over the sections, with labels and a credits list. Used only when you ask. |
 | `headshot` | Reuse a portrait on Arch Linux or choose a new frame from a numbered contact sheet. |
 | `thumbnails` | Arch Linux only. Prepare local proofs and optional editable Canva drafts independently of a release. |
 | `publish` | Approved cut → published folder: the final video, a choice of thumbnails in your layout, upload text with chapters, a vertical Short with its cover and its own text. Files only; you upload by hand. |
+
+Both video plugins target −14 integrated LUFS and −1.5 dBTP for drafts and Shorts by default.
+Try “Clean up the mic on this recording and give me a before-and-after sample.”
+Speech cleanup is optional and uses the existing FFmpeg installation.
 
 **Your two files:** `channel.json` (the profile: presenter, language, facecam corner, transcription spellings,
 what must never be on screen, how you publish) and `brand/brand.json` (the look).

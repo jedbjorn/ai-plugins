@@ -61,6 +61,8 @@ import sys
 import threading
 from concurrent.futures import ThreadPoolExecutor
 
+import audio as sound
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 LEAD, TAIL = 0.12, 0.22  # seconds of air kept before the first / after the last word
@@ -288,7 +290,9 @@ def sh(cmd, log=None):
         raise StageError(f"{os.path.basename(cmd[0])} exited {p.returncode}: {tail(p.stderr or p.stdout)}")
 
 
-def render_cut(resolved, source, out, audio_track=0, workdir=None, log=None):
+def render_cut(resolved, source, out, audio_track=0, workdir=None, log=None, config=None):
+    config = config or sound.Settings()
+    print(f"audio     {config}")
     keeps = json.load(open(resolved, encoding="utf-8"))["keeps"]
     work = workdir or os.path.join(os.path.dirname(os.path.abspath(out)), "segments")
     os.makedirs(work, exist_ok=True)
@@ -297,6 +301,8 @@ def render_cut(resolved, source, out, audio_track=0, workdir=None, log=None):
         dur = k["end"] - k["start"]
         path = os.path.join(work, f"seg-{k['n']:03d}.mkv")
         fade = f"afade=t=in:d=0.015,afade=t=out:st={max(dur - 0.015, 0):.3f}:d=0.015"
+        if "insert" not in k:
+            fade = f"{config.speech_filter(k['start'], k['end'])},{fade}"
         src, track = (k["insert"], 0) if "insert" in k else (source, audio_track)
         cmd = ["ffmpeg", "-v", "error", "-y", "-ss", f"{k['start']:.3f}", "-i", src, "-t", f"{dur:.3f}",
                "-map", "0:v:0", "-map", f"0:a:{track}", "-vf", "fps=30,scale=1920:1080,format=yuv420p",
@@ -311,13 +317,14 @@ def render_cut(resolved, source, out, audio_track=0, workdir=None, log=None):
     with open(lst, "w", encoding="utf-8") as f:
         for p in paths:
             f.write(f"file '{os.path.abspath(p)}'\n")
-    sh(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", lst,
-        "-c:v", "copy", "-af", "loudnorm=I=-16:TP=-1.5:LRA=11", "-c:a", "aac", "-b:a", "192k",
-        "-ar", "48000", "-movflags", "+faststart", out], log)
+    inputs = ["-f", "concat", "-safe", "0", "-i", lst]
+    level = sound.normalize(inputs, config)
+    sh(["ffmpeg", "-v", "error", "-y", *inputs, "-c:v", "copy", "-af", level,
+        *sound.AAC, "-movflags", "+faststart", out], log)
 
 
 def render(a):
-    render_cut(a.resolved, a.source, a.out, a.audio_track, a.workdir)
+    render_cut(a.resolved, a.source, a.out, a.audio_track, a.workdir, config=sound.from_args(a))
     print(a.out)
     return 0
 
@@ -408,7 +415,8 @@ def check(a):
 
         stage = "render"
         log.write("== render ==\n")
-        render_cut(resolved_path, a.source, out_path, a.audio_track, os.path.join(work, "segments"), log)
+        render_cut(resolved_path, a.source, out_path, a.audio_track, os.path.join(work, "segments"), log,
+                   config=sound.from_args(a))
         print(f"render    {out_path}  {mmss(probe_duration(out_path))}")
 
         stage = "extract audio"
@@ -513,6 +521,7 @@ def main():
     i.set_defaults(fn=inspect)
     d = sub.add_parser("render")
     d.add_argument("resolved"); d.add_argument("source"); d.add_argument("out")
+    sound.add_options(d)
     d.add_argument("--audio-track", type=int, default=0)
     d.add_argument("--workdir")
     d.set_defaults(fn=render)
@@ -520,6 +529,7 @@ def main():
     c.add_argument("transcript"); c.add_argument("edit"); c.add_argument("source")
     c.add_argument("--audio", help="the WAV that was transcribed; refines cuts to the quietest instant")
     c.add_argument("--workdir", default="work"); c.add_argument("--out")
+    sound.add_options(c)
     c.add_argument("--audio-track", type=int, default=0)
     c.add_argument("--language"); c.add_argument("--model")
     c.add_argument("--no-inspect", action="store_true", help="do not print inspect lines for flagged cuts")

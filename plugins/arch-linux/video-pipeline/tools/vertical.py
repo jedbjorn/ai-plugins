@@ -45,6 +45,7 @@ import sys
 from concurrent.futures import ThreadPoolExecutor
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import audio as sound  # noqa: E402
 import cutlist  # noqa: E402
 import kit  # noqa: E402
 
@@ -290,7 +291,7 @@ def check_frames(spec):
     return bad
 
 
-def render_beat(n, beat, spec, brand, work, base, guides, captions=True):
+def render_beat(n, beat, spec, brand, work, base, guides, captions=True, config=sound.Settings()):
     out = os.path.join(work, f"beat-{n:02d}.mkv")
     back = brand.c["background"].replace("#", "0x")
     if "card" in beat:
@@ -313,7 +314,7 @@ def render_beat(n, beat, spec, brand, work, base, guides, captions=True):
     k = len(says)
     # speech
     for i, s in enumerate(says):
-        chains.append(f"[{i}:a:{track}]{s['fade']},"
+        chains.append(f"[{i}:a:{track}]{config.speech_filter(s['start'], s['end'])},{s['fade']},"
                       f"aresample=48000,aformat=channel_layouts=stereo[a{i}]")
     chains.append("".join(f"[a{i}]" for i in range(k)) + f"concat=n={k}:v=0:a=1,apad=pad_dur={pad:.3f}[a]")
     # picture
@@ -384,8 +385,10 @@ def main():
     ap.add_argument("--only", type=int, help="render just this beat (1-based) to check it")
     ap.add_argument("--guides", action="store_true", help="tint the areas phone apps cover")
     ap.add_argument("--no-captions", action="store_true", help="leave the captions off (for a cover frame, or to caption in the app)")
-    ap.add_argument("--loudness", type=float, default=-14.0, help="integrated loudness target in LUFS")
+    sound.add_options(ap)
     a = ap.parse_args()
+    config = sound.from_args(a)
+    print(f"audio     {config}")
     base = cutlist.spec_base(a.spec)
     spec = json.load(open(a.spec))
     brand = Brand(a.brand)
@@ -428,14 +431,17 @@ def main():
 
     todo = [(n, b) for n, b in enumerate(spec["beats"], 1) if a.only in (None, n)]
     with ThreadPoolExecutor(max_workers=4) as ex:
-        paths = list(ex.map(lambda nb: render_beat(nb[0], nb[1], spec, brand, work, base, a.guides, not a.no_captions), todo))
+        paths = list(ex.map(lambda nb: render_beat(nb[0], nb[1], spec, brand, work, base, a.guides,
+                                                   not a.no_captions, config), todo))
     lst = os.path.join(work, "concat.txt")
     with open(lst, "w") as f:
         for p in paths:
             f.write(f"file '{os.path.abspath(p)}'\n")
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", lst,
+    inputs = ["-f", "concat", "-safe", "0", "-i", lst]
+    level = sound.normalize(inputs, config)
+    subprocess.run(["ffmpeg", "-v", "error", "-y", *inputs,
                     "-c:v", "libx264", "-preset", "slow", "-crf", "17", "-pix_fmt", "yuv420p", "-r", str(FPS),
-                    "-af", f"loudnorm=I={a.loudness}:TP=-1.5:LRA=11", "-c:a", "aac", "-b:a", "192k", "-ar", "48000",
+                    "-af", level, *sound.AAC,
                     "-movflags", "+faststart", a.out], check=True)
     captions = [dict(c, start=round(c["start"] + b["_start"], 2), end=round(c["end"] + b["_start"], 2))
                 for b in spec["beats"] for c in b["_captions"]]

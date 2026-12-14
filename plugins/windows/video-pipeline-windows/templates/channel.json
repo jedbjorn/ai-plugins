@@ -28,6 +28,10 @@
   },
   "screen_language": "eng"
  },
+ "audio": {
+  "preset": "youtube",
+  "cleanup": "off"
+ },
  "privacy": {
   "hide": [],
   "ask": [],

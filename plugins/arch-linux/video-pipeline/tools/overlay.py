@@ -26,6 +26,7 @@ import subprocess
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import audio as sound  # noqa: E402
 import cutlist  # noqa: E402
 
 
@@ -49,6 +50,7 @@ def main():
     ap.add_argument("resolved"); ap.add_argument("cut"); ap.add_argument("overlays"); ap.add_argument("out")
     ap.add_argument("--facecam", help="W:H:X:Y of the facecam corner in the cut")
     ap.add_argument("--crf", default="19")
+    sound.add_options(ap, speech=False)
     a = ap.parse_args()
     resolved = json.load(open(a.resolved))
     # out_start in RESOLVED.json is rounded; recompute exactly
@@ -102,15 +104,19 @@ def main():
         last = f"vf{j}"
     chains.append(f"[{last}]format=yuv420p[final]")
     audio = ["-map", "0:a", "-c:a", "copy"]
-    if sounds:  # mix short sounds in at their overlay's start; the commentary keeps its level
-        n_in, mix = len(overlays) + 1, ["[0:a]"]
+    if sounds:  # Re-measure only when the soundtrack changes. Never clean the voice twice.
+        mix, effects = ["[0:a]"], []
+        n_in = len(overlays) + 1
         for j, (path, at, gain) in enumerate(sounds):
             inputs += ["-i", path]
-            chains.append(f"[{n_in + j}:a]aresample=48000,aformat=channel_layouts=stereo,volume={gain},"
-                          f"adelay={int(at * 1000)}:all=1[s{j}]")
+            effects.append(f"[{n_in + j}:a]aresample=48000,aformat=channel_layouts=stereo,volume={gain},"
+                           f"adelay={int(at * 1000)}:all=1[s{j}]")
             mix.append(f"[s{j}]")
-        chains.append(f"{''.join(mix)}amix=inputs={len(mix)}:normalize=0:duration=first[aout]")
-        audio = ["-map", "[aout]", "-c:a", "aac", "-b:a", "192k"]
+        effects.append(f"{''.join(mix)}amix=inputs={len(mix)}:normalize=0:duration=first")
+        graph = ";".join(effects)
+        level = sound.normalize(inputs, sound.from_args(a), graph)
+        chains.append(f"{graph},{level}[aout]")
+        audio = ["-map", "[aout]", *sound.AAC]
     cmd = ["ffmpeg", "-v", "error", "-y", *inputs, "-filter_complex", ";".join(chains), "-map", "[final]",
            *audio, "-c:v", "libx264", "-preset", "veryfast", "-crf", a.crf, "-movflags", "+faststart", a.out]
     subprocess.run(cmd, check=True)
