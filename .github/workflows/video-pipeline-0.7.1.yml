@@ -1,0 +1,34 @@
+name: Publish Video Pipeline 0.7.1
+on:
+  push:
+    branches: [release/video-pipeline-0.7.1]
+permissions:
+  contents: write
+jobs:
+  publish:
+    if: github.repository == 'jedbjorn/ai-plugins' && github.event.created
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      TZ: UTC
+      TARGET: c969f91c47ab5cde0acfd018d8517a8e95a5ad38
+      ZIP: video-pipeline-0.7.1.zip
+    steps:
+      - name: Package the tested plugin from main
+        shell: bash
+        run: |
+          set -euo pipefail
+          git init -q
+          git fetch -q --depth=1 https://github.com/jedbjorn/ai-plugins.git refs/heads/main
+          test "$(git rev-parse FETCH_HEAD)" = "$TARGET"
+          git checkout -q --detach "$TARGET"
+          git archive --mtime="$(git show -s --format=%cI)" --format=zip --output="$ZIP" --add-file=packaging/video-pipeline/plugin.json HEAD:plugins/arch-linux/video-pipeline
+          unzip -tq "$ZIP"
+          unzip -p "$ZIP" plugin.json | jq -e '.name=="video-pipeline" and .version=="0.7.1"'
+          sha256sum "$ZIP" > "$ZIP.sha256"
+          cat "$ZIP.sha256"
+      - name: Publish the plugin and checksum
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create video-pipeline--v0.7.1 "$ZIP" "$ZIP.sha256" --repo jedbjorn/ai-plugins --target "$TARGET" --title "Video Pipeline 0.7.1" --notes "Drafts and Shorts look for pauses outside the selected words and preserve continuous speech across section changes. A local listening reel flags tight edits for review, even when transcription matches. The final word is now checked too."
