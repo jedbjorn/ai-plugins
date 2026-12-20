@@ -1,6 +1,7 @@
 """Host selection, marketplace identity and upgrade behavior, without real user settings."""
 
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -78,9 +79,34 @@ class Installation(unittest.TestCase):
             binary = Path(work) / "desktop manager"
             binary.touch()
             with patch.object(install.shutil, "which", return_value="standalone"), \
+                    patch.object(install.subprocess, "run", return_value=subprocess.CompletedProcess([], 0)), \
                     patch.object(install, "desktop_programs", return_value=[binary]):
                 self.assertEqual(install.executable("chatgpt"), str(binary))
                 self.assertEqual(install.executable("codex"), "standalone")
+
+    def test_windows_chatgpt_uses_launched_runtime_before_store_package(self):
+        with tempfile.TemporaryDirectory() as work:
+            root = Path(work) / "OpenAI/Codex/bin"
+            previous, active = (root / name / "codex.exe" for name in ("first", "second"))
+            for path in (previous, active):
+                path.parent.mkdir(parents=True)
+                path.touch()
+            os.utime(previous, (100, 100))
+            with patch.object(install.sys, "platform", "win32"), patch.dict(os.environ, LOCALAPPDATA=work), \
+                    patch.object(install.shutil, "which", return_value=None), \
+                    patch.object(install.subprocess, "run", return_value=subprocess.CompletedProcess([], 0)) as run:
+                self.assertEqual(install.executable("chatgpt"), str(active))
+                run.assert_called_once_with([str(active), "--version"], capture_output=True, timeout=15)
+
+    def test_inaccessible_windowsapps_copy_does_not_hide_a_working_cli(self):
+        with tempfile.TemporaryDirectory() as work:
+            store = Path(work) / "codex.exe"
+            store.touch()
+            with patch.object(install.sys, "platform", "win32"), \
+                    patch.object(install.shutil, "which", return_value="standalone"), \
+                    patch.object(install, "desktop_programs", return_value=[store]), \
+                    patch.object(install.subprocess, "run", side_effect=PermissionError):
+                self.assertEqual(install.executable("chatgpt"), "standalone")
 
     def test_incomplete_or_disabled_install_is_not_a_pass(self):
         target = "gsd@ai-plugins"

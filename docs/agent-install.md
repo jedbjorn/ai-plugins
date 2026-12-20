@@ -11,7 +11,9 @@ alone. Never accept a permission prompt or license on the user's behalf.
 1. Use a fresh checkout of [jedbjorn/ai-plugins](https://github.com/jedbjorn/ai-plugins)
    in a temporary directory, or the user's verified up-to-date checkout. Inspect the installer
    and selected manifests there. The installer uses the host's own marketplace commands and
-   registers the public source. It never needs a checkout in the user's project.
+   registers the public source. Use the command below even if you're already in the repository.
+   Leave off `--local`. That option is for explicit maintainer tests and would tie future
+   updates to a temporary directory.
 2. Select the product and host below. The installer and small samples run on Python 3.9+.
    Prefer Python 3.10+ for full media production. Check available interpreters, Homebrew
    and uv first. On Windows, use Python or the Python launcher instead of the Microsoft Store

@@ -31,6 +31,10 @@ def desktop_programs(host):
             matches = local.glob("Claude-Data/*/claude-code/*/*/claude.exe")
             yield from sorted(matches, key=lambda p: p.stat().st_mtime, reverse=True)
         if host == "chatgpt":
+            # The Store app starts its manager from a per-user versioned directory.
+            # WindowsApps can report the bundled executable as a file but deny CreateProcess.
+            matches = local.glob("OpenAI/Codex/bin/*/codex.exe")
+            yield from sorted(matches, key=lambda p: p.stat().st_mtime_ns, reverse=True)
             query = ("Get-AppxPackage | Where-Object { $_.Name -in "
                      "'OpenAI.Codex','OpenAI.ChatGPT','OpenAI.ChatGPT-Desktop' } | "
                      "Select-Object -ExpandProperty InstallLocation")
@@ -50,6 +54,13 @@ def executable(host):
         return found
     for program in desktop_programs(host):
         if program.is_file():
+            if host == "chatgpt" and sys.platform == "win32":
+                try:
+                    check = subprocess.run([str(program), "--version"], capture_output=True, timeout=15)
+                except (OSError, subprocess.TimeoutExpired):
+                    continue
+                if check.returncode:
+                    continue
             return str(program)
     if found:
         return found
@@ -138,7 +149,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("product", choices=PRODUCTS)
     parser.add_argument("--host", choices=CATALOG, required=True)
-    parser.add_argument("--local", action="store_true", help="Register this checkout instead of the GitHub source")
+    parser.add_argument("--local", action="store_true", help="Maintainer tests only. Register this checkout.")
     parser.add_argument("--full", action="store_true", help="Run the longer media or worktree tests")
     args = parser.parse_args()
     try:

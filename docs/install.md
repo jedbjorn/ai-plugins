@@ -15,7 +15,7 @@ audience or channel style.
 | Platform | What we exercised |
 | --- | --- |
 | macOS on Apple silicon | All three plugins through Claude Code, the ChatGPT desktop app’s bundled plugin manager and Codex CLI. |
-| Windows 10 desktop | All three Windows packages through Claude desktop’s bundled Code runtime. Deck export and video rendering ran on the guest. |
+| Windows 10 desktop | All three plugins through the ChatGPT and Claude desktop runtimes. Both produced a video, an offline deck and a reviewed file change. |
 | Linux | Claude Code and Codex, with plugin tests on Arch Linux and examples on Ubuntu. |
 | Windows CLI | Partial support. We verified all three packages with the Codex plugin manager. Terminal setup and discovery can vary by shell. Prefer a desktop app. |
 
