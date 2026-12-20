@@ -4,7 +4,7 @@
     "name": "jedbjorn"
   },
   "description": "Edit recordings from a transcript, check redactions, and prepare thumbnails, Shorts and upload copy on Windows.",
-  "version": "0.8.1",
+  "version": "0.8.2",
   "license": "Apache-2.0",
   "mcpServers": {
     "canva": {

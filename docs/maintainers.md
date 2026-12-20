@@ -26,7 +26,10 @@ in Chromium. Capture the page at 1440 × 440 for [the banner](assets/banner.png)
 ## Test the plugins
 
 From the repository root, use Python 3.11 or later on Linux. For full coverage install Git,
-FFmpeg, librsvg and the POSIX ACL utilities. Use the Arch Linux FFmpeg package with its
+FFmpeg, librsvg, Tesseract with English data, DejaVu Sans and the POSIX ACL utilities.
+The [redaction test](../tests/test_video_ocr.py) copies only the English model to reproduce a
+minimal install, then reads both the source and the actual masked video.
+Use the Arch Linux FFmpeg package with its
 matching ffprobe to reproduce the media tests. Ubuntu 24.04's FFmpeg 6.1 produced a different
 loudness reading on the short overlay fixture. Tests that require unavailable system programs may be skipped.
 Media processing in a real project has additional [video](video.md) and

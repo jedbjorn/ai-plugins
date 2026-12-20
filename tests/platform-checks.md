@@ -7,13 +7,31 @@ project folders. Each installation was checked against its actual host package p
 | --- | --- | --- |
 | Arch Linux x86-64 | Claude Code 2.1.353 and Codex CLI 0.179.0 | Video Pipeline, Presentation Pipeline and GSD |
 | macOS 26.6.2 arm64 | Claude desktop’s bundled Claude Code 2.1.325, standalone Claude Code 2.1.332, ChatGPT desktop 26.1111.21308 with bundled Codex 0.169.0-alpha.11.1, and standalone Codex CLI 0.172.0 | All three, including HTML, PDF, ZIP and video export |
-| Windows 10 Pro build 19045 | Claude desktop’s bundled Claude Code 2.1.330 and an isolated copy of Codex CLI 0.179.0 | Both native Windows media packages and GSD, including HTML, PDF, ZIP and video export |
+| Windows 10 Pro build 19045 | Claude desktop’s bundled Claude Code 2.1.330, ChatGPT desktop 26.1215.5372.0 with Codex 0.179.0-alpha.5.1 and standalone Codex CLI 0.179.0 | Both native Windows media packages and GSD, including HTML, PDF, ZIP and video export |
 
 The desktop tests above use the apps’ bundled plugin managers. They verify marketplace
 installation, enablement and the installed files. We also queried the OpenAI app servers for
 the active skills. Each discovered 8 video, 6 presentation and 3 GSD skills with the expected
-package IDs, paths and source text. The Windows CLI check does not exercise ChatGPT's Windows UI.
-Windows CLI support is partial. A browser-only conversation does not have local tools.
+package IDs, paths and source text. On Windows, the Store package's copy was visible but Windows
+denied execution. The installer found the signed per-user runtime that the running app uses.
+Windows CLI support is partial. A browser-only conversation cannot access a local installation.
+
+## Paste-to-install checks
+
+On Linux, Sonnet 5.5 and GPT-6.2-Sol each received the three published install requests,
+one per conversation. Each started in a verified GitHub checkout. A test interpreter redirected
+marketplace operations to a separate profile. Both agents used the real plugin managers and
+returned a successful sample result for each product in the same turn. These trials exercised
+the install decisions and receipts. They did not test a host's first sign-in or permission UI.
+
+On one slide install, Sonnet initially tried to register the temporary checkout. The test
+profile rejected that command and Sonnet retried with the public source. The instructions
+now call out that distinction before the installation step.
+
+On Windows, all three [desktop links](https://jedbjorn.github.io/ai-plugins/#install) opened
+in the signed-in ChatGPT app. The text in each draft matched the published request exactly.
+Each waited for the user to send it. We tested the actual installs separately in disposable
+profiles so the desktop account kept its existing plugins.
 
 ## What ran
 
@@ -22,6 +40,17 @@ Windows CLI support is partial. A browser-only conversation does not have local 
   the streams with ffprobe and decode the result. Expected H.264 at 1920 × 1080 with AAC.
   Generate a two-page editable thumbnail ZIP with non-ASCII text and check its contents.
   This local packaging test does not send anything to Canva.
+- **Speech.** Transcribe a 27-word synthetic English recording on each system. Check the
+  words, non-overlapping timestamps and bounds against the audio. All three matched after
+  normalizing “7” to “seven.” Linux used cached large-v3-turbo weights. Windows and macOS
+  used tiny.en in temporary test directories.
+- **Screen redaction.** Find “BLUEBIRD” in six of six samples, generate a mask, render the
+  recording and read it again. All three systems found zero matches afterward and still
+  read “Public meeting notes” in every sample. On Windows and Linux this reproduced a
+  failure with only English language data installed. Tesseract returned plain text with a
+  successful exit code. Video Pipeline 0.8.2 requests word positions directly and rejects
+  malformed results. [The regression test](test_video_ocr.py) also checks that a previous
+  clean scan cannot clear a different recording of the same length.
 - **Slides.** Build the four-slide example with the bundled fonts. Run the browser checks at
   1920 × 1080, 1366 × 768 and 390 × 844. Check layout, offline playback, navigation and presenter
   controls. Open the unzipped copy with network access blocked and verify the PDF export.
@@ -43,6 +72,13 @@ On Windows, Sonnet in Claude desktop reached the approval step using the role in
 from the separate test installation. The app used general workers because the named roles
 were outside its active profile. It flagged an unverified tool-use constraint.
 
+Windows ChatGPT's signed-in runtime also ran GPT-6.2-Sol. The first noninteractive attempt
+stopped at a permission prompt when trying to read the skill. With the installed skill texts
+provided directly, two fresh agents completed the chat task, verified all four replacements
+and stopped at the preview. We repeated the trial in the ChatGPT desktop interface. The
+Subagents panel showed a completed implementation and an independent passing review.
+This exercised the chat workflow while Windows command setup remained incomplete.
+
 In a second Linux trial, Sonnet and Sol each used the installed file workflow to change
 Tuesday to Friday in a synthetic meeting memo. The first Sonnet reviewer correctly stopped
 when its reader hid the final newline. With the new comparison file, a fresh read-only
@@ -50,8 +86,7 @@ reviewer verified the one-byte length difference and preserved LF. Sol verified 
 Both left the originals untouched before approval. The automated tests also exercise saving.
 
 These checks do not certify every model, optional integration, language, real recording or
-desktop policy. The macOS video check also recognized the synthetic screen text and loaded
-the speech library. It did not download the default speech weights.
+desktop policy. Review the final recording visually before sharing it.
 
 ## Repeat locally
 
