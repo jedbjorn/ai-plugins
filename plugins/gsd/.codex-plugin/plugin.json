@@ -1,0 +1,15 @@
+{
+  "name": "gsd",
+  "version": "0.1.0",
+  "description": "Agree on scope, delegate the work and check it independently before the user accepts it.",
+  "license": "Apache-2.0",
+  "skills": "./skills/",
+  "hooks": "./hooks/codex.json",
+  "onboardingSkill": "./skills/coordinator/SKILL.md",
+  "interface": {
+    "displayName": "GSD",
+    "shortDescription": "Keep each task within the scope you agreed",
+    "category": "Productivity",
+    "defaultPrompt": ["Set up GSD for this installation."]
+  }
+}

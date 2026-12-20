@@ -2,7 +2,7 @@
 
 # 🎬 ai-plugins
 
-**Video editing for Claude Code and Codex. Presentation production for Claude Code.**
+**Task coordination and video editing for Claude Code and Codex. Presentation production for Claude Code.**
 
 [![License: Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
 [![Claude Code plugin](https://img.shields.io/badge/Claude%20Code-plugin%20marketplace-D97757)](https://code.claude.com)
@@ -13,10 +13,10 @@
 
 ---
 
-`ai-plugins` is an open-source [Claude Code](https://code.claude.com) plugin marketplace. Each plugin is a set
-of skills plus the command-line tools they drive, and each one starts by learning **your** look and habits,
-then proves that look in a specimen before any real work exists. Nothing in a package belongs to one person:
-your brand and profile live in your own workspace folder, written by the plugin's `setup` skill.
+`ai-plugins` is an open-source [Claude Code](https://code.claude.com) and Codex plugin marketplace.
+[GSD](plugins/gsd) coordinates work with an independent reviewer. The media pipelines learn **your**
+look and habits and prove that look in a specimen before production. Your brand and profile live in
+your own workspace folder, written by the media plugin's `setup` skill.
 
 Video processing runs locally and you publish by hand. On Arch Linux you can opt in to
 editable Canva thumbnails. Only approved artwork and public copy go into the design.
@@ -25,6 +25,7 @@ editable Canva thumbnails. Only approved artwork and public copy go into the des
 
 | Plugin | What it does | Platform |
 | :- | :- | :-: |
+| [`gsd`](plugins/gsd) | Agree on a task in ordinary chat, have one agent implement and a fresh agent verify, then preview and explicitly accept the result. | Linux, local Claude Code and Codex |
 | [`video-pipeline`](plugins/arch-linux/video-pipeline) | From raw footage to a release in your own brand: a draft cut planned from the transcript, personal details on screen found and blurred, a headshot picked for the thumbnail, thumbnails, upload text with chapters and a vertical Short. Optionally an intro montage and b-roll from internet clips. | Arch Linux |
 | [`video-pipeline-windows`](plugins/windows/video-pipeline-windows) | Windows 10 and 11 edition for Claude Code with local thumbnails. | Windows |
 | [`presentation-pipeline`](plugins/arch-linux/presentation-pipeline) | Offline HTML presentations in your own brand: diagrams that build in stages, real product footage, a synchronized notes window, and exports to a zip, a PDF and a video. Reads your brand from a site, a PDF, Office files or nothing at all, and proves every slide in a browser. | Arch Linux |
@@ -35,6 +36,12 @@ editable Canva thumbnails. Only approved artwork and public copy go into the des
 > has settings for other languages, but they have not been run.
 
 ## 🧭 Pick your platform
+
+### GSD for local Linux
+
+See [GSD installation and first use](plugins/gsd/README.md) for both hosts, required permissions and a
+safe trial. Git is strongly recommended and optional. GSD works in ordinary folders without changing
+your project's Git history. Its communication addendum is optional.
 
 ### Codex on Arch Linux
 
@@ -84,7 +91,7 @@ claude plugin marketplace add jedbjorn/ai-plugins
 claude plugin install <plugin>@ai-plugins
 ```
 
-Then open Claude Code in the folder that will hold your projects and run the plugin's **setup** skill. It checks
+For a media plugin, open Claude Code in the folder that will hold your projects and run its **setup** skill. It checks
 the programs it needs, asks you the questions it needs answered, and shows you a specimen of your look.
 
 ## 🔍 What's inside
@@ -214,6 +221,7 @@ ai-plugins/
 ├── .claude-plugin/
 │   └── marketplace.json             the marketplace: ai-plugins, by jedbjorn
 ├── plugins/
+│   ├── gsd/                         → gsd for both hosts
 │   ├── arch-linux/
 │   │   ├── video-pipeline/          → video-pipeline
 │   │   └── presentation-pipeline/   → presentation-pipeline
@@ -225,7 +233,8 @@ ai-plugins/
 ```
 
 Each plugin folder holds `.claude-plugin/plugin.json`, `skills/`, `tools/`, `templates/`, its own README and
-licence. Keep each plugin folder together. The Arch Linux video plugin also includes
+licence. Keep each plugin folder together. GSD includes matching Codex metadata, three role
+skills and local lifecycle hooks. The Arch Linux video plugin also includes
 `.codex-plugin/plugin.json`, a Canva app declaration and [shared runtime instructions](plugins/arch-linux/video-pipeline/runtime.md).
 
 ### Package video-pipeline
