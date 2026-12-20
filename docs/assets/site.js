@@ -68,7 +68,7 @@ function preview(row, open) {
   const link = row.querySelector(".preview");
   link.setAttribute("aria-expanded", String(open));
   link.textContent = open ? "Hide prompt" : "View prompt";
-  link.setAttribute("aria-label", link.textContent + " for " + row.querySelector(".edition").innerText.replace(/\s+/g, " "));
+  link.setAttribute("aria-label", link.textContent + " for " + row.dataset.edition);
   row.querySelector(".prompt-row").hidden = !open;
 }
 

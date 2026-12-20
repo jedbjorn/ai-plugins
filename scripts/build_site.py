@@ -77,8 +77,8 @@ def installation_table():
         columns = "".join(
             f'<td><span class="{"yes" if yes else "no"}" aria-hidden="true">{"✓" if yes else "✕"}</span>'
             f'<span class="sr">{"Supported" if yes else "Unsupported"}</span></td>' for yes in support)
-        label = f"{title} on {platform}" if not title.endswith("Windows") else title
-        rows.append(f"""<tbody id="install-{name}">
+        label = escape(f"{title} on {platform}" if not title.endswith("Windows") else title)
+        rows.append(f"""<tbody id="install-{name}" data-edition="{label}">
           <tr>
             <th scope="row"><div class="edition"><img src="assets/{icon}.svg" alt="" width="40" height="40">
               <div>{escape(title.removesuffix(' for Windows'))}<small>{platform} · v{escape(version)}</small></div>

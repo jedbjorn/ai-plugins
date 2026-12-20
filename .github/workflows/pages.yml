@@ -25,10 +25,8 @@ jobs:
           ffmpeg -version
           python3 -m pip install --target "$RUNNER_TEMP/site-libs" --require-hashes -r docs/site/requirements.txt
           echo "PYTHONPATH=$RUNNER_TEMP/site-libs" >> "$GITHUB_ENV"
-      - name: Test the plugins and documentation
-        run: |
-          python3 -m unittest discover -s tests
-          node --check docs/assets/site.js
+      - name: Check the browser script
+        run: node --check docs/assets/site.js
       - name: Refresh dated GitHub counts
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         env:
@@ -41,6 +39,9 @@ jobs:
         run: |
           python3 scripts/build_site.py
           python3 scripts/check_site.py
+      - name: Test the plugins and documentation
+        # Report the active test and Python stack if a media subprocess stalls.
+        run: timeout --signal=INT --kill-after=15s 4m python3 -m unittest discover -s tests -v --durations 10
       - name: Upload the public site
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
