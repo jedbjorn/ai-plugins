@@ -1,9 +1,10 @@
 """Portable GSD copies. The coordinator handles consent, assignments and review in chat."""
 
 import argparse
+from hashlib import sha256
 import json
 import os
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 import re
 import secrets
 import shutil
@@ -13,8 +14,49 @@ import sys
 import tempfile
 import unicodedata
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from gsdlib.files import Blocked, check_path, digest, key, need, parse, text
+
+class Blocked(Exception):
+    """Stop the affected action without substituting a less safe one."""
+
+
+def need(condition, reason):
+    if not condition:
+        raise Blocked(reason)
+
+
+def parse(text):
+    def pairs(items):
+        result = {}
+        for key, value in items:
+            need(key not in result, f"Duplicate field {key!r}.")
+            result[key] = value
+        return result
+
+    obj = json.loads(text, object_pairs_hook=pairs)
+    need(isinstance(obj, dict), "Expected one JSON object.")
+    return obj
+
+
+def digest(data):
+    return sha256(data).hexdigest()
+
+
+def key(data):
+    return digest(json.dumps(data, sort_keys=True, ensure_ascii=False).encode())
+
+
+def text(value):
+    return isinstance(value, str) and bool(value.strip())
+
+
+def check_path(name):
+    need(text(name) and not any(ord(c) < 32 or ord(c) == 127 for c in name),
+         "Use a plain relative file name.")
+    parts = name.split("/")
+    need("\\" not in name and ":" not in name and all(
+        part and part.casefold() not in {".", "..", ".git", ".gitattributes"} for part in parts),
+         f"Unsafe or Git-controlled path {name!r}.")
+    return PurePosixPath(name)
 
 
 def paths(items):

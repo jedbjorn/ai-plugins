@@ -18,7 +18,8 @@ jobs:
     steps:
       - name: Install native test tools
         run: |
-          pacman -Syu --noconfirm --needed git python acl ffmpeg librsvg tesseract tesseract-data-eng ttf-dejavu
+          pacman -Syu --noconfirm --needed git python acl ffmpeg librsvg tesseract tesseract-data-eng ttf-dejavu openai-codex
+          codex --version
           ffmpeg -version
           ffprobe -version
           rsvg-convert --version

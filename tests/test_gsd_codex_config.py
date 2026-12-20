@@ -10,7 +10,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-PLUGIN = Path(__file__).resolve().parents[1] / "plugins/gsd"
+from legacy_gsd import FIXTURE as PLUGIN
 sys.path.insert(0, str(PLUGIN / "tools"))
 from gsdlib import codex_config, files, host
 sys.path.pop(0)

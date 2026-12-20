@@ -12,29 +12,23 @@ alone. Never accept a permission prompt or license on the user's behalf.
    in a temporary directory, or the user's verified up-to-date checkout. Inspect the installer
    and selected manifests there. The installer uses the host's own marketplace commands and
    registers the public source. Use the command below even if you're already in the repository.
-   Leave off `--local`. That option is for explicit maintainer tests and would tie future
-   updates to a temporary directory.
+   Leave off `--local`. That option registers the current folder and is reserved for
+   explicit maintainer tests. If the catalog already points to a persistent checkout of this
+   repository, verify its origin and revision and run the installer there. It reuses that
+   registration. Never reset someone’s checkout or replace a conflicting catalog.
 2. Select the product and host below. The installer and small samples run on Python 3.9+.
    Prefer Python 3.10+ for full media production. Check available interpreters, Homebrew
    and uv first. On Windows, use Python or the Python launcher instead of the Microsoft Store
    alias. If only uv is available, use `uv run --no-project --python 3.12 python` as the
-   interpreter when permitted. Run this from the repository root with both placeholders replaced.
+   interpreter when permitted. Run exactly one command from the repository root. Choose the
+   matching cell and substitute only the interpreter if needed. The installer selects the
+   operating system and performs verification itself. Add no other flags or commands.
 
-```sh
-python3 scripts/install.py PRODUCT --host HOST
-```
-
-| Request | PRODUCT | macOS and Linux | Windows desktop |
+| Request | Claude Code or desktop Code tab | ChatGPT desktop | Codex CLI |
 | --- | --- | --- | --- |
-| Video Pipeline | `video` | `video-pipeline` | `video-pipeline-windows` |
-| Presentation Pipeline or slides | `slides` | `presentation-pipeline` | `presentation-pipeline-windows` |
-| GSD | `gsd` | `gsd` | `gsd` |
-
-| Current app | HOST | Marketplace |
-| --- | --- | --- |
-| Claude Code, including the desktop Code tab | `claude` | [ai-plugins](../.claude-plugin/marketplace.json) |
-| ChatGPT desktop with local access | `chatgpt` | [video-tools](../.agents/plugins/marketplace.json) |
-| Codex CLI | `codex` | [video-tools](../.agents/plugins/marketplace.json) |
+| Video Pipeline | `python3 scripts/install.py video --host claude` | `python3 scripts/install.py video --host chatgpt` | `python3 scripts/install.py video --host codex` |
+| Presentation Pipeline or slides | `python3 scripts/install.py slides --host claude` | `python3 scripts/install.py slides --host chatgpt` | `python3 scripts/install.py slides --host codex` |
+| GSD | `python3 scripts/install.py gsd --host claude` | `python3 scripts/install.py gsd --host chatgpt` | `python3 scripts/install.py gsd --host codex` |
 
 3. Check the receipt for the enabled package, version and sample results. The video sample
    resolves four cuts into a 17-second paper edit. The slide sample builds offline HTML.
@@ -52,6 +46,11 @@ Windows runtime so the correct edition is selected.
 
 ## Host adapters
 
+Use the [Claude catalog](../.claude-plugin/marketplace.json) for Claude Code and the
+[OpenAI catalog](../.agents/plugins/marketplace.json) for ChatGPT desktop and Codex.
+The media package IDs are `video-pipeline` and `presentation-pipeline`, each with a
+`-windows` suffix on Windows. The GSD package ID is `gsd` on all platforms.
+
 The [installer](../scripts/install.py) detects the local desktop runtime where available. If a
 managed client provides its own installation tools, use those for the same package and verify
 the installed folder with [the sample checker](../scripts/verify_plugins.py).
@@ -67,17 +66,15 @@ the installed folder with [the sample checker](../scripts/verify_plugins.py).
 Keep GitHub-backed installs independent of any temporary checkout. The installer's local-source
 option is for maintainers using a persistent checkout or a disposable test profile.
 
-## Optional protected GSD on Linux
+## Existing GSD installs
 
-Only when explicitly requested, use a separate local profile and the
-[protected workflow](../plugins/gsd/REFERENCE.md#protected-linux-workflow). Finish any pending
-task before changing editions. Create a persistent local source in a new directory with
-[the builder](../scripts/prepare_guarded.py), register it with the host's local marketplace
-manager and install `gsd@gsd-guarded`. Keep that directory. Never load both editions together.
+For an upgrade, use the same one-step installer. Never switch profiles, change shell launch
+options, configure a reader, disable an MCP server, copy account data or change approval or
+network settings for GSD. Do not edit the user’s shell startup files. Use the installer for
+Codex upgrades so it can preserve existing 0.1 hook paths used by open conversations.
+Leave those files in place. A fresh chat picks up the new version.
 
-Review the guarded hooks with the user before enabling them. Protected Codex workspace editing
-needs the exact [reader](../plugins/gsd/native/gsd-reader.toml) in the active home's agents
-directory, a restricted network, workspace-write sandbox and approvals set to never for that
-session. Preserve conflicting files and unrelated settings. The protected mode needs native
-delegation, Python 3.11+, a verified Linux host process and an interactive confirmation channel.
-These requirements apply only to the optional protected workflow.
+A user returning from the 0.1 workflow may have a second profile or a chat started with extra
+restrictions. Preserve unfinished work and old sessions. If asked to recover missing tools,
+check the normal app’s installed plugins and use the affected integration’s own read-only
+connection check. Report the profile difference. Leave other connections untouched.

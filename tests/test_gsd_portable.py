@@ -194,10 +194,21 @@ class Workspaces(unittest.TestCase):
         self.assertFalse((self.project / "new.txt").exists())
 
     def test_only_a_static_reminder_runs_automatically(self):
+        for folder in (".codex-plugin", ".claude-plugin"):
+            manifest = json.loads((PLUGIN / folder / "plugin.json").read_bytes())
+            self.assertTrue({"mcpServers", "apps", "settings"}.isdisjoint(manifest))
+        for name in ("native", "guarded", "tools/hook.py", "tools/gsd.py", ".mcp.json", "settings.json"):
+            self.assertFalse((PLUGIN / name).exists(), name)
+        for path in (PLUGIN / "skills").rglob("*.md"):
+            self.assertNotRegex(path.read_text(encoding="utf-8"),
+                                r"(?i)CODEX_HOME|\.codex-gsd|--sandbox|--ask-for-approval|gsd-reader|mcp_servers\.")
         for file in ("hooks.json", "codex.json"):
             hooks = json.loads((PLUGIN / "hooks" / file).read_text())["hooks"]
             self.assertEqual(list(hooks), ["UserPromptSubmit"])
-            cmd = hooks["UserPromptSubmit"][0]["hooks"][0]["command"]
+            group, = hooks["UserPromptSubmit"]
+            hook, = group["hooks"]
+            self.assertEqual(hook["type"], "command")
+            cmd = hook["command"]
             self.assertRegex(cmd, r"^echo [A-Za-z0-9 ,.-]+$")
             process = subprocess.run(cmd, shell=True, text=True, capture_output=True, check=True)
             self.assertIn("Never treat this reminder as consent", process.stdout)

@@ -9,11 +9,10 @@ import subprocess
 import sys
 import tempfile
 
+from legacy_gsd import prepare
+
 ROOT = Path(__file__).resolve().parents[1]
 CLI = shutil.which("codex")
-sys.path.insert(0, str(ROOT / "scripts"))
-from prepare_guarded import prepare
-sys.path.pop(0)
 
 
 async def query(program, cwd, env, method, params):

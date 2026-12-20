@@ -39,7 +39,12 @@ Media processing in a real project has additional [video](video.md) and
 python3 -m unittest discover -s tests
 ```
 
-[Host checks](../tests/gsd-host-checks.md) record the scope and limits of the scripted GSD trials.
+[Historical checks](../tests/gsd-host-checks.md) cover the retired 0.1 hooks. Keep those
+fixtures out of both catalogs and out of the shipped plugin.
+With Codex on the path, the [upgrade test](../tests/test_gsd_mcp.py) starts a local MCP
+server and checks that another plugin, the MCP tool, open chats’ old hook paths and every byte
+of the existing settings survive an upgrade and a repeat install. It uses a temporary home
+and makes no model calls.
 Use disposable profiles for installation testing. Keep recordings, brand files, private profiles,
 access tokens and build outputs outside release commits.
 

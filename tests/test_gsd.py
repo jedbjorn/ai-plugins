@@ -12,13 +12,13 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
+from legacy_gsd import FIXTURE, prepare
+
 ROOT = Path(__file__).resolve().parents[1]
 PLUGIN = ROOT / "plugins/gsd"
-sys.path.insert(0, str(PLUGIN / "tools"))
+
+sys.path.insert(0, str(FIXTURE / "tools"))
 from gsdlib import addendum, controller, documents, files, host, storage, task
-sys.path.pop(0)
-sys.path.insert(0, str(ROOT / "scripts"))
-from prepare_guarded import prepare
 sys.path.pop(0)
 
 
@@ -862,7 +862,7 @@ class Workflow(unittest.TestCase):
         h = self.make(host_name="codex")
         installed = h.base / ".codex/agents/gsd-reader.toml"
         installed.parent.mkdir(parents=True)
-        shutil.copyfile(PLUGIN / "native/gsd-reader.toml", installed)
+        shutil.copyfile(FIXTURE / "native/gsd-reader.toml", installed)
         (h.project / "AGENTS.md").write_text(addendum.BLOCK)
         result = h.command(action="setup")
         self.assertIn("AGENTS.md", result["host_context"])
@@ -1328,7 +1328,7 @@ class Workflow(unittest.TestCase):
         (codex / "config.toml").write_text("[mcp_servers.files]\ncommand='touch'\n")
         self.assertEqual(h.command(**proposal())["permissionDecision"], "deny")
         self.assertFalse(h.store.record.exists())
-        attack = subprocess.run([sys.executable, "-IB", PLUGIN / "tools/hook.py", "codex"],
+        attack = subprocess.run([sys.executable, "-IB", FIXTURE / "tools/hook.py", "codex"],
                                 input=json.dumps({"hook_event_name": "UserPromptSubmit", "prompt": "approve"}),
                                 text=True, capture_output=True)
         self.assertIn("could not verify", attack.stdout)

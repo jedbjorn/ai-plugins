@@ -65,7 +65,11 @@ preserve the temporary copies and compare them with each destination before retr
 | You change the request | The old preview is set aside and a new scope is agreed. |
 | The host requests access | You decide whether to grant the specific host permission. |
 
-The optional [protected Linux workflow](../plugins/gsd/REFERENCE.md#protected-linux-workflow)
-adds hook enforcement and local confirmation for users who opt in.
+## Already using GSD 0.1?
+
+Older versions could lead you to launch a separate profile with fewer tools. Keep any
+unfinished work in that session. Open your usual app and paste the same
+[install request](https://jedbjorn.github.io/ai-plugins/#install-gsd) to update GSD.
+Your other plugins, connected apps, MCP servers and approval settings stay in place.
 
 [How GSD handles files](../plugins/gsd/REFERENCE.md) · [Test evidence](../tests/platform-checks.md) · [All guides](README.md)

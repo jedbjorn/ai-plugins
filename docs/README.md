@@ -20,6 +20,6 @@ Pick a job. Each guide starts with an example you can inspect before installing 
 
 - **Video Pipeline** · [macOS and Linux reference](../plugins/arch-linux/video-pipeline/REFERENCE.md) · [Windows reference](../plugins/windows/video-pipeline-windows/REFERENCE.md) · [Example transcript and edit](examples/video)
 - **Presentation Pipeline** · [macOS and Linux reference](../plugins/arch-linux/presentation-pipeline/REFERENCE.md) · [Windows reference](../plugins/windows/presentation-pipeline-windows/REFERENCE.md) · [Example deck and artwork](examples/deck)
-- **GSD** · [Host and recovery reference](../plugins/gsd/REFERENCE.md) · [Platform tests](../tests/platform-checks.md) · [Protected Linux checks](../tests/gsd-host-checks.md)
+- **GSD** · [Host and recovery reference](../plugins/gsd/REFERENCE.md) · [Platform tests](../tests/platform-checks.md) · [Historical host checks](../tests/gsd-host-checks.md)
 
 For contributors, see [packaging, site builds and counters](maintainers.md) and the [installation reference for agents](agent-install.md).

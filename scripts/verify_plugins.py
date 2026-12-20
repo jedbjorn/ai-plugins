@@ -112,7 +112,8 @@ def slides(tools, output, full):
 
 
 def gsd(tools, output, full):
-    checks = ["standalone reminder", "files on copies", "changed originals refused"]
+    checks = ["standalone reminder", "no host settings or MCP configuration", "files on copies",
+              "changed originals refused"]
     tests = ["Workspaces.test_only_a_static_reminder_runs_automatically", "Workspaces.test_no_git",
              "Workspaces.test_changed_original_and_review_copy"]
     if full:
