@@ -54,8 +54,8 @@ audit  does the search and the proof in one call and prints a short answer. It f
        else in VIDEO's folder or above it, else in the current folder) and searches every privacy.hide and
        privacy.ask pattern in it, plus any --pattern. --ignore and --lang default to the profile's facecam
        box and screen language; a flag on the command line wins. With no profile and no --pattern it stops.
-       1. It reads VIDEO, unless --dump names a dump that exists and is newer than VIDEO: then that dump is
-          used as it is. The dump goes to --dump, else to WORKDIR/screen-text-NAME.json.
+       1. It reads VIDEO into --dump or WORKDIR/screen-text-NAME.json. A newer --dump can be reused
+          for the same video and settings. Older, unverified scans are refreshed automatically.
        2. It finds every pattern, as find does.
        3. It proves the reader can see. The control is a plain word that the dump shows in the most samples
           and that no pattern matches (six letters or more; or give --control REGEX). If the control is not
@@ -155,6 +155,34 @@ def read_exact(f, n):
 
 # ---------- read ----------
 
+TSV_HEADER = "level\tpage_num\tblock_num\tpar_num\tline_num\tword_num\tleft\ttop\twidth\theight\tconf\ttext"
+
+
+def parse_tsv(data, y0):
+    """Distinguish a blank page from a failed OCR run, even on a zero exit status."""
+    try:
+        lines = [line for line in data.decode("utf-8").splitlines() if line]
+        if len(lines) < 2 or lines[0] != TSV_HEADER or not lines[1].startswith("1\t"):
+            raise ValueError
+        words = []
+        for line in lines[1:]:
+            fields = line.split("\t", 11)
+            if len(fields) != 12 or fields[0] not in ("1", "2", "3", "4", "5"):
+                raise ValueError
+            left, top, w, h = map(int, fields[6:10])
+            confidence = round(float(fields[10]))
+            if fields[0] != "5" or not fields[11].strip():
+                continue
+            if min(left, top) < 0 or min(w, h) <= 0:
+                raise ValueError
+            x, y = left // 2, top // 2 + y0
+            words.append([x, y, (left + w + 1) // 2 - x, (top + h + 1) // 2 + y0 - y,
+                          confidence, fields[11].strip()])
+        return words
+    except (ValueError, OverflowError):
+        raise RuntimeError("Tesseract returned missing or invalid TSV data. Cannot verify this screen.") from None
+
+
 def ocr_strip(strip, width, height, y0, psm, lang):
     """Invert and double a strip of gray pixels, read it with tesseract, return words in frame pixels."""
     inv = strip.translate(INVERT)
@@ -167,22 +195,14 @@ def ocr_strip(strip, width, height, y0, psm, lang):
         src = wide[r * row:(r + 1) * row]
         img[2 * r * row:(2 * r + 1) * row] = src
         img[(2 * r + 1) * row:(2 * r + 2) * row] = src
-    cmd = ["tesseract", "stdin", "stdout", "--psm", str(psm)] + (["-l", lang] if lang else []) + ["tsv"]
+    # Minimal language packs can omit configs/tsv. Asking for that file then returns plain text and exit 0.
+    cmd = ["tesseract", "stdin", "stdout", "--psm", str(psm)] + (["-l", lang] if lang else [])
+    cmd += ["-c", "tessedit_create_tsv=1"]
     run = subprocess.run(cmd, input=b"P5\n%d %d\n255\n" % (row, 2 * height) + img, capture_output=True,
                          env=dict(os.environ, OMP_THREAD_LIMIT="1"))
     if run.returncode:   # an unread strip must not pass for an empty one
         raise RuntimeError(f"tesseract failed: {run.stderr.decode('utf-8', 'replace').strip()[:300]}")
-    out = run.stdout.decode("utf-8", "replace")
-    words = []
-    for line in out.splitlines()[1:]:
-        f = line.split("\t")
-        if len(f) < 12 or f[0] != "5" or not f[11].strip():
-            continue
-        left, top, w, h = (int(v) for v in f[6:10])
-        x, y = left // 2, top // 2 + y0
-        words.append([x, y, (left + w + 1) // 2 - x, (top + h + 1) // 2 + y0 - y,
-                      round(float(f[10])), f[11].strip()])
-    return words
+    return parse_tsv(run.stdout, y0)
 
 
 class Comparer:
@@ -243,9 +263,18 @@ def merge_strip(prev, strips_words, height):
     return keep
 
 
+def scan_key(a):
+    """Only reuse a complete scan of the same input with the same reader settings."""
+    info = os.stat(a.video)
+    settings = ("fps", "start", "end", "ignore", "lang", "psm", "threshold", "margin", "full_share")
+    return {"format": "tesseract-tsv-v1", "file": [info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns],
+            **{name: getattr(a, name) for name in settings}}
+
+
 def read_video(a, quiet=False):
     """Sample and read a video as cmd_read does, write the dump to a.dump and return it."""
     started = time.time()
+    key = scan_key(a)
     probe = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
                             "stream=width,height:format=duration", "-of", "json", a.video],
                            capture_output=True, text=True, check=True)
@@ -329,11 +358,14 @@ def read_video(a, quiet=False):
     big_in.close()
     proc.stdout.close()
     proc.wait()
+    pool.shutdown()
     if not quiet:
         print(file=sys.stderr)
     if proc.returncode:
         sys.exit(f"ffmpeg failed ({proc.returncode})")
 
+    if not plans:
+        raise RuntimeError("No frames were decoded. Cannot verify this screen.")
     frames, words = [], []
     for t, plan in plans:
         if plan is None:
@@ -346,14 +378,15 @@ def read_video(a, quiet=False):
             words, read = merge_strip(words, got, height), [list(span) for span, _ in got]
         words.sort(key=lambda w: (w[1], w[0]))
         frames.append({"t": t, "read": read, "words": words})
-    pool.shutdown()
+    if key != scan_key(a):
+        raise RuntimeError("Video changed during recognition. Read it again.")
 
     n = len(frames)
     stats = {"sampled": n, "read_full": n_full, "read_part": n_part,
              "share_of_frames_read": round((n_full + n_part) / max(n, 1), 4),
              "share_of_pixels_read": round(rows_read / max(n * height, 1), 4),
              "seconds": round(time.time() - started, 1), "workers": workers}
-    dump = {"video": os.path.basename(a.video), "fps": a.fps, "width": width, "height": height,
+    dump = {"scan": key, "video": os.path.basename(a.video), "fps": a.fps, "width": width, "height": height,
             "start": start, "duration": round(end, 3), "threshold": a.threshold, "margin": a.margin,
             "ignore": ignores, "stats": stats, "frames": frames}
     with open(a.dump, "w") as f:
@@ -362,7 +395,10 @@ def read_video(a, quiet=False):
 
 
 def cmd_read(a):
-    dump = read_video(a)
+    try:
+        dump = read_video(a)
+    except RuntimeError as err:
+        sys.exit(str(err))
     stats = dump["stats"]
     n, n_full, n_part = stats["sampled"], stats["read_full"], stats["read_part"]
     print(f"{n} frames sampled at {a.fps}/s; {n_full + n_part} recognised ({100 * stats['share_of_frames_read']:.1f}%): "
@@ -953,6 +989,7 @@ def cmd_audit(a):
     reuse = bool(a.dump and os.path.isfile(a.dump) and os.path.getmtime(a.dump) > os.path.getmtime(video))
     read_args = dict(video=video, ignore=ignore, start=None, end=None, threshold=12, margin=32, full_share=0.5,
                      workers=None, psm=11, lang=lang)
+    request = argparse.Namespace(dump=dump_path, fps=a.fps, **read_args)
     try:
         if reuse:
             try:
@@ -963,10 +1000,11 @@ def cmd_audit(a):
             if abs(dump["duration"] - vduration) > 1.5:
                 stop(f"{dump_path} was read from a video of {dump['duration']:.0f} s, this one is {vduration:.0f} s: "
                      f"leave out --dump to read again")
+            reuse = bool(dump["frames"]) and dump.get("scan") == scan_key(request)
             how = "reused"
-        else:
+        if not reuse:
             print(f"audit: reading {video}", file=sys.stderr)
-            dump = read_video(argparse.Namespace(dump=dump_path, fps=a.fps, **read_args), quiet=True)
+            dump = read_video(request, quiet=True)
             how = f"read in {time.time() - started:.0f} s"
     except RuntimeError as err:
         stop(str(err))
