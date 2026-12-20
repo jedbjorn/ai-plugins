@@ -7,6 +7,23 @@ helper. A loopback model fixture supplied scripted responses. An isolated virtua
 confirmed its own synthetic start and `approve` events through the real local dialog. No personal
 account, project or live configuration participated.
 
+## Separate Codex homes and project trust
+
+We reproduced [issue #3](https://github.com/jedbjorn/ai-plugins/issues/3) with the 0.1.0 helper,
+including the second failure after removing the duplicate from the inactive home. The 0.1.1
+fix passed both stages with the ordinary installation’s server still configured.
+
+On Linux, `python3 -B tests/check_codex_layers.py` installs the local package in a disposable
+home and compares it with the installed CLI’s `app-server` response to `config/read`. All eight
+cases matched on Codex 0.179.0. They cover both reproductions, inherited and explicit trust,
+no trust, an empty marker list and two changes to an MCP server’s enabled state. The check
+uses no account or model. The offline unit tests separately exercise the turn record, reader
+identity, declarations, project boundaries, linked worktrees and diagnostic paths.
+
+References for this version include the [project loader](https://github.com/openai/codex/blob/def35dcf1e9d26e96d542cbe87d9db15d088cb6b/codex-rs/config/src/loader/mod.rs#L1935),
+[Git trust resolution](https://github.com/openai/codex/blob/def35dcf1e9d26e96d542cbe87d9db15d088cb6b/codex-rs/git-utils/src/trust.rs)
+and [agent role loader](https://github.com/openai/codex/blob/def35dcf1e9d26e96d542cbe87d9db15d088cb6b/codex-rs/agent-roles/src/loader.rs#L23).
+
 ## Observations
 
 | Host and trial | Native implementation IDs | Native review IDs | Observed outcome |
