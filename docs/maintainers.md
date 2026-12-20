@@ -26,9 +26,9 @@ in Chromium. Capture the page at 1440 × 440 for [the banner](assets/banner.png)
 ## Test the plugins
 
 From the repository root, use Python 3.11 or later on Linux. For full coverage install Git,
-FFmpeg, librsvg and the POSIX ACL utilities. Use FFmpeg 8 or 9 with the matching ffprobe to
-reproduce the audio tests. Ubuntu 24.04's FFmpeg 6.1 produced a different loudness reading
-on the short overlay fixture. Tests that require unavailable system programs may be skipped.
+FFmpeg, librsvg and the POSIX ACL utilities. Use the Arch Linux FFmpeg package with its
+matching ffprobe to reproduce the media tests. Ubuntu 24.04's FFmpeg 6.1 produced a different
+loudness reading on the short overlay fixture. Tests that require unavailable system programs may be skipped.
 Media processing in a real project has additional [video](video.md) and
 [presentation](presentations.md) requirements.
 
@@ -83,8 +83,13 @@ a PDF. Fonts and their licenses come from the presentation plugin. The build dir
 is disposable. Change the sources and rebuild.
 
 GitHub Pages is configured for [GitHub Actions deployment](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages).
-The [workflow](../.github/workflows/pages.yml) tests pull requests. A push to main or a manual run
-on main deploys only the built site. Check the [run history](https://github.com/jedbjorn/ai-plugins/actions/workflows/pages.yml)
+The [workflow](../.github/workflows/pages.yml) tests pull requests in an Arch Linux container.
+It builds the examples with the Linux plugins and Chrome, then independently with the Windows
+plugins and Edge on Windows Server. These examples exercise the edit plan and deck exports.
+They do not transcribe footage or install plugins in a user's agent.
+
+A push to main or a manual run on main deploys the Linux site build after all three checks
+pass. Check the [run history](https://github.com/jedbjorn/ai-plugins/actions/workflows/pages.yml)
 and [live page](https://jedbjorn.github.io/ai-plugins/) after merging.
 
 ## What the counters count

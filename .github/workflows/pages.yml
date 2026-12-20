@@ -11,45 +11,66 @@ permissions:
 
 jobs:
   check:
-    # Test the supported video workflows with FFmpeg 8 and its matching ffprobe.
+    name: Plugin tests on Arch Linux
     runs-on: ubuntu-26.04
+    container: archlinux:base@sha256:41533ff3bb032b592d715e3b9cb77853bb2135778af096eb618cec6e80eac08c
     timeout-minutes: 12
+    steps:
+      - name: Install native test tools
+        run: |
+          pacman -Syu --noconfirm --needed git python acl ffmpeg librsvg
+          ffmpeg -version
+          ffprobe -version
+          rsvg-convert --version
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Test the plugins and documentation
+        run: timeout --signal=INT --kill-after=15s 4m python3 -m unittest discover -s tests -v --durations 10
+
+  examples:
+    name: Build and verify examples on ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-26.04
+            browser: google-chrome
+          - os: windows-2025
+            browser: 'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe'
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    env:
+      PYTHONUTF8: '1'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Install test and site dependencies
-        run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends acl ffmpeg librsvg2-bin
-          ffmpeg -version
-          python3 -m pip install --target "$RUNNER_TEMP/site-libs" --require-hashes -r docs/site/requirements.txt
-          echo "PYTHONPATH=$RUNNER_TEMP/site-libs" >> "$GITHUB_ENV"
+      - name: Install the pinned Markdown renderer
+        run: python -m pip install --target "${{ runner.temp }}/site-libs" --require-hashes -r docs/site/requirements.txt
       - name: Check the browser script
         run: node --check docs/assets/site.js
       - name: Refresh dated GitHub counts
-        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        if: runner.os == 'Linux' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
           TRAFFIC_TOKEN: ${{ secrets.TRAFFIC_TOKEN }}
-        run: python3 scripts/site_stats.py
+        run: python scripts/site_stats.py
       - name: Build guides, paper edit and offline deck
         env:
-          DECK_BROWSER: google-chrome
-        run: |
-          python3 scripts/build_site.py
-          python3 scripts/check_site.py
-      - name: Test the plugins and documentation
-        # Report the active test and Python stack if a media subprocess stalls.
-        run: timeout --signal=INT --kill-after=15s 4m python3 -m unittest discover -s tests -v --durations 10
+          DECK_BROWSER: ${{ matrix.browser }}
+          PYTHONPATH: ${{ runner.temp }}/site-libs
+        run: python scripts/build_site.py
+      - name: Check links, assets, prompts and exports
+        run: python scripts/check_site.py
       - name: Upload the public site
-        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        if: runner.os == 'Linux' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: dist/site
 
   deploy:
-    needs: check
+    needs: [check, examples]
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     concurrency:
       group: github-pages

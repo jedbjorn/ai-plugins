@@ -100,9 +100,12 @@ def run(tool, *args):
 def examples(out):
     """Produce demos with the shipped tools. No user media, profiles or personal fonts."""
     source = DOCS / "examples"
-    tools = ROOT / "plugins/arch-linux"
-    video = tools / "video-pipeline/tools"
-    deck = tools / "presentation-pipeline/tools"
+    if sys.platform == "win32":
+        video = ROOT / "plugins/windows/video-pipeline-windows/tools"
+        deck = ROOT / "plugins/windows/presentation-pipeline-windows/tools"
+    else:
+        video = ROOT / "plugins/arch-linux/video-pipeline/tools"
+        deck = ROOT / "plugins/arch-linux/presentation-pipeline/tools"
     out.mkdir()
     with tempfile.TemporaryDirectory() as tmp:
         talk = Path(tmp) / "deck"
@@ -162,7 +165,7 @@ def site_link(match):
         if target == DOCS / (file + ".md"):
             return f'href="{slug}.html{fragment}"'
     kind = "tree" if target.is_dir() else "blob"
-    return f'href="{REPO}/{kind}/main/{target.relative_to(ROOT)}{fragment}"'
+    return f'href="{REPO}/{kind}/main/{target.relative_to(ROOT).as_posix()}{fragment}"'
 
 
 def guide(slug):
