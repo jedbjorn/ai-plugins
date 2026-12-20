@@ -26,8 +26,10 @@ in Chromium. Capture the page at 1440 × 440 for [the banner](assets/banner.png)
 ## Test the plugins
 
 From the repository root, use Python 3.11 or later on Linux. For full coverage install Git,
-FFmpeg, librsvg and the POSIX ACL utilities. Tests that require unavailable system programs may
-be skipped. Media processing in a real project has additional [video](video.md) and
+FFmpeg, librsvg and the POSIX ACL utilities. Use FFmpeg 8 or 9 with the matching ffprobe to
+reproduce the audio tests. Ubuntu 24.04's FFmpeg 6.1 produced a different loudness reading
+on the short overlay fixture. Tests that require unavailable system programs may be skipped.
+Media processing in a real project has additional [video](video.md) and
 [presentation](presentations.md) requirements.
 
 ```sh

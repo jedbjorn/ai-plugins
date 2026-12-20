@@ -11,7 +11,8 @@ permissions:
 
 jobs:
   check:
-    runs-on: ubuntu-24.04
+    # Test the supported video workflows with FFmpeg 8 and its matching ffprobe.
+    runs-on: ubuntu-26.04
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -21,6 +22,7 @@ jobs:
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends acl ffmpeg librsvg2-bin
+          ffmpeg -version
           python3 -m pip install --target "$RUNNER_TEMP/site-libs" --require-hashes -r docs/site/requirements.txt
           echo "PYTHONPATH=$RUNNER_TEMP/site-libs" >> "$GITHUB_ENV"
       - name: Test the plugins and documentation
@@ -57,7 +59,7 @@ jobs:
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 10
     steps:
       - name: Deploy Pages
