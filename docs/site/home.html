@@ -1,0 +1,162 @@
+<section class="hero wrap" aria-labelledby="headline">
+  <div class="intro">
+    <p class="eyebrow"><span class="swatch" aria-hidden="true"></span> Claude Code &amp; Codex</p>
+    <h1 id="headline">See it before<br>you <em>ship it.</em></h1>
+    <p class="summary">Open-source plugins to edit video by transcript, build offline presentations and get a second agent to check your work.</p>
+    <div class="actions">
+      <a class="button" href="#install">Install with your agent <span aria-hidden="true">↓</span></a>
+      <a class="link" href="#plugins">Try demos <span aria-hidden="true">↘</span></a>
+    </div>
+  </div>
+  <div class="hero-art">
+    <img src="assets/disks.svg" width="764" height="609" fetchpriority="high" alt="The three plugins illustrated as colorful floppy disks labeled GSD, Slides and Video.">
+  </div>
+</section>
+<section class="wrap collection" id="plugins" aria-labelledby="collection-title">
+  <h2 class="sr" id="collection-title">Explore the plugins</h2>
+  <nav class="tabs" aria-label="Plugin examples">
+    <a id="tab-video" href="#video"><img src="assets/video.svg" alt="" width="34" height="34">Video <span>Pipeline</span><small>01</small></a>
+    <a id="tab-presentations" href="#presentations"><img src="assets/slides.svg" alt="" width="34" height="34"><span class="full">Presentation Pipeline</span><span class="short">Slides</span><small>02</small></a>
+    <a id="tab-gsd" href="#gsd"><img src="assets/gsd.svg" alt="" width="34" height="34">GSD<small>03</small></a>
+  </nav>
+
+  <div class="example" role="region" id="video" aria-labelledby="tab-video">
+    <div class="pitch">
+      <p class="eyebrow">Video Pipeline</p>
+      <h3>Cut the words. <br>Keep the take.</h3>
+      <p>Pick the lines that belong in your video. The plugin matches words to frames, blurs sensitive screen text in a working copy and checks the cut by listening again.</p>
+      <p>Review the joins, then get thumbnails, chapters and a vertical Short for manual upload.</p>
+      <div class="actions">
+        <a class="link" href="video.html">Video guide <span aria-hidden="true">→</span></a>
+        <a class="quiet" href="#install">Install options</a>
+      </div>
+    </div>
+    <div class="specimen">
+      <div class="demo edit">
+        <div class="demo-head">
+          <span class="eyebrow">Sample transcript</span>
+          <div class="switch" role="group" aria-label="Choose transcript" hidden>
+            <button type="button" aria-pressed="false" data-cut="source">Raw · 25s</button>
+            <button type="button" aria-pressed="true" data-cut="draft">Cut · 17s</button>
+          </div>
+        </div>
+        <div class="wave" aria-hidden="true">$wave</div>
+        <div class="lines" aria-live="polite">
+          $lines
+        </div>
+      </div>
+      <div class="caption"><span>Fictional recording · Actual edit plan</span><a href="examples/paper-edit.html#edit">Open paper edit <span aria-hidden="true">↗</span></a></div>
+    </div>
+  </div>
+  <div class="example" role="region" id="presentations" aria-labelledby="tab-presentations">
+    <div class="pitch">
+      <p class="eyebrow">Presentation Pipeline</p>
+      <h3>A talk that works <br>without Wi-Fi.</h3>
+      <p>Approve the story and a sample of your brand. Claude Code builds a deck with staged diagrams, embedded media and a synchronized notes window.</p>
+      <p>Every slide gets a browser check. Take the folder with you or export a ZIP, PDF or video.</p>
+      <div class="actions">
+        <a class="link" href="presentations.html">Presentation guide <span aria-hidden="true">→</span></a>
+        <a class="quiet" href="#install">Install options</a>
+      </div>
+    </div>
+    <div class="specimen">
+      <a class="deck-preview" href="examples/deck/">
+        <div><small class="eyebrow">First Light / Sound walks</small>
+          <strong>The city<br><em>before six.</em></strong>
+          <span>Close your eyes. Can you follow a street by sound alone?</span>
+        </div>
+        <img src="examples/deck/assets/dawn.svg" width="640" height="600" alt="">
+        <b>Play the deck <span aria-hidden="true">↗</span></b>
+      </a>
+      <div class="caption"><span>4 slides · With presenter notes</span>
+        <div><a href="examples/deck.zip">Offline ZIP <span aria-hidden="true">↓</span></a> <a href="examples/deck.pdf">PDF <span aria-hidden="true">↗</span></a></div>
+      </div>
+    </div>
+  </div>
+  <div class="example" role="region" id="gsd" aria-labelledby="tab-gsd">
+    <div class="pitch">
+      <p class="eyebrow">GSD · Independent review</p>
+      <h3>A fresh set of eyes <br>on every change.</h3>
+      <p>Agree on a task in chat. One agent prepares it. A fresh agent checks the same brief, flags missed edits and sends corrections back for another review.</p>
+      <p>Preview the result and confirm it locally before the reviewed files are saved.</p>
+      <div class="actions">
+        <a class="link" href="gsd.html">GSD guide <span aria-hidden="true">→</span></a>
+        <a class="quiet" href="#install-gsd">Install GSD</a>
+      </div>
+    </div>
+    <div class="specimen">
+      <div class="demo review">
+        <div class="demo-head"><span class="eyebrow">Example review</span><span class="step-number">01 / 03</span></div>
+        <div class="scenes" aria-live="polite">
+          <div><p class="scene-title">The agreement</p>
+            <p class="original">Alex meets the team on Monday at 9 in Room A.</p>
+            <p>Change Alex to Sam, Monday to Friday, 9 to 10 and Room A to Room B. Preserve every other word.</p></div>
+          <div><p class="scene-title">The reviewer spots a miss</p>
+            <p>Sam meets the team on Friday at 10 in <mark>Room A.</mark></p>
+            <p>The person, date and time changed. The room still says A. Send it back for correction.</p></div>
+          <div><p class="scene-title">The reviewed preview</p>
+            <p><ins>Sam</ins> meets the team on <ins>Friday</ins> at <ins>10</ins> in <ins>Room B.</ins></p>
+            <p>All four changes match. In a real task, reply <strong>approve</strong> in the original chat and confirm locally to accept.</p></div>
+        </div>
+        <button type="button" class="step-link" hidden>See the review <span aria-hidden="true">→</span></button>
+      </div>
+      <div class="caption"><span>Illustration only · No files changed</span><a href="gsd.html#first-task">Try it in chat <span aria-hidden="true">→</span></a></div>
+    </div>
+  </div>
+</section>
+
+<section id="install" class="wrap install" aria-labelledby="install-title">
+  <div class="section-head">
+    <div>
+      <p class="eyebrow">Setup / 05 packages</p>
+      <h2 id="install-title">Install with <em>your agent.</em></h2>
+    </div>
+    <p>Find two green checks, one for your agent and one for your system. Copy the prompt in that row and paste it into a local chat in your project folder.</p>
+  </div>
+  <div id="compatibility">
+    <table class="matrix">
+      <caption class="sr">Plugin support by host and operating system. Copy the install prompt for your selected package.</caption>
+      <thead><tr>
+        <th scope="col">Plugin</th><th scope="col">Claude<br>Code</th><th scope="col">Codex<br>CLI</th>
+        <th scope="col">Arch<br>Linux</th><th scope="col">Other<br>Linux</th>
+        <th scope="col"><span class="full">Windows</span><span class="short">Win</span><br>10/11</th><th scope="col">macOS</th>
+        <th scope="col" class="prompt-label">Install prompt</th>
+      </tr></thead>
+      $matrix
+    </table>
+  </div>
+  <div class="under">
+    <p>Video targets English speech and screen text. GSD requires a local Linux CLI, trusted hooks and local confirmation.</p>
+    <a class="link" href="install.html">Setup help <span aria-hidden="true">→</span></a>
+  </div>
+</section>
+
+<section class="wrap questions" aria-labelledby="faq-title">
+  <div>
+    <p class="eyebrow">Before you start</p>
+    <h2 id="faq-title">Good to know.</h2>
+    <a href="guides.html" class="link">Browse the guides <span aria-hidden="true">→</span></a>
+  </div>
+  <div class="faq">
+    <details><summary>What happens after I paste a prompt?</summary>
+      <p>Your local agent checks the host, installs the requested edition and verifies its tools. You handle any required trust or permission decisions. Some hosts need a fresh chat before the new skills appear. <a href="install.html">Follow the setup guide.</a></p>
+    </details>
+    <details><summary>What stays on my machine?</summary>
+      <p>Media rendering, speech recognition and screen reading run locally. Your agent may send context to its model provider. A first model download, online clips, website imports and optional Canva work use the network. <a href="install.html#privacy">Review the details.</a></p>
+    </details>
+    <details><summary>Can my videos and slides use the same brand?</summary>
+      <p>Yes. Both pipelines can read a shared brand file in your workspace. Ask the agent to preserve existing settings and show you the graphics or sample slides before production.</p>
+    </details>
+    <details><summary>Will it publish or send my work?</summary>
+      <p>You upload your video, share your deck and decide what to do with reviewed files. Only approved design assets and public text should go to Canva. Speaker notes travel in deck ZIPs by default, so ask for a notes-free copy before sharing.</p>
+    </details>
+    <details><summary>Is everything free?</summary>
+      <p>The plugins are open source under Apache 2.0, with open-license fonts in the presentation packages. Your agent subscription, model usage and outside services may have their own costs.</p>
+    </details>
+  </div>
+</section>
+<aside class="stats wrap" aria-label="GitHub activity">
+  <div><strong>$clones</strong><span>Repository clones<br><small>14-day count sampled $clone_date</small></span></div>
+  <div><strong>$downloads</strong><span>Release ZIP downloads<br><small>All releases as of $download_date</small></span></div>
+  <a href="maintainers.html#what-the-counters-count">How we count <span aria-hidden="true">↗</span></a>
+</aside>

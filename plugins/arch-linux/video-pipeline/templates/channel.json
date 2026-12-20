@@ -9,7 +9,7 @@
  },
  "brand": "brand/brand.json",
  "projects": {
-  "layout": "One folder per subject beside this file; footage moves through it: source/ (raw footage, never edited) -> content/YYYY-MM-<slug>/ (the draft: review page and rough cuts at the top, edit/ for the JSON specs and scripts, work/ for intermediates) -> published/YYYY-MM-<slug>/ (what goes online). Also assets/ (graphics and clips for reuse) and README.md (layout, build commands, what is blurred, transcript spellings). Made by channel.py project and channel.py video.",
+  "layout": "One folder per subject beside this file; footage moves through it: source/ (raw footage, never edited) -> content/YYYY-MM-<slug>/ (the draft: review page and rough cuts at the top, edit/ for the JSON specs and scripts, work/ for intermediates) -> published/YYYY-MM-<slug>/ (what goes online). Also assets/ (graphics and clips for reuse) and README.md (layout, rebuild notes, what is blurred, transcript spellings). Made by channel.py project and channel.py video.",
   "reports": "html"
  },
  "recording": {

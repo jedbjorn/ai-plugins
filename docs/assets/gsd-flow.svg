@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="303" viewBox="0 0 900 303" role="img" aria-labelledby="title description">
+  <title id="title">How GSD handles a task</title>
+  <desc id="description">Confirm the scope. An agent edits a copy and a fresh reviewer checks it against the same agreement. Up to four corrections can follow. You preview and approve the result before delivery.</desc>
+  <defs>
+    <path id="arrow" d="M0 0h46m-9-9 9 9-9 9" fill="none" stroke="#282720" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </defs>
+  <rect width="900" height="303" rx="16" fill="#f6f3eb"/>
+  <g stroke="#22231e" stroke-width="2.5" stroke-linejoin="round">
+    <g transform="translate(52 51)">
+      <path d="M0 2q0-9 9-9h103q10 0 10 10v60q0 10-10 10H51L23 94V73H9q-9 0-9-10Z" fill="#fffdf3"/>
+      <path d="M20 15h74M20 32h53M20 49h33" stroke-width="6"/>
+      <circle cx="106" cy="67" r="24" fill="#82d8a8"/>
+      <path d="m94 67 8 8 15-17" fill="none" stroke-width="5"/>
+    </g>
+    <g transform="translate(287 44)">
+      <rect x="-11" y="10" width="95" height="93" rx="4" fill="#85dba7"/>
+      <rect width="95" height="93" rx="4" fill="#fffdf3"/>
+      <path d="M16 19h65M16 36h48M16 53h29M16 70h10" stroke-width="6"/>
+      <path d="m50 68 45-45 12 12-45 45-16 4Z" fill="#85dba7"/>
+      <path d="m95 23 12 12-8 8-12-12Z" fill="#22231e"/>
+    </g>
+    <g transform="translate(500 45)">
+      <rect width="92" height="98" fill="#fffdf3" rx="4"/>
+      <path d="M14 19h62M14 36h55M14 53h30M14 70h22" stroke-width="6"/>
+      <path d="m94 74 25 25" stroke-width="11" stroke-linecap="round"/>
+      <circle cx="75" cy="57" r="32" fill="#85dba7" stroke-width="5"/>
+      <path d="m60 57 11 11 18-21" stroke-width="5" fill="none"/>
+    </g>
+    <g transform="translate(713 45)">
+      <rect width="134" height="98" rx="6" fill="#fffdf3"/>
+      <path d="M0 20h134M13 10h5m5 0h5m5 0h5" stroke-width="3"/>
+      <rect x="20" y="39" width="94" height="41" rx="20" fill="#85dba7"/>
+      <path d="m54 58 9 10 17-19" stroke-width="5" fill="none"/>
+    </g>
+    <path d="M560 223v17q0 8-8 8H345q-8 0-8-8v-17m-8 9 8-9 8 9" fill="none" stroke="#21673c"/>
+  </g>
+  <use href="#arrow" x="205" y="93"/><use href="#arrow" x="424" y="93"/><use href="#arrow" x="643" y="93"/>
+  <g font-family="Arial, Helvetica, sans-serif" text-anchor="middle" fill="#22231e">
+    <g font-size="23" font-weight="bold">
+      <text x="116" y="184">Agree</text><text x="337" y="184">Implement</text><text x="560" y="184">Review</text><text x="780" y="184">Accept</text>
+    </g>
+    <g font-size="17" fill="#525349">
+      <text x="116" y="209">Confirm the scope</text><text x="337" y="209">Edit a private copy</text><text x="560" y="209">Fresh agent, same brief</text><text x="780" y="209">Preview, then approve</text>
+      <text x="450" y="277" fill="#21673c">Up to four corrections, each reviewed again</text>
+    </g>
+  </g>
+</svg>

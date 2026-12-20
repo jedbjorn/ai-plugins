@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" role="img" aria-label="Presentation Pipeline">
+  <rect width="64" height="64" rx="14" fill="#445bf3"/>
+  <path d="m10 41 22-11 22 11-22 12z" fill="#191c29"/>
+  <path d="m10 31 22-11 22 11-22 12z" fill="#a2c2ff" stroke="#445bf3" stroke-width="2.5"/>
+  <path d="m10 21 22-11 22 11-22 12z" fill="#fff6e6" stroke="#445bf3" stroke-width="2.5"/>
+</svg>

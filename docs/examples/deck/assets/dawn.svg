@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="600" viewBox="0 0 640 600" role="img" aria-label="Sunrise over the river">
+  <defs>
+    <clipPath id="frame"><path d="M20 580V320a300 300 0 0 1 600 0v260Z"/></clipPath>
+    <pattern id="window" width="19" height="27" patternUnits="userSpaceOnUse"><path d="M1 0h8v15H1z" fill="#fdc779"/></pattern>
+    <pattern id="wave" width="40" height="10" patternUnits="userSpaceOnUse"><path d="M1 0h30" fill="none" stroke="#fff9ee" stroke-width="3"/></pattern>
+  </defs>
+  <g clip-path="url(#frame)">
+    <path d="M0 0h640v600H0z" fill="#ffcea0"/>
+    <circle cx="387" cy="236" r="141" fill="#ff5831"/>
+    <path d="M0 210h290l-33 9H0zM600 174H432l26 7h142zm-95 21h140v7H470z" fill="#fff6e6"/>
+    <path d="M0 318h94v-64h80v23h64v-42h64v54h52v-9h80v-54h70v30h44v32h92v112H0z" fill="#e08e73"/>
+    <path d="M0 400 225 355h185l230 21v224H0Z" fill="#435ade"/>
+    <path d="M0 316h147v-56h50v55h67v27h59v24H0zM640 314h-77v-58h-76v41h-48v35h-53v36h254z" fill="#656db1"/>
+    <path d="M269 565c181-78 147-99 54-126-97-29-4-48 54-67l73-3c-102 21-111 40-29 66 86 26 119 64-12 130Z" fill="url(#wave)"/>
+    <path d="M0 402c101-23 200-38 312-38l-28 18q-118 6-284 78ZM640 368H382l18 11 240 25Z" fill="#394797"/>
+    <g fill="#162844">
+      <path d="M0 302h52V171h65v105h34v34h74v67L0 413zM640 140h-57v71h-57v110h-50v53l164 17Z"/>
+      <path d="m151 311 37-31 37 31zm-102-140 32-32 40 32zM557 217v-53h9v53zm-7-51 12-24 13 24Z"/>
+      <path d="M117 408v-71h416v62h-38c-14-61-96-64-109-3h-14c-10-60-99-61-111 3h-14c-13-61-91-55-104 9ZM126 329h395v4H126z" fill-rule="evenodd"/>
+      <path d="M0 575q120-150 213-150l-32 14q-81 17-92 58 112-66 223 15-61 30-116 88H0zM640 416q-80-17-149-5 110 38 60 108-28 41-155 81h244Z"/>
+    </g>
+    <path d="M61 189h51v96H61zm106 131h39v43h-39zm369-85h50v80h-50zm57-80h39v154h-39z" fill="url(#window)"/>
+    <path d="M133 120q25-6 39 15 3-25 38-32-30-4-41 19-17-15-36-2zm79 46q20-2 29 16 7-20 27-21-19-9-28 9-11-12-28-4zm56-84q17 0 23 14 5-18 25-18-15-6-26 8-11-10-22-4Z" fill="#162844"/>
+    <path d="M0 575q137-135 287-68l-76 93H0zM640 426q-143-29-168-5l100 17q18 79-124 162h192Z" fill="#101d32"/>
+  </g>
+</svg>

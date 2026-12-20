@@ -1,0 +1,16 @@
+{
+  "title": "The city before six · Example paper edit",
+  "source": "morning-walk.mp4",
+  "output": "rough-cut-v1.mp4",
+  "summary": [
+    "A fictional transcript for trying Video Pipeline. The times and words are sample data.",
+    "The draft follows three sounds from the bakery to the river. Open a red row to see the words that came out."
+  ],
+  "decisions": [
+    {"q": "Should the bus have a caption?", "detail": "You can hear it before you see it. Naming it early would give the sound away.", "default": "Let the bus turn the corner before the label appears."}
+  ],
+  "cuts": [
+    {"near": 6, "why": "The speaker starts the same sentence twice."},
+    {"near": 14, "why": "A direction to the camera operator interrupts the walk."}
+  ]
+}

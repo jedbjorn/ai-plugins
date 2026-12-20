@@ -3,7 +3,7 @@
   "owner": {
     "name": "jedbjorn"
   },
-  "description": "Open-source plugins for Claude Code.",
+  "description": "Edit video by transcript, build offline presentations and get a second agent to review edits.",
   "plugins": [
     {
       "name": "gsd",

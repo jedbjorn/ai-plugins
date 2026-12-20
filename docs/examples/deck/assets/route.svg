@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 460" text-anchor="middle">
+  <g data-step="1" transform="translate(180 178) scale(2.5)">
+    <circle class="d-fill" r="52"/>
+    <path class="d-line draw" d="M-25 29v-38h50v38m-55 0h60m-49 0V6h13v23M1 6h18v13H1Z"/>
+    <path class="d-fill-accent" d="M-25-24h50l6 17c0 11-13 11-13 0 0 11-12 11-12 0 0 11-12 11-12 0 0 11-12 11-12 0 0 11-13 11-13 0z"/>
+    <path class="d-line draw" d="M-30-7l5-17h50l5 17"/>
+    <text class="d-label" y="80">Bakery</text>
+    <text class="d-small" y="100">05:10</text>
+  </g>
+  <g data-step="2">
+    <g transform="translate(342 178) scale(3)">
+      <path class="d-second draw" d="M0 0h31m-7-6 7 6-7 6"/>
+    </g>
+    <g transform="translate(600 178) scale(2.5)">
+      <circle class="d-fill" r="52"/>
+      <rect class="d-fill-second" x="-26" y="-30" width="52" height="54" rx="8"/>
+      <rect class="d-fill" x="-21" y="-18" width="42" height="22" rx="2"/>
+      <path class="d-line draw" d="M-19 24v6h7v-6m25 0v6h7v-6M0-18V4M-11-24h22"/>
+      <circle class="d-fill" cx="-16" cy="14" r="3"/><circle class="d-fill" cx="16" cy="14" r="3"/>
+      <text class="d-label" y="80">Bus stop</text>
+      <text class="d-small" y="100">05:25</text>
+    </g>
+  </g>
+  <g data-step="3">
+    <g transform="translate(762 178) scale(3)">
+      <path class="d-second draw" d="M0 0h31m-7-6 7 6-7 6"/>
+    </g>
+    <g transform="translate(1020 178) scale(2.5)">
+      <circle class="d-fill" r="52"/>
+      <circle class="d-fill-accent" cx="12" cy="-13" r="17"/>
+      <path class="d-line draw" d="M-36-14q15-2 23 10 5-12 20-15M-16 0q11 0 15 9Q4 1 11 1"/>
+      <path class="d-second draw" d="M-33 17h42m8 0h15m-52 7h43m-33 7h22"/>
+      <text class="d-label" y="80">Riverbank</text>
+      <text class="d-small" y="100">05:40</text>
+    </g>
+  </g>
+</svg>

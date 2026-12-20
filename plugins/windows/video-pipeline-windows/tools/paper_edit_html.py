@@ -48,6 +48,11 @@ font-variant-numeric:tabular-nums}
 details summary{cursor:pointer}details .words{color:var(--muted)}
 ul{padding-left:1.2em}li{margin:5px 0}a{color:var(--accent)}
 nav a{margin-right:14px;white-space:nowrap}
+@media(max-width:540px){
+main{padding:20px 16px 48px;overflow-wrap:anywhere}
+table{font-size:.875em}th,td{padding:6px 4px}
+nav{display:flex;flex-wrap:wrap;row-gap:6px}
+}
 """
 
 
@@ -97,8 +102,12 @@ def main():
         pos = max(pos, k["end"])
     h.append(f"<p class='meta'>{esc(notes['source'])} is {tc(source_len)}. The cut runs {tc(total)} "
              f"({len(keeps)} pieces). {tc(source_len - covered)} of the recording is left out.</p>")
-    h.append("<nav><a href='#decisions'>Your calls</a><a href='#order'>Running order</a><a href='#broll'>Overlays</a>"
-             "<a href='#facts'>Number checks</a><a href='#edit'>The edit, line by line</a></nav>")
+    h.append("<nav><a href='#decisions'>Your calls</a><a href='#order'>Running order</a>")
+    if overlays:
+        h.append("<a href='#broll'>Overlays</a>")
+    if notes.get("facts"):
+        h.append("<a href='#facts'>Number checks</a>")
+    h.append("<a href='#edit'>The edit, line by line</a></nav>")
     for s in notes.get("summary", []):
         h.append(f"<p>{esc(s)}</p>")
 

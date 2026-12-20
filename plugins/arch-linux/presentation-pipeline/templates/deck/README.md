@@ -18,9 +18,7 @@ Made with the presentation-pipeline. `deck.json` is the deck; `dist/` is built f
 
 (from the brief; kept current as media is added)
 
-## Build
+## Rebuild with your agent
 
-```sh
-python3 "<package>/tools/deck.py" build .
-python3 "<package>/tools/check.py" all dist --out review
-```
+> Rebuild this presentation from deck.json. Check the layout, controls, presenter window and
+> offline playback, then show me the review sheets and flag anything that still needs a decision.

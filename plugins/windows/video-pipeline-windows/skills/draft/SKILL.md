@@ -37,7 +37,7 @@ python "$P"/channel.py video <project> <slug>    # a new video in it: content/YY
 
 ```
 <project>/
-    README.md                    layout, the recording, build commands, what is blurred, transcript spellings
+    README.md                    layout, the recording, rebuild notes, what is blurred, transcript spellings
     source/                      raw footage as it arrived; never edited, never cut from directly once a blurred copy exists
     assets/graphics/             title card, chapter cards, callouts
     content/YYYY-MM-<slug>/      the draft. Its top level is the owner's:
@@ -59,7 +59,7 @@ python "$P"/channel.py video <project> <slug>    # a new video in it: content/YY
 - If the footage is on another machine or folder, copy it into `source/` (copy, never move) and work from the copy.
 - Is this a new subject or another video for an existing project? If the owner did not say and it is not
   obvious from the footage, ask; everything else has a default.
-- Write the README as you go, not at the end: the next session starts from it.
+- Update the project README as you go. Keep terminal commands in the episode’s `edit/rebuild.md` and link to it from the README.
 
 ## Who does what
 

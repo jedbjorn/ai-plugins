@@ -196,7 +196,9 @@ anything a sharp viewer may spot).
 
 ### 7. Finish
 
-- Update the project's `README.md`: the published folders, the Short's folder and how to rebuild it.
+- Record the final build commands in the video's `edit/rebuild.md`. If you made a Short, write its
+  own `edit/rebuild.md` too. List the published folders in the project README and link to the
+  rebuild files. Check that the instructions work before clearing any files.
 - If the release taught something that should hold for every video (a preference the user stated, a new
   mishearing, a detail to hide), put it in `channel.json` or the brand file, with their words and the date.
 - Give the user one review, in this order: where the files are; the thumbnails and your pick; the title and
@@ -219,9 +221,9 @@ python "$P"/tidy.py <video folder> <the Short's folder> --approved rough-cut-vN.
   It removes the render leftovers, the working copies and audio in `work/`, superseded cuts, and the cut in the
   video folder when it is byte-for-byte the published file. It keeps `edit/`, the review page, the transcript and
   cut list, the headshot and the chosen thumbnail. Read the list before `--apply`; if something on it is not
-  reproducible from `source/` and `edit/` with the README's commands, it was in the wrong folder: move it to
-  `edit/` first. Tell the user how much was freed and that the blurred working copy is rebuilt from the README's
-  commands if the video is ever cut again.
+  reproducible from `source/` and `edit/` with the steps in `edit/rebuild.md`, it was in the wrong folder: move it to
+  `edit/` first. Tell the user how much was freed and that the blurred working copy is rebuilt using
+  `edit/rebuild.md` if the video is ever cut again.
 
 ## Problems seen before
 
