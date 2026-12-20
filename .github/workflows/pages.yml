@@ -27,6 +27,8 @@ jobs:
           persist-credentials: false
       - name: Test the plugins and documentation
         run: timeout --signal=INT --kill-after=15s 4m python3 -m unittest discover -s tests -v --durations 10
+      - name: Render and decode the sample video
+        run: python3 scripts/verify_plugins.py video --full
 
   examples:
     name: Build and verify examples on ${{ matrix.os }}
@@ -36,6 +38,8 @@ jobs:
         include:
           - os: ubuntu-26.04
             browser: google-chrome
+          - os: macos-15
+            browser: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
           - os: windows-2025
             browser: 'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe'
     runs-on: ${{ matrix.os }}
@@ -46,6 +50,15 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.13'
+      - name: Verify the native plugin editions, GSD worktrees and plain copies
+        run: |
+          python tests/test_install.py
+          python scripts/verify_plugins.py video
+          python scripts/verify_plugins.py slides
+          python scripts/verify_plugins.py gsd --full
       - name: Install the pinned Markdown renderer
         run: python -m pip install --target "${{ runner.temp }}/site-libs" --require-hashes -r docs/site/requirements.txt
       - name: Check the browser script

@@ -1,6 +1,6 @@
 <section class="hero wrap" aria-labelledby="headline">
   <div class="intro">
-    <p class="eyebrow"><span class="swatch" aria-hidden="true"></span> Claude Code &amp; Codex</p>
+    <p class="eyebrow"><span class="swatch" aria-hidden="true"></span> Claude Code · ChatGPT · Codex</p>
     <h1 id="headline">See it before<br>you <em>ship it.</em></h1>
     <p class="summary">Open-source plugins to edit video by transcript, build offline presentations and get a second agent to check your work.</p>
     <div class="actions">
@@ -52,7 +52,7 @@
     <div class="pitch">
       <p class="eyebrow">Presentation Pipeline</p>
       <h3>A talk that works <br>without Wi-Fi.</h3>
-      <p>Approve the story and a sample of your brand. Claude Code builds a deck with staged diagrams, embedded media and a synchronized notes window.</p>
+      <p>Approve the story and a sample of your brand. Your agent builds a deck with staged diagrams, embedded media and a synchronized notes window.</p>
       <p>Every slide gets a browser check. Take the folder with you or export a ZIP, PDF or video.</p>
       <div class="actions">
         <a class="link" href="presentations.html">Presentation guide <span aria-hidden="true">→</span></a>
@@ -78,7 +78,7 @@
       <p class="eyebrow">GSD · Independent review</p>
       <h3>A fresh set of eyes <br>on every change.</h3>
       <p>Agree on a task in chat. One agent prepares it. A fresh agent checks the same brief, flags missed edits and sends corrections back for another review.</p>
-      <p>Preview the result and confirm it locally before the reviewed files are saved.</p>
+      <p>See the exact changes before you approve them in chat.</p>
       <div class="actions">
         <a class="link" href="gsd.html">GSD guide <span aria-hidden="true">→</span></a>
         <a class="quiet" href="#install-gsd">Install GSD</a>
@@ -96,7 +96,7 @@
             <p>The person, date and time changed. The room still says A. Send it back for correction.</p></div>
           <div><p class="scene-title">The reviewed preview</p>
             <p><ins>Sam</ins> meets the team on <ins>Friday</ins> at <ins>10</ins> in <ins>Room B.</ins></p>
-            <p>All four changes match. In a real task, reply <strong>approve</strong> in the original chat and confirm locally to accept.</p></div>
+            <p>All four changes match. In a real task, reply <strong>approve</strong> in the original chat to accept.</p></div>
         </div>
         <button type="button" class="step-link" hidden>See the review <span aria-hidden="true">→</span></button>
       </div>
@@ -108,25 +108,26 @@
 <section id="install" class="wrap install" aria-labelledby="install-title">
   <div class="section-head">
     <div>
-      <p class="eyebrow">Setup / 05 packages</p>
+      <p class="eyebrow">One paste / 03 plugins</p>
       <h2 id="install-title">Install with <em>your agent.</em></h2>
     </div>
-    <p>Find two green checks, one for your agent and one for your system. Copy the prompt in that row and paste it into a local chat in your project folder.</p>
+    <p>Choose a plugin and paste its request into a local chat. Your agent picks the right edition for this computer, installs it and runs a sample.</p>
   </div>
   <div id="compatibility">
     <table class="matrix">
-      <caption class="sr">Plugin support by host and operating system. Copy the install prompt for your selected package.</caption>
+      <caption class="sr">Plugin support by host and operating system. Copy the install prompt for your selected plugin.</caption>
       <thead><tr>
-        <th scope="col">Plugin</th><th scope="col">Claude<br>Code</th><th scope="col">Codex<br>CLI</th>
-        <th scope="col">Arch<br>Linux</th><th scope="col">Other<br>Linux</th>
-        <th scope="col"><span class="full">Windows</span><span class="short">Win</span><br>10/11</th><th scope="col">macOS</th>
+        <th scope="col">Plugin</th><th scope="col">Claude<br>Code</th><th scope="col">ChatGPT<br>Codex</th>
+        <th scope="col">macOS</th><th scope="col">Linux</th>
+        <th scope="col"><span class="full">Windows</span><span class="short">Win</span><br>Desktop</th>
+        <th scope="col"><span class="full">Windows</span><span class="short">Win</span><br>CLI</th>
         <th scope="col" class="prompt-label">Install prompt</th>
       </tr></thead>
       $matrix
     </table>
   </div>
   <div class="under">
-    <p>Video targets English speech and screen text. GSD requires a local Linux CLI, trusted hooks and local confirmation.</p>
+    <p><strong>◐ Partial</strong> · On Windows, use the desktop app. Local file access is required. GSD also needs separate agents.</p>
     <a class="link" href="install.html">Setup help <span aria-hidden="true">→</span></a>
   </div>
 </section>
@@ -139,7 +140,7 @@
   </div>
   <div class="faq">
     <details><summary>What happens after I paste a prompt?</summary>
-      <p>Your local agent checks the host, installs the requested edition and verifies its tools. You handle any required trust or permission decisions. Some hosts need a fresh chat before the new skills appear. <a href="install.html">Follow the setup guide.</a></p>
+      <p>Your agent runs a sample and reports the result. There’s no setup interview. Your app may request permission or load new skills in your next chat. <a href="install.html">Follow the setup guide.</a></p>
     </details>
     <details><summary>What stays on my machine?</summary>
       <p>Media rendering, speech recognition and screen reading run locally. Your agent may send context to its model provider. A first model download, online clips, website imports and optional Canva work use the network. <a href="install.html#privacy">Review the details.</a></p>

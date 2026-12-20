@@ -8,13 +8,13 @@ host installs it. Keep the skills, tools, templates and host metadata together.
 | Source | What it controls |
 | --- | --- |
 | [Claude Code marketplace](../.claude-plugin/marketplace.json) | Five packages under the ai-plugins catalog |
-| [Codex marketplace](../.agents/plugins/marketplace.json) | GSD and Arch Linux Video Pipeline under video-tools |
+| [Codex marketplace](../.agents/plugins/marketplace.json) | All five packages under video-tools in ChatGPT and Codex |
 | [Main README](../README.md#find-your-plugin) | Compatibility, package order and install requests on GitHub |
 | [Guide sources](README.md) | Markdown shared by GitHub and the Pages reading view |
 | [Site templates](site) and [assets](assets) | Marketing page, guides, illustrations and share images |
 
 Keep a single plain-language install request in the first text block of each plugin README.
-Use the same request in the main README. The site reads those requests and the compatibility
+Use one request per product, identical in both editions and in the main README. The site reads those requests and the compatibility
 table, checks package names against the catalogs and reads versions from the manifests.
 Use the [agent installation reference](agent-install.md) for executable installation steps.
 Keep terminal instructions out of READMEs.
@@ -39,6 +39,14 @@ python3 -m unittest discover -s tests
 [Host checks](../tests/gsd-host-checks.md) record the scope and limits of the scripted GSD trials.
 Use disposable profiles for installation testing. Keep recordings, brand files, private profiles,
 access tokens and build outputs outside release commits.
+
+For portable GSD, run `python tests/test_gsd_portable.py`. To render the synthetic clip, check
+the deck in a browser and exercise both workspace modes, use `python scripts/verify_plugins.py all --full`
+with FFmpeg, ffprobe, Pillow and a Chromium-family browser. The [platform checks](../tests/platform-checks.md)
+also cover installs against native host runtimes. The optional [Codex parity test](../tests/check_codex_layers.py)
+uses a disposable home and the CLI's actual project configuration loader. After installing all
+three products in a test profile, [check discovery](../tests/check_codex_plugins.py) against the
+app server. It verifies all 17 skills, their enabled state, installed path and content.
 
 ## Package Video Pipeline
 
@@ -84,11 +92,11 @@ is disposable. Change the sources and rebuild.
 
 GitHub Pages is configured for [GitHub Actions deployment](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages).
 The [workflow](../.github/workflows/pages.yml) tests pull requests in an Arch Linux container.
-It builds the examples with the Linux plugins and Chrome, then independently with the Windows
-plugins and Edge on Windows Server. These examples exercise the edit plan and deck exports.
-They do not transcribe footage or install plugins in a user's agent.
+It renders and decodes a synthetic video on Arch Linux. Ubuntu and macOS build the examples with
+Chrome, and Windows Server uses Edge. All three also check the native packages, GSD worktrees
+and plain copies. The checks use synthetic data and leave personal host profiles alone.
 
-A push to main or a manual run on main deploys the Linux site build after all three checks
+A push to main or a manual run on main deploys the Linux site build after all four checks
 pass. Check the [run history](https://github.com/jedbjorn/ai-plugins/actions/workflows/pages.yml)
 and [live page](https://jedbjorn.github.io/ai-plugins/) after merging.
 
