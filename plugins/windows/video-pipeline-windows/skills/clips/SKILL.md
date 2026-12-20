@@ -23,7 +23,7 @@ This skill is optional and never runs on its own initiative. The `draft` skill c
 for internet media on a video; `edit.clips` in the profile holds their standing choices (`channel.py show`
 prints the row). With `"use": "never"`, say so and stop.
 
-`P` is the tools folder: `${CLAUDE_SKILL_DIR}/../../tools`. Paths can hold spaces: set it quoted and keep the
+`P` is the tools folder: `../../tools` relative to the resolved directory containing this SKILL.md. Read [runtime notes](../../runtime.md) first. Paths can hold spaces: set it quoted and keep the
 quotes around `"$P"`, `"$B"` and every path. Run from the video folder (`content/YYYY-MM-<slug>/`).
 
 ## Before any work

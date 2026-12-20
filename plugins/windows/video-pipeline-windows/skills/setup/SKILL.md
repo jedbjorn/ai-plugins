@@ -21,7 +21,7 @@ with the owner, and proves the look with pictures before any video exists.
         raw footage    the draft (draft skill)        what goes online (publish skill)
 ```
 
-`P` below is the tools folder: `${CLAUDE_SKILL_DIR}/../../tools`.
+`P` below is the tools folder: `../../tools` relative to the resolved directory containing this SKILL.md. Read [runtime notes](../../runtime.md) first.
 Paths here can hold spaces (a folder named "Content Creation"): set it quoted, `P="…/tools"`, and keep the
 quotes around `"$P"`, `"$B"` and every path you type.
 

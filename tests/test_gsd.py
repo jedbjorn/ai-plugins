@@ -17,6 +17,16 @@ PLUGIN = ROOT / "plugins/gsd"
 sys.path.insert(0, str(PLUGIN / "tools"))
 from gsdlib import addendum, controller, documents, files, host, storage, task
 sys.path.pop(0)
+sys.path.insert(0, str(ROOT / "scripts"))
+from prepare_guarded import prepare
+sys.path.pop(0)
+
+
+def setUpModule():
+    # Exercise the actual protected package, including its active roles and hook paths.
+    temp = unittest.enterModuleContext(tempfile.TemporaryDirectory())
+    package = prepare(Path(temp) / "protected marketplace")
+    unittest.enterModuleContext(patch.multiple(host, PLUGIN=package, BRIDGE=package / "tools/gsd.py"))
 
 
 def proposal(outputs=None):
@@ -1336,14 +1346,14 @@ class Workflow(unittest.TestCase):
             self.assertNotIn(task.ROLES["review" if name == "implementation" else "implementation"], content)
             self.assertNotIn("coordinator", content.casefold())
             self.assertIn("allow_implicit_invocation: false",
-                          (PLUGIN / "skills" / name / "agents/openai.yaml").read_text())
+                          (host.PLUGIN / "skills" / name / "agents/openai.yaml").read_text())
         for market in (".claude-plugin/marketplace.json", ".agents/plugins/marketplace.json"):
             items = json.loads((ROOT / market).read_text())["plugins"]
             source, = [e["source"] for e in items if e["name"] == "gsd"]
             path = source if isinstance(source, str) else source["path"]
             self.assertTrue((ROOT / path).samefile(PLUGIN))
         for filename in ("hooks.json", "codex.json"):
-            config = json.loads((PLUGIN / "hooks" / filename).read_text())["hooks"]
+            config = json.loads((host.PLUGIN / "hooks" / filename).read_text())["hooks"]
             self.assertEqual(set(config), {"UserPromptSubmit", "PreToolUse", "PostToolUse",
                                           "SubagentStart", "SubagentStop", "Stop"})
 

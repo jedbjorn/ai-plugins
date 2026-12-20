@@ -11,11 +11,14 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 CLI = shutil.which("codex")
+sys.path.insert(0, str(ROOT / "scripts"))
+from prepare_guarded import prepare
+sys.path.pop(0)
 
 
-async def effective(cwd, env):
+async def query(program, cwd, env, method, params):
     proc = await asyncio.create_subprocess_exec(
-        CLI, "app-server", "--stdio", env=env, cwd=cwd,
+        program, "app-server", "--stdio", env=env, cwd=cwd,
         stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.DEVNULL,
         limit=2**20)
 
@@ -29,6 +32,8 @@ async def effective(cwd, env):
             while line := await proc.stdout.readline():
                 reply = json.loads(line)
                 if reply.get("id") == number:
+                    if "error" in reply:
+                        raise RuntimeError(reply["error"])
                     return reply["result"]
             raise RuntimeError("The Codex app server stopped before sending a result.")
 
@@ -36,14 +41,13 @@ async def effective(cwd, env):
         await send("initialize", {"clientInfo": {"name": "gsd-check", "version": "1"},
                                  "capabilities": {"experimentalApi": True}}, 1)
         await send("initialized", {})
-        return await send("config/read", {"cwd": str(cwd), "includeLayers": True}, 2)
+        return await send(method, params, 2)
     finally:
-        proc.stdin.close()
         try:
-            await asyncio.wait_for(proc.wait(), timeout=3)
-        except TimeoutError:
+            await asyncio.wait_for(proc.communicate(), timeout=3)
+        except asyncio.TimeoutError:
             proc.kill()
-            await proc.wait()
+            await proc.communicate()
 
 
 def main(user):
@@ -55,13 +59,17 @@ def main(user):
         folder.mkdir(parents=True, exist_ok=True)
     env = dict(PATH=os.environ["PATH"], HOME=str(user), CODEX_HOME=str(home), LANG="C.UTF-8")
     subprocess.run(["git", "init", "-q", repo], check=True, env=env)
-    for args in (["marketplace", "add", str(ROOT)], ["add", "gsd@video-tools"]):
+    source = user / "protected marketplace"
+    prepare(source)
+    for args in (["marketplace", "add", str(source)], ["add", "gsd@gsd-guarded"]):
         result = subprocess.run([CLI, "plugin", *args, "--json"], env=env, cwd=cwd, check=True,
                                 capture_output=True, timeout=30)
     installed = Path(json.loads(result.stdout)["installedPath"])
     sys.path.insert(0, str(installed / "tools"))
-    from gsdlib import codex_config, files
+    from gsdlib import codex_config, files, host
     assert files.PLUGIN == installed
+    for role in ("implementation", "review"):
+        assert host.role_body(role, "codex") == host.role_body(role, "claude")
     for folder in (home, default):
         shutil.copyfile(installed / "native/gsd-reader.toml", folder / "agents/gsd-reader.toml")
     user_config = home / "config.toml"
@@ -72,7 +80,8 @@ def main(user):
     trust = f"[projects.'{repo}']\ntrust_level='trusted'\n"
 
     def check(label):
-        actual = asyncio.run(asyncio.wait_for(effective(cwd, env), timeout=15))
+        request = query(CLI, cwd, env, "config/read", {"cwd": str(cwd), "includeLayers": True})
+        actual = asyncio.run(asyncio.wait_for(request, timeout=15))
         active = [Path(layer["name"]["dotCodexFolder"]) for layer in reversed(actual["layers"])
                   if not layer.get("disabledReason") and layer["name"]["type"] == "project"]
         ours = [p.parent for p, _ in codex_config.layers(home, cwd, None) if p.parent.name == ".codex"]

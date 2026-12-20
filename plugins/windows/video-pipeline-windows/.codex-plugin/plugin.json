@@ -1,0 +1,22 @@
+{
+  "name": "video-pipeline-windows",
+  "version": "0.8.1",
+  "description": "Edit recordings from a transcript, check redactions, and prepare thumbnails, Shorts and upload copy on Windows.",
+  "license": "Apache-2.0",
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Video Pipeline for Windows",
+    "shortDescription": "Edit recordings by transcript and review the cut",
+    "category": "Productivity",
+    "defaultPrompt": [
+      "Create editable Canva thumbnail options that suit this episode and channel.",
+      "Build a draft from my recording."
+    ],
+    "brandColor": "#ff6436",
+    "composerIcon": "./assets/icon.png",
+    "logo": "./assets/icon.png",
+    "websiteURL": "https://jedbjorn.github.io/ai-plugins/video.html",
+    "privacyPolicyURL": "https://jedbjorn.github.io/ai-plugins/install.html#privacy"
+  },
+  "apps": "./.app.json"
+}

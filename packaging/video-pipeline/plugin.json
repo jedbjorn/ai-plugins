@@ -1,20 +1,25 @@
 {
- "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
- "name": "video-pipeline",
- "version": "0.8.0",
- "description": "Draft and redact videos, normalize audio and clean up speech, design editable Canva thumbnails using the channel style and real portraits, then prepare upload copy and Shorts for manual publishing.",
- "extensions": {
-  "com.openai": {
-   "apps": "./.app.json",
-   "interface": {
-    "displayName": "Video Pipeline",
-    "shortDescription": "Draft, check and package your videos",
-    "category": "Productivity",
-    "defaultPrompt": [
-     "Create editable Canva thumbnail options that suit this episode and channel.",
-     "Build a draft from my recording."
-    ]
-   }
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "video-pipeline",
+  "version": "0.8.1",
+  "description": "Draft and redact videos, normalize audio and clean up speech, design editable Canva thumbnails using the channel style and real portraits, then prepare upload copy and Shorts for manual publishing.",
+  "extensions": {
+    "com.openai": {
+      "apps": "./.app.json",
+      "interface": {
+        "displayName": "Video Pipeline",
+        "shortDescription": "Draft, check and package your videos",
+        "category": "Productivity",
+        "defaultPrompt": [
+          "Create editable Canva thumbnail options that suit this episode and channel.",
+          "Build a draft from my recording."
+        ],
+        "brandColor": "#ff6436",
+        "composerIcon": "./assets/icon.png",
+        "logo": "./assets/icon.png",
+        "websiteURL": "https://jedbjorn.github.io/ai-plugins/video.html",
+        "privacyPolicyURL": "https://jedbjorn.github.io/ai-plugins/install.html#privacy"
+      }
+    }
   }
- }
 }

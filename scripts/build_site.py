@@ -10,7 +10,7 @@ from string import Template
 import subprocess
 import sys
 import tempfile
-from urllib.parse import urlsplit
+from urllib.parse import quote, urlsplit
 
 import site_stats
 
@@ -22,8 +22,8 @@ GUIDES = {
     "guides": ("README", "All guides", "Choose a plugin and see a working example before installing."),
     "install": ("install", "Installation", "Install a plugin through a local agent, check setup and manage privacy."),
     "video": ("video", "Video Pipeline", "Edit an English recording by transcript and review cuts, sound and screen redaction."),
-    "presentations": ("presentations", "Presentation Pipeline", "Build, check and export a branded offline presentation in Claude Code."),
-    "gsd": ("gsd", "GSD", "Try an independently reviewed task in Claude Code or Codex on Linux."),
+    "presentations": ("presentations", "Presentation Pipeline", "Build, check and export a branded offline presentation with your local agent."),
+    "gsd": ("gsd", "GSD", "Try an independently reviewed task in Claude Code, ChatGPT desktop or Codex."),
     "maintainers": ("maintainers", "Maintainers", "Test the plugins, package a release and publish this site."),
 }
 FONTS = ("DMMono-Regular.ttf", "InstrumentSans-Variable.ttf", "InstrumentSerif-Regular.ttf", "InstrumentSerif-Italic.ttf")
@@ -38,57 +38,71 @@ def write(path, text):
 
 
 def packages():
-    """Use the README's row order and prompts. Verify the catalog and support markings at build time."""
-    catalogs = {}
-    for host, path in (("claude", ".claude-plugin/marketplace.json"), ("codex", ".agents/plugins/marketplace.json")):
-        data = json.loads(read(ROOT / path))
-        catalogs[host] = {p["name"]: data["name"] for p in data["plugins"]}
+    """Publish one request per product. Both hosts must offer every applicable edition."""
+    claude = json.loads(read(ROOT / ".claude-plugin/marketplace.json"))["plugins"]
+    codex = json.loads(read(ROOT / ".agents/plugins/marketplace.json"))["plugins"]
+    sources = {p["name"]: ROOT / p["source"] for p in claude}
+    if sources != {p["name"]: ROOT / p["source"]["path"] for p in codex}:
+        raise ValueError("Both catalogs must point at the same plugin folders.")
     readme = read(ROOT / "README.md")
     seen = set()
     for title, directory, columns in re.findall(r"^\| \[([^\]]+)\]\((plugins/[^)]+)\) \| (.*)\|$", readme, re.M):
         folder = ROOT / directory
-        manifest = json.loads(read(folder / ".claude-plugin/plugin.json"))
-        name = manifest["name"]
-        if name in seen or name != folder.name:
-            raise ValueError(f"Duplicate or incorrect name {name}")
-        seen.add(name)
-        windows = directory.startswith("plugins/windows/")
-        systems = [not windows, name == "gsd", windows, False]
-        hosts = [name in catalog for catalog in catalogs.values()]
-        support = hosts + systems
-        if columns.split() != " | ".join("✅" if yes else "❌" for yes in support).split():
-            raise ValueError(f"Check support in README.md for {name}")
+        name = folder.name
+        icon = {"video-pipeline": "video", "presentation-pipeline": "slides", "gsd": "gsd"}[name]
+        editions = [name] if name == "gsd" else [name, name + "-windows"]
         prompt, = re.findall(r"```text\n(.*?)\n```", read(folder / "README.md"), re.S)
-        if readme.count(prompt) != 1 or REPO not in prompt:
-            raise ValueError(f"Keep the install prompts in sync for {name}")
-        for catalog in catalogs.values():
-            if name in catalog and f"{name}@{catalog[name]}" not in prompt:
-                raise ValueError(f"Missing install identifier for {name}")
-        icon = "video" if name.startswith("video-") else "gsd" if name == "gsd" else "slides"
-        platform = "Local Linux" if name == "gsd" else "Windows" if windows else "Arch Linux"
-        yield name, title, icon, platform, manifest["version"], support, prompt
-    if seen != set().union(*catalogs.values()):
+        if readme.count(prompt) != 1 or REPO not in prompt or len(prompt) > 160:
+            raise ValueError(f"Check the shared install request for {name}.")
+        versions = []
+        for edition in editions:
+            source = sources[edition]
+            if edition in seen or source.name != edition or prompt not in read(source / "README.md"):
+                raise ValueError(f"Unexpected edition or install prompt for {edition}.")
+            seen.add(edition)
+            manifests = [json.loads(read(source / f".{host}-plugin/plugin.json")) for host in ("claude", "codex")]
+            if {m["name"] for m in manifests} != {edition} or len({m["version"] for m in manifests}) != 1:
+                raise ValueError(f"Check the manifests for {edition}.")
+            versions.append(manifests[0]["version"])
+        # Separate desktop and CLI support on Windows. The installer chooses the edition.
+        support = ["yes", "yes", "yes", "yes", "yes", "partial"]
+        expected = " | ".join({"yes": "✅", "no": "❌", "partial": "🟡 Partial"}[v] for v in support)
+        if columns.split() != expected.split():
+            raise ValueError(f"Check support in README.md for {name}")
+        label = "v" + versions[0]
+        if len(set(versions)) > 1:
+            label += " · Win v" + versions[1]
+        yield name, title, icon, label, support, prompt
+    if seen != set(sources):
         raise ValueError("The support table and marketplace entries differ")
 
 
 def installation_table():
     rows = []
-    for name, title, icon, platform, version, support, prompt in packages():
-        columns = "".join(
-            f'<td><span class="{"yes" if yes else "no"}" aria-hidden="true">{"✓" if yes else "✕"}</span>'
-            f'<span class="sr">{"Supported" if yes else "Unsupported"}</span></td>' for yes in support)
-        label = escape(f"{title} on {platform}" if not title.endswith("Windows") else title)
+    for name, title, icon, version, support, prompt in packages():
+        columns = []
+        for value in support:
+            mark, meaning = {"yes": ("✓", "Supported"), "no": ("✕", "Unsupported"),
+                             "partial": ("◐", "Partial support")}[value]
+            columns.append(f'<td><span class="{value}" aria-hidden="true">{mark}</span>'
+                           f'<span class="sr">{meaning}</span></td>')
+        label = escape(title)
+        alias = f'<span id="install-{name}-windows" class="legacy-anchor"></span>' if name != "gsd" else ""
+        draft = "codex://threads/new?prompt=" + quote(prompt, safe="")
         rows.append(f"""<tbody id="install-{name}" data-edition="{label}">
           <tr>
-            <th scope="row"><div class="edition"><img src="assets/{icon}.svg" alt="" width="40" height="40">
-              <div>{escape(title.removesuffix(' for Windows'))}<small>{platform} · v{escape(version)}</small></div>
+            <th scope="row">{alias}<div class="edition"><img src="assets/{icon}.svg" alt="" width="40" height="40">
+              <div>{label}<small>{escape(version)}</small></div>
             </div></th>
-            {columns}
+            {"".join(columns)}
             <td class="copy-cell"><button type="button" class="copy" data-copy="text-{name}" aria-label="Copy for agent · {label} install prompt" hidden>Copy for agent</button>
               <a class="preview" href="#text-{name}" aria-label="View {label} install prompt">View prompt</a>
             </td>
           </tr>
-          <tr class="prompt-row"><td colspan="8"><p id="text-{name}" class="prompt" tabindex="0">{escape(prompt)}</p></td></tr>
+          <tr class="prompt-row"><td colspan="8"><div class="install-draft">
+            <p id="text-{name}" class="prompt" tabindex="0">{escape(prompt)}</p>
+            <a class="link" href="{draft}">Open draft in ChatGPT desktop<span class="sr"> for {label}</span> <span aria-hidden="true">↗</span></a>
+          </div></td></tr>
         </tbody>""")
     return "\n".join(rows)
 
@@ -196,7 +210,7 @@ def build(out):
         clone_date=date.fromisoformat(clones["sampled"]).strftime("%d %b %Y"),
         download_date=date.fromisoformat(downloads["sampled"]).strftime("%d %b %Y"))
     page = Template(read(DOCS / "site/page.html"))
-    title = "ai-plugins · Open-source plugins for Claude Code and Codex"
+    title = "ai-plugins · Open-source plugins for Claude Code, ChatGPT and Codex"
     summary = "Edit video by transcript, make offline HTML presentations and get a second agent to check edits. Try the examples and copy a prompt to install."
     write(out / "index.html", page.substitute(title=title, description=summary, canonical=ORIGIN, kind="home", body=home))
     for slug, (_, label, description) in GUIDES.items():

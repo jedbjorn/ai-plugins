@@ -120,7 +120,7 @@ def main():
 def render(args):
     brand = Brand(args.brand)
     root = args.brand.parent / 'thumbnail-templates'
-    layouts = json.loads((root/'layouts.json').read_text())
+    layouts = json.loads((root/'layouts.json').read_text(encoding='utf-8'))
     if not isinstance(layouts, dict) or not layouts or any(
             not re.fullmatch(r'[a-z0-9][a-z0-9_-]*', key) for key in layouts):
         raise ValueError('Invalid layout names')
@@ -133,13 +133,13 @@ def render(args):
             print(name, {n['slot']:n.get('text',n.get('file')) for n in layout['layers'] if 'slot' in n})
         return
     if args.episode:
-        concepts = json.loads(args.episode.read_text())
+        concepts = json.loads(args.episode.read_text(encoding='utf-8'))
         if not isinstance(concepts, list) or not concepts:
             raise ValueError('Expected an ordered list of concepts')
     else:
         concepts = [{'layout':key} for key in layouts]
         if args.fields:
-            concepts[0]['fields'] = json.loads(args.fields.read_text())
+            concepts[0]['fields'] = json.loads(args.fields.read_text(encoding='utf-8'))
     source = args.episode or args.fields
     assets, sections, previews = {}, [], {}
     for number, concept in enumerate(concepts, 1):

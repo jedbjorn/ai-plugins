@@ -1,9 +1,8 @@
 # GSD for Codex and Claude Code
 
-**Implementation design. Acceptance awaits the user's hands-on test.** Set up GSD once, then ask
-for work in ordinary language. The main chat agrees on the task with the user, chooses one agent
-to do the work and another to check it, and brings the result back. The user decides what should
-change and whether to keep it.
+**Historical design for the guarded workflow.** The [current guide](gsd.md) describes the
+standard cross-platform workflow. It uses separate copies and instructions in the main chat.
+The original requirements and guarded Linux design follow for reference.
 
 ## What the user sees after setup
 

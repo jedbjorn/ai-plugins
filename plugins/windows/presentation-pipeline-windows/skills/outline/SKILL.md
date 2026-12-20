@@ -16,7 +16,7 @@ outline.md    one block per slide: takeaway, what is on screen, layout, what is 
 deck.json     the same, as data: the fields of each layout are in layouts.md beside this file
 ```
 
-`P` is the tools folder: `${CLAUDE_SKILL_DIR}/../../tools`. Quote every path.
+`P` is the tools folder: `../../tools` relative to the resolved directory containing this SKILL.md. Read [runtime notes](../../runtime.md) first. Quote every path.
 On Windows, run these commands in the Bash tool (Git Bash), where `"$P"/deck.py` works as written. In PowerShell, set
 `$P` to the same folder and type `python "$P\deck.py"`; write files with a tool's own `--out`, never with `>`.
 
@@ -39,7 +39,7 @@ written here.
 | 7. The first build to see that it fits | bulk, or yourself: it is two commands |
 
 All of this is design work: do it in the conversation if you are the design tier, otherwise hand steps 2 to 6
-to an agent of that tier with the deck folder and this file. `${CLAUDE_SKILL_DIR}/../../delegation.md`.
+to an agent of that tier with the deck folder and this file. `../../delegation.md`.
 
 ## Steps
 

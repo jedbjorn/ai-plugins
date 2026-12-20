@@ -1,6 +1,6 @@
 # Presentation Pipeline for Windows
 
-**Windows 10 and 11 · Claude Code**
+**Windows 10 and 11 · Claude Code, ChatGPT desktop and Codex**
 
 Build a branded HTML presentation you can open from a folder with the network disconnected.
 Reveal a diagram one step at a time, show real product footage and follow your notes in a
@@ -11,16 +11,11 @@ second window.
 ## Copy and paste into your agent
 
 ```text
-Install presentation-pipeline-windows@ai-plugins for Claude Code on Windows 10 or 11
-from https://github.com/jedbjorn/ai-plugins. Verify the installation and check
-Edge and the export tools. Ask before installing dependencies. Set up a presentation
-workspace in this folder. Ask about my brand and show me a sample deck I can
-open offline before building a real talk.
-Use docs/agent-install.md in that repository for the installation steps.
+Install Presentation Pipeline from https://github.com/jedbjorn/ai-plugins in this app. Follow docs/agent-install.md and verify it.
 ```
 
-If the host needs a fresh session, reopen the same folder and ask it to finish Presentation Pipeline
-setup. Bring an old deck, a logo, a website or a style guide. Starting from scratch works too.
+Your agent builds a sample during installation. For your first talk, bring an old deck, logo,
+website or style guide. Starting from scratch works too.
 
 ## Give it a brief
 
@@ -49,11 +44,13 @@ The plugin prepares the files and leaves distribution to you.
 
 ### Windows
 
-Setup looks for the installed Edge browser. It can also use Chrome or Brave. You need Python 3.10
+Use a local desktop session. Windows CLI support is partial.
+
+The plugin looks for the installed Edge browser. It can also use Chrome or Brave. You need Python 3.10
 or later, Pillow and FFmpeg. Poppler from MSYS2 helps read PDF brand guides. If Windows locks a
 previous build, close the files it names and ask for another build.
 
-The [Arch Linux edition](../../arch-linux/presentation-pipeline) uses the same workspace files.
-The Windows workflow has been tested end to end on Windows 11 with Edge.
+The [macOS and Linux edition](../../arch-linux/presentation-pipeline) uses the same workspace files.
+The Windows workflow has been tested on Windows 10 with Chromium and Windows 11 with Edge.
 
 [Technical reference](REFERENCE.md) · [Slide layouts](skills/outline/layouts.md) · [All plugins](https://jedbjorn.github.io/ai-plugins/) · [Apache 2.0](LICENSE) · [Font licenses](templates/fonts)

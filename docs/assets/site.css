@@ -187,7 +187,11 @@ h1 em, h2 em { font: italic 400 1.16em/.84 Editorial, Georgia, serif; letter-spa
 .edition small { font: .76rem/1.6 var(--mono); color: var(--soft); display: block; letter-spacing: normal; margin-top: .2em }
 .edition img { flex: 0 0 auto }
 .matrix td { text-align: center; vertical-align: middle; padding: 1rem 0 }
-.matrix .yes, .matrix .no { display: inline-grid; place-items: center; width: 1.65rem; height: 1.65rem; font: 700 1rem/1 Arial, sans-serif; border-radius: 50% }
+.matrix .yes, .matrix .no, .matrix .partial { display: inline-grid; place-items: center; width: 1.65rem; height: 1.65rem; font: 700 1rem/1 Arial, sans-serif; border-radius: 50% }
+.matrix .partial { color: #754400; background: #ffe8ac }
+.install-draft { max-width: 74ch; margin-inline: auto; min-width: 0 }
+.install-draft .link { margin: .85rem 0 0 .1rem; font-size: .92rem }
+.legacy-anchor { scroll-margin-block: 9rem }
 .yes { color: #11643a; background: #cdf1db }
 .matrix .no { color: #bd352a; font-size: .84rem; background: #fce4dd }
 .matrix tbody:target, .matrix tbody:has(.preview[aria-expanded=true]) { background: #f4f3ec }
@@ -352,7 +356,7 @@ footer { background: var(--wash); border-top: 1px solid var(--line) }
   .matrix tbody th { padding-block: 1rem .65rem; padding-right: .25rem }
   .matrix .edition { font-size: .94rem; line-height: 1.17 }
   .matrix .edition small { font-family: inherit; margin-top: .25rem; font-size: .75rem; font-weight: 480; line-height: 1.2 }
-  .matrix .yes, .matrix .no { width: 1.43rem; height: 1.43rem; font-size: .88rem }
+  .matrix .yes, .matrix .no, .matrix .partial { width: 1.43rem; height: 1.43rem; font-size: .88rem }
   .matrix td { padding-top: 1.2rem }
   .matrix td.copy-cell, .matrix .prompt-row td { grid-column: 1 / -1; display: flex; align-items: center; padding: .1rem .4rem 1rem; gap: 1.2rem }
   .matrix .prompt-row td { padding-top: 1rem }
@@ -398,13 +402,15 @@ footer { background: var(--wash); border-top: 1px solid var(--line) }
   .deck-preview b { font-size: .8rem }
   .deck-preview div > span { font-size: 3.7cqw }
   #presentations .deck-preview .eyebrow { font-size: 2.3cqw }
-  .matrix tr { grid-template-columns: 2.38fr repeat(6,minmax(0,1fr)) }
-  .matrix .edition { font-size: .81rem }
-  .matrix .edition small { font-size: .7rem }
-  .matrix .yes, .matrix .no { width: 1.25rem; height: 1.25rem; font-size: .78rem }
-  .matrix thead th, .matrix thead th:first-child, .matrix tbody th { padding-inline: 0 }
-  .matrix thead th:first-child { padding-left: .3rem }
-  .matrix td.copy-cell { padding-inline: 0 }
+  .matrix tr { grid-template-columns: 1fr 1.25fr 1fr .85fr 1.2fr .7fr }
+  .matrix thead th:first-child { display: none }
+  .matrix thead th { font-size: clamp(.65rem, 3vw, .78rem) }
+  .matrix tbody th { grid-column: 1 / -1; padding: 1rem .25rem .25rem }
+  .matrix .edition { font-size: 1rem; letter-spacing: -.025em }
+  .matrix .edition img { display: block; width: 1.55rem; height: 1.55rem }
+  .matrix .edition small { display: inline-block; font-size: .77rem; margin-left: .5rem; letter-spacing: normal }
+  .matrix td { padding: .5rem 0 .85rem }
+  .matrix td.copy-cell { justify-content: center }
   .faq summary { gap: 1rem }
   .faq p { padding-right: .2rem }
   .prose ol, .prose ul { padding-left: 1.2rem }
@@ -414,10 +420,8 @@ footer { background: var(--wash); border-top: 1px solid var(--line) }
   .hero .button { padding-inline: .75rem; gap: .15em; font-size: .9rem }
   .hero .link span { display: none }
   .hero .link { font-size: .88rem }
-  .matrix .edition { font-size: .73rem }
-  .matrix thead th { font-size: .59rem }
-  .matrix tr { grid-template-columns: 2.45fr repeat(6,minmax(0,1fr)) }
-  .matrix .edition small { font-size: .68rem }
+  .matrix thead th { font-size: .66rem }
+  .matrix .edition small { font-size: .71rem }
   .tabs a { font-size: .89rem }
   .tabs img { width: 1.24rem }
 }

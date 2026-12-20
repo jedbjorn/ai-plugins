@@ -14,7 +14,7 @@ draft done  ->  owner watches it and gives a timestamp  ->  candidates on one sh
 This happens for every video whose thumbnails carry a face (`publish.thumbnails.face` in the profile). The
 owner chooses their own picture. Do not choose it for them and do not go looking for a moment yourself: ask.
 
-`P` is the tools folder: `${CLAUDE_SKILL_DIR}/../../tools`.
+`P` is the tools folder: `../../tools` relative to the resolved directory containing this SKILL.md. Read [runtime notes](../../runtime.md) first.
 Paths here can hold spaces (a folder named "Content Creation"): set it quoted, `P="…/tools"`, and keep the
 quotes around `"$P"`, `"$B"` and every path you type. Run from the video folder
 (`content/YYYY-MM-<slug>/`). `python "$P"/channel.py show` gives the facecam box and the grab settings

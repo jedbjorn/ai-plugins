@@ -1,10 +1,10 @@
 # Presentation Pipeline
 
-Start with the audience and the decision you want them to make. Claude Code helps you
+Start with the audience and the decision you want them to make. Your agent helps you
 agree on an outline and a visual direction, then builds an HTML deck that travels with
 its media, fonts and speaker notes.
 
-[Open the example deck](https://jedbjorn.github.io/ai-plugins/examples/deck/) · [Install on Arch Linux](https://jedbjorn.github.io/ai-plugins/#install-presentation-pipeline) · [Install on Windows](https://jedbjorn.github.io/ai-plugins/#install-presentation-pipeline-windows)
+[Open the example deck](https://jedbjorn.github.io/ai-plugins/examples/deck/) · [Install with your agent](https://jedbjorn.github.io/ai-plugins/#install-presentation-pipeline)
 
 ![Approve a sample and an outline, build and test at three browser sizes, then deliver HTML, ZIP, PDF or video.](assets/presentation-flow.svg)
 
@@ -76,9 +76,9 @@ Keep my own copy with notes.
 
 The plugin prepares local files. You choose how to distribute them.
 
-## Arch Linux
+## macOS and Linux
 
-[Presentation Pipeline](../plugins/arch-linux/presentation-pipeline/README.md) uses Claude Code,
+[Presentation Pipeline](../plugins/arch-linux/presentation-pipeline/README.md) works with
 Python, Pillow, FFmpeg and an installed Chromium-family browser. Poppler helps with PDF guides.
 The agent can choose from [eleven layouts](../plugins/arch-linux/presentation-pipeline/skills/outline/layouts.md)
 and combine generated flows, layers, timelines and hubs with custom SVG diagrams.
@@ -86,8 +86,8 @@ and combine generated flows, layers, timelines and hubs with custom SVG diagrams
 ## Windows
 
 [Presentation Pipeline for Windows](../plugins/windows/presentation-pipeline-windows/README.md)
-runs in Claude Code on Windows 10 and 11. It can drive the Edge browser already installed.
+supports Windows 10 and 11. It can drive the Edge browser already installed.
 If the build folder is locked, close the previous preview or export and ask the agent to retry.
 Both editions read the same deck, presenter and brand files.
 
-[Arch Linux reference](../plugins/arch-linux/presentation-pipeline/REFERENCE.md) · [Windows reference](../plugins/windows/presentation-pipeline-windows/REFERENCE.md) · [Privacy](install.md#privacy)
+[macOS and Linux reference](../plugins/arch-linux/presentation-pipeline/REFERENCE.md) · [Windows reference](../plugins/windows/presentation-pipeline-windows/REFERENCE.md) · [Privacy](install.md#privacy)

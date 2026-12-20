@@ -1,52 +1,43 @@
 # Install with your agent
 
-Pick a plugin, copy its request and paste it into a local Claude Code or Codex chat.
-Your agent can handle the installation and check the result. You keep control of permissions,
-optional downloads and connected services.
+[Copy one request](https://jedbjorn.github.io/ai-plugins/#install) and paste it into a local
+chat in Claude Code, ChatGPT desktop or Codex. Your agent chooses the right package, installs
+it and checks a small example. You can also use **View prompt** on the website to open a
+[prepared draft in ChatGPT desktop](https://learn.chatgpt.com/docs/app/commands).
+Read it and send it when ready.
 
-[Choose a plugin and copy the prompt](../README.md#install-with-your-agent)
+A host may ask you to allow access or load the new skills in your next chat. Installation
+leaves your working folder alone. Your first creative project is the time to choose a brand,
+audience or channel style.
 
-## Pick the right edition
+## Tested setups
 
-Use the [compatibility chart](../README.md#find-your-plugin) to match both the host and the operating
-system. The agent needs access to its local plugin manager and the folder where you want to work.
-
-| What you have | What to use |
+| Platform | What we exercised |
 | --- | --- |
-| Claude Code on Arch Linux | [Video](../plugins/arch-linux/video-pipeline/README.md), [presentations](../plugins/arch-linux/presentation-pipeline/README.md) or [GSD](gsd.md) |
-| Claude Code on Windows 10 or 11 | [Video for Windows](../plugins/windows/video-pipeline-windows/README.md) or [presentations for Windows](../plugins/windows/presentation-pipeline-windows/README.md) |
-| Codex CLI on Arch Linux | [Video](../plugins/arch-linux/video-pipeline/README.md) or [GSD](gsd.md) |
-| Either local CLI on other Linux distributions | [GSD](gsd.md) with its local prerequisites |
+| macOS on Apple silicon | All three plugins through Claude Code, the ChatGPT desktop app’s bundled plugin manager and Codex CLI. |
+| Windows 10 desktop | All three Windows packages through Claude desktop’s bundled Code runtime. Deck export and video rendering ran on the guest. |
+| Linux | Claude Code and Codex, with plugin tests on Arch Linux and examples on Ubuntu. |
+| Windows CLI | Partial support. We verified all three packages with the Codex plugin manager. Terminal setup and discovery can vary by shell. Prefer a desktop app. |
 
-The [Claude Code catalog](../.claude-plugin/marketplace.json) is named **ai-plugins**.
-The [Codex catalog](../.agents/plugins/marketplace.json) is named **video-tools**, including
-for GSD. Seeing different names for the same repository is expected.
+Use the [Claude Code desktop Code tab](https://code.claude.com/docs/en/desktop) or a local
+[ChatGPT desktop or Codex session](https://learn.chatgpt.com/docs/plugins) that can work with files.
+A web-only conversation cannot use a plugin installed solely on your computer. GSD also needs
+independent agents. See the [native checks](../tests/platform-checks.md) for precise coverage.
 
-## What happens after you paste
+## What your agent checks
 
-1. **The agent checks the fit.** It identifies your local host, the operating system,
-   the official source and any existing installation. Choose just one edition per workflow.
-2. **The host installs the plugin.** Review any trust prompts yourself. Ask the agent to
-   confirm the exact plugin name, version and whether it is enabled. It should tell you
-   about missing permissions or a required restart.
-3. **Open a fresh chat if needed.** Return to the same working folder. Keep your channel,
-   presentations and private files outside the plugin installation. Ask the agent to
-   finish setup using the request below.
+- **[Video Pipeline](video.md)** resolves a transcript into a 17-second paper edit. Rendering
+  uses FFmpeg. OCR, graphics, speech and online clips have additional tools.
+- **[Presentation Pipeline](presentations.md)** builds the four-slide example. Browser
+  checks and PDF export use Chrome, Edge, Chromium or Brave.
+- **[GSD](gsd.md)** works through a correction on sample copies and checks that newer edits
+  are preserved. Ordinary use needs no special host profile or permission settings.
 
-```text
-Finish setting up the plugin I just installed in this folder. Check the tools
-it needs and show me a small example. Tell me what you verified and what
-still needs my permission. Leave existing project files intact.
-```
-
-## How to tell it worked
-
-- **Video Pipeline** shows sample graphics and finds your channel profile in a new chat.
-  Ask for a short [before-and-after audio sample](video.md#audio) before trying a full edit.
-- **Presentation Pipeline** opens a sample deck. Try a diagram and the presenter window.
-  Review [the delivery options](presentations.md#delivery) before sharing.
-- **GSD** verifies hooks, local confirmation and native delegation. Complete a
-  [chat-only trial](gsd.md#first-task) to see an independent review without editing a file.
+Both media plugins use the same edition on macOS and Linux. The source folder retains its
+original name, `arch-linux`, for compatibility with existing installs. On Windows the agent
+selects the native edition. The [Claude marketplace](../.claude-plugin/marketplace.json) is
+called **ai-plugins**. [ChatGPT and Codex](../.agents/plugins/marketplace.json) use **video-tools**
+for all three plugins.
 
 ## Privacy
 
@@ -59,7 +50,7 @@ The first video transcription downloads a model. Reading websites, fetching outs
 creating editable Canva designs use the network. Decide what to share. A deck can run completely
 offline after it is built. Take private notes out of shareable copies.
 
-The Arch Linux video plugin includes a connection to Canva. You can leave it disconnected and
+Both video editions include an optional connection to Canva. You can leave it disconnected and
 make thumbnails locally. If you connect it, approve the public text and specific artwork, including
 embedded metadata, before the agent sends them. Keep recordings, transcripts and channel profiles
 out of Canva. Check [what the thumbnail skill shares](../plugins/arch-linux/video-pipeline/skills/thumbnails/canva.md)
@@ -78,4 +69,4 @@ and [Canva's privacy policy](https://www.canva.com/policies/privacy-policy/) bef
 Still stuck? [Report an issue](https://github.com/jedbjorn/ai-plugins/issues) with your OS,
 host version, plugin name and a redacted error. Leave out personal footage and private profiles.
 
-[Claude Code plugin help](https://code.claude.com/docs/en/plugins/install) · [Codex plugin help](https://learn.chatgpt.com/docs/plugins) · [All guides](README.md)
+[Claude Code plugin help](https://code.claude.com/docs/en/plugins/install) · [ChatGPT and Codex plugin help](https://learn.chatgpt.com/docs/plugins) · [All guides](README.md)

@@ -3,7 +3,7 @@
 Start with the sentence that should stay. The agent turns your choices into timed cuts,
 renders a draft and checks the words it can hear against the edit you requested.
 
-[See a real paper edit](https://jedbjorn.github.io/ai-plugins/examples/paper-edit.html#edit) · [Install on Arch Linux](https://jedbjorn.github.io/ai-plugins/#install-video-pipeline) · [Install on Windows](https://jedbjorn.github.io/ai-plugins/#install-video-pipeline-windows)
+[See a real paper edit](https://jedbjorn.github.io/ai-plugins/examples/paper-edit.html#edit) · [Install with your agent](https://jedbjorn.github.io/ai-plugins/#install-video-pipeline)
 
 ![The plugin matches words to timestamps, makes a draft for review and prepares files for manual upload.](assets/video-flow.svg)
 
@@ -88,21 +88,21 @@ Ask for online clips or a montage only if you want them. Review the sources, cre
 right to publish the material. **You upload by hand.** Tell the agent which alternate
 versions you want to keep before accepting a release and clearing render files.
 
-## Arch Linux
+## Thumbnails on every platform
 
-[Video Pipeline for Claude Code and Codex](../plugins/arch-linux/video-pipeline/README.md)
-has eight skills. The separate thumbnails skill lets you make a set of proofs without packaging
-a release. Reuse an approved portrait or select a frame. Editable Canva designs are optional.
+The [macOS and Linux edition](../plugins/arch-linux/video-pipeline/README.md) and
+[Windows edition](../plugins/windows/video-pipeline-windows/README.md) each have eight skills.
+The thumbnails skill lets you make a set of proofs without packaging a release.
+Reuse an approved portrait or select a frame. Editable Canva designs are optional.
 Review the selected artwork and public text, including image metadata, before sending them.
 Keep the raw footage and private profiles out of the design.
 
 ## Windows
 
-[Video Pipeline for Windows](../plugins/windows/video-pipeline-windows/README.md) runs in
-Claude Code on Windows 10 and 11. Its seven skills include local thumbnails during release
-packaging. Setup checks the native video tools and MSYS2 UCRT64 for font discovery and SVG
+[Video Pipeline for Windows](../plugins/windows/video-pipeline-windows/README.md) supports
+Windows 10 and 11. Setup checks the native video tools and MSYS2 UCRT64 for font discovery and SVG
 rendering. If a graphic uses a fallback font, ask the agent to check the font search path
 and regenerate the specimen. This edition has less field testing for transcription of real
 footage and for online montages.
 
-[Arch Linux reference](../plugins/arch-linux/video-pipeline/REFERENCE.md) · [Windows reference](../plugins/windows/video-pipeline-windows/REFERENCE.md) · [Privacy](install.md#privacy)
+[macOS and Linux reference](../plugins/arch-linux/video-pipeline/REFERENCE.md) · [Windows reference](../plugins/windows/video-pipeline-windows/REFERENCE.md) · [Privacy](install.md#privacy)

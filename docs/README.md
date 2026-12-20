@@ -12,13 +12,14 @@ Pick a job. Each guide starts with an example you can inspect before installing 
 
 - [Match a plugin to your platform](../README.md#find-your-plugin)
 - [Copy an install prompt for your agent](../README.md#install-with-your-agent)
-- [Finish setup, check your installation or fix a missing plugin](install.md)
+- [Check your installation or fix a missing plugin](install.md)
 - [See what runs locally and what can leave the machine](install.md#privacy)
+- [See what ran on each platform](../tests/platform-checks.md)
 
 ## Inside the repository
 
-- **Video Pipeline** · [Arch Linux reference](../plugins/arch-linux/video-pipeline/REFERENCE.md) · [Windows reference](../plugins/windows/video-pipeline-windows/REFERENCE.md) · [Example transcript and edit](examples/video)
-- **Presentation Pipeline** · [Arch Linux reference](../plugins/arch-linux/presentation-pipeline/REFERENCE.md) · [Windows reference](../plugins/windows/presentation-pipeline-windows/REFERENCE.md) · [Example deck and artwork](examples/deck)
-- **GSD** · [Host and recovery reference](../plugins/gsd/REFERENCE.md) · [Design](gsd-design.md) · [Host test results](../tests/gsd-host-checks.md)
+- **Video Pipeline** · [macOS and Linux reference](../plugins/arch-linux/video-pipeline/REFERENCE.md) · [Windows reference](../plugins/windows/video-pipeline-windows/REFERENCE.md) · [Example transcript and edit](examples/video)
+- **Presentation Pipeline** · [macOS and Linux reference](../plugins/arch-linux/presentation-pipeline/REFERENCE.md) · [Windows reference](../plugins/windows/presentation-pipeline-windows/REFERENCE.md) · [Example deck and artwork](examples/deck)
+- **GSD** · [Host and recovery reference](../plugins/gsd/REFERENCE.md) · [Platform tests](../tests/platform-checks.md) · [Protected Linux checks](../tests/gsd-host-checks.md)
 
 For contributors, see [packaging, site builds and counters](maintainers.md) and the [installation reference for agents](agent-install.md).

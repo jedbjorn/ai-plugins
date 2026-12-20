@@ -1,17 +1,22 @@
 {
- "name": "video-pipeline",
- "version": "0.8.0",
- "description": "Transcript editing, audio normalization and cleanup, redaction, reusable presenter photos, Canva thumbnails, Shorts and upload copy.",
- "license": "Apache-2.0",
- "skills": "./skills/",
- "interface": {
-  "displayName": "Video Pipeline",
-  "shortDescription": "Draft, check and package your videos",
-  "category": "Productivity",
-  "defaultPrompt": [
-   "Create editable Canva thumbnail options that suit this episode and channel.",
-   "Build a draft from my recording."
-  ]
- },
- "apps": "./.app.json"
+  "name": "video-pipeline",
+  "version": "0.8.1",
+  "description": "Transcript editing, audio normalization and cleanup, redaction, reusable presenter photos, Canva thumbnails, Shorts and upload copy.",
+  "license": "Apache-2.0",
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Video Pipeline",
+    "shortDescription": "Draft, check and package your videos",
+    "category": "Productivity",
+    "defaultPrompt": [
+      "Create editable Canva thumbnail options that suit this episode and channel.",
+      "Build a draft from my recording."
+    ],
+    "brandColor": "#ff6436",
+    "composerIcon": "./assets/icon.png",
+    "logo": "./assets/icon.png",
+    "websiteURL": "https://jedbjorn.github.io/ai-plugins/video.html",
+    "privacyPolicyURL": "https://jedbjorn.github.io/ai-plugins/install.html#privacy"
+  },
+  "apps": "./.app.json"
 }

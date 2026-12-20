@@ -1,6 +1,6 @@
 # Video Pipeline
 
-**Arch Linux · Claude Code and Codex CLI · English speech and screen text**
+**macOS and Linux · Claude Code, ChatGPT desktop and Codex · English speech and screen text**
 
 Turn a long recording into a cut you can review line by line. Choose what stays in the
 transcript, check the video and prepare the files for upload.
@@ -10,15 +10,10 @@ transcript, check the video and prepare the files for upload.
 ## Copy and paste into your agent
 
 ```text
-Install Video Pipeline from https://github.com/jedbjorn/ai-plugins on Arch Linux.
-Use video-pipeline@ai-plugins in Claude Code or video-pipeline@video-tools in Codex.
-Check the installed version and dependencies. Ask before adding system packages,
-downloading the speech model or connecting Canva. Set up my channel in this folder
-and show me a sample of the graphics before working on any footage.
-Use docs/agent-install.md in that repository for the installation steps.
+Install Video Pipeline from https://github.com/jedbjorn/ai-plugins in this app. Follow docs/agent-install.md and verify it.
 ```
 
-If the host needs a fresh session, open the same folder and ask it to finish Video Pipeline setup.
+Your agent verifies a sample edit during installation. Set up your channel with your first project.
 Your preferences live in [channel.json](templates/channel.json) and [brand/brand.json](templates/brand/brand.json)
 in your workspace. Expect a first-use download of about 1.6 GB for the default speech model.
 
@@ -45,9 +40,9 @@ in your workspace. Expect a first-use download of about 1.6 GB for the default s
 | [Thumbnails](skills/thumbnails/SKILL.md) | Compare local proofs or edit an approved design in Canva. |
 | [Publish](skills/publish/SKILL.md) | Package an approved cut for manual upload. |
 
-### Arch Linux
+### macOS and Linux
 
-Setup checks Python 3.10 or later, Pillow, FFmpeg, ImageMagick, librsvg, fontconfig, Tesseract
+Full production uses Python 3.10 or later, Pillow, FFmpeg, ImageMagick, librsvg, fontconfig, Tesseract
 with English data, and uv. Optional online clips use yt-dlp and a Chromium-family browser.
 [Windows users have a separate edition](../../windows/video-pipeline-windows).
 

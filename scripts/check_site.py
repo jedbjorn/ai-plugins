@@ -3,7 +3,7 @@
 from html.parser import HTMLParser
 from pathlib import Path
 import re
-from urllib.parse import unquote, urljoin, urlsplit
+from urllib.parse import quote, unquote, urljoin, urlsplit
 from xml.etree import ElementTree
 from zipfile import ZipFile
 
@@ -40,6 +40,9 @@ class Page(HTMLParser):
 def check_link(pages, source, href):
     url = urljoin(ORIGIN + source.relative_to(SITE).as_posix(), href)
     target = urlsplit(url)
+    if target.scheme == "codex" and href in {
+            "codex://threads/new?prompt=" + quote(p[-1], safe="") for p in packages()}:
+        return
     if target.scheme == "data":
         return
     if target.scheme != "https":
@@ -75,6 +78,9 @@ def main():
     expected = ["text-" + name for name, *_ in packages()]
     if pages[home].copies != expected or not set(expected).issubset(pages[home].ids):
         raise ValueError("Missing or misdirected install prompt")
+    drafts = ["codex://threads/new?prompt=" + quote(p[-1], safe="") for p in packages()]
+    if [link for link in pages[home].links if link.startswith("codex:")] != drafts:
+        raise ValueError("Each plugin needs a matching unsent ChatGPT draft")
     if not (SITE / "examples/deck.pdf").read_bytes().startswith(b"%PDF-"):
         raise ValueError("Invalid sample PDF")
     with ZipFile(SITE / "examples/deck.zip") as deck:

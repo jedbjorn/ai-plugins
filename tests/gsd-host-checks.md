@@ -1,4 +1,7 @@
-# GSD local host checks
+# Protected Linux GSD host checks
+
+These trials cover the optional protected workflow. For standard GSD on Windows, macOS
+and Linux, see [native installation and live model checks](platform-checks.md).
 
 **2026-12-20, Linux.** The private CLI trials used Codex 0.179.0, Claude Code 2.1.353,
 Python 3.14.10 and Git 2.56.1. Both CLIs loaded the same package from the local marketplaces

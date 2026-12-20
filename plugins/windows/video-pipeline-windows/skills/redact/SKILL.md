@@ -9,7 +9,7 @@ argument-hint: "[recording or video folder] [what to hide]"
 Blur once, in one working copy of the recording, and cut everything from that copy. Then a restored line, a
 re-used clip, a thumbnail or a Short cannot bring a detail back.
 
-`P` is the tools folder: `${CLAUDE_SKILL_DIR}/../../tools`.
+`P` is the tools folder: `../../tools` relative to the resolved directory containing this SKILL.md. Read [runtime notes](../../runtime.md) first.
 Paths here can hold spaces (a folder named "Content Creation"): set it quoted, `P="…/tools"`, and keep the
 quotes around `"$P"`, `"$B"` and every path you type. Start with the profile:
 

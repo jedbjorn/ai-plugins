@@ -1,6 +1,6 @@
 ---
 name: publish
-description: Package an approved video cut for release - the published folder with the final video, a choice of thumbnails in the brand's layout, the upload text with chapters, a vertical Short with cover and its own upload text, all following the owner's channel profile. Files only, nothing is uploaded. Use when a draft or cut is approved and the user says publish, release, ship it, "get it into published", "it's done", or asks for the thumbnail, the Short, the description or the upload text.
+description: Package an approved video cut for release, including a choice of branded thumbnails, upload text with chapters, and a vertical Short with cover. Include editable Canva drafts on opted-in channels. YouTube upload stays manual. Use when a draft or cut is approved and the user asks to publish, release, or prepare a Short or upload text.
 argument-hint: "[project folder or cut file] [what to redo: thumbnails | text | short]"
 ---
 
@@ -12,11 +12,12 @@ argument-hint: "[project folder or cut file] [what to redo: thumbnails | text | 
 Take a cut the user has approved and produce everything they need to upload it by hand. Run straight through
 without stopping for approval, then show everything once at the end and revise on their redlines.
 
-**Never upload, post or schedule anything.** The output is files in a folder.
+**Never upload, post or schedule the release.** Keep video files local. Only the approved
+thumbnail artwork and public text may go to Canva on an opted-in channel.
 
 ## Where things are
 
-`P` is the tools folder: `${CLAUDE_SKILL_DIR}/../../tools`.
+`P` is the tools folder: `../../tools` relative to the resolved directory containing this SKILL.md. Read [runtime notes](../../runtime.md) first.
 Paths here can hold spaces (a folder named "Content Creation"): set it quoted, `P="…/tools"`, and keep the
 quotes around `"$P"`, `"$B"` and every path you type. Start with the profile; do not assume project names,
 a brand or a house style.
@@ -127,6 +128,11 @@ they choose). While you wait for their answer, do every step that does not need 
 thumbnails wait for the headshot.
 
 ### 4. The thumbnails
+
+For editable designs or a channel with `publish.thumbnails.mode` set to `canva`, follow
+[the thumbnail skill](../thumbnails/SKILL.md) for concepts, privacy checks and the Canva handoff.
+Include the verified edit link or the pending import ZIP with the proofs. Keep all remote
+designs and reusable portraits. Local-only requests take priority.
 
 Make `publish.thumbnails.options` of them. All use the brand's layout (`thumbnail.layout` in the brand file),
 so the user chooses between ideas, not between layouts: they differ in headline and graphic. Decide for each:

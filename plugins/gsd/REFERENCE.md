@@ -2,7 +2,43 @@
 
 [Install with your agent](README.md) · [Coordinator setup](skills/coordinator/references/setup.md)
 
-## Separate Codex homes
+## Standard workflow
+
+The default plugin uses native agents and a [static reminder](hooks/hooks.json) that prints a
+routing hint. Explicit GSD requests work without that reminder. The coordinator keeps the
+agreed text in chat and treats only the user's direct approval as acceptance. Worker instructions
+and the host's normal permissions govern access. There is no system-level lock on the brief.
+
+For files, [the workspace helper](tools/work.py) creates a disposable repository containing only
+the agreed input copies. Each role gets its own detached worktree and a separate copy of the
+brief. Without Git, it uses separate directories. The project path and the coordinator's
+agreement stay out of Git. Workers may still inherit host instructions or have permission to
+read other paths. Use a trusted local session.
+
+- Existing destinations must also be inputs. Use ordinary files in existing directories below the
+  open folder. Links, reparse points, Git metadata and special files are refused.
+- The reviewer receives clean inputs and a copy of the proposed outputs. The helper compares
+  content hashes at delivery. The agent checks meaning, format and scope. No helper can establish
+  that an agent actually reviewed the work.
+- Saving checks all original versions first. New files use exclusive creation. Existing files are
+  written in place to preserve access permissions. A save is not an atomic transaction across
+  files. An interruption can leave a partial file. GSD retains the input copies on a failed write.
+  Compare them with the current files before recovery. A changed destination needs reconciliation.
+  Keep separate backups of important work.
+- Only a successful verified save removes the temporary task folder. If a conversation ends
+  earlier, treat leftover copies as private. Temporary storage can be cleared by the OS.
+
+## Protected Linux workflow
+
+For existing users who need verified hooks, a local confirmation dialog and read-only workers,
+the [optional builder](https://github.com/jedbjorn/ai-plugins/blob/main/scripts/prepare_guarded.py) creates a separate local marketplace
+from the [guarded definitions](https://github.com/jedbjorn/ai-plugins/tree/main/plugins/gsd/guarded). Ask your agent to use the protected installation steps
+in the [agent guide](https://github.com/jedbjorn/ai-plugins/blob/main/docs/agent-install.md#optional-protected-gsd-on-linux). Use a separate
+profile for this variant. Never run both coordinators in one conversation.
+
+The following sections apply only to that workflow.
+
+### Separate Codex homes
 
 GSD uses the current session’s `CODEX_HOME`, falling back to `~/.codex` when unset or empty.
 Keep the bundled reader in that home’s `agents` folder. You can leave the other installation’s
@@ -15,9 +51,9 @@ It checks nested agent definitions even in folders with no config file. A second
 Command-line overrides affecting those decisions require a separate session. The hook cannot
 audit remote or enterprise policies. Use this check only with the supported local configuration.
 
-## Boundaries and recovery
+### Protected boundaries and recovery
 
-- The main chat judges complexity. The [routing table](skills/coordinator/references/routing.md)
+- The main chat judges complexity. The [routing table](https://github.com/jedbjorn/ai-plugins/blob/main/plugins/gsd/guarded/skills/coordinator/references/routing.md)
   and a short [prompt hook](https://learn.chatgpt.com/docs/hooks?surface=cli) guide it without a
   separate model request. The rule cannot guarantee any particular model's judgment. If automatic
   reminders are unavailable, explicitly ask for GSD to discuss scope. Protected delegation and

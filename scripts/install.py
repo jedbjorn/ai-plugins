@@ -1,0 +1,147 @@
+"""Install one plugin with the host's own marketplace manager, then exercise the installed package."""
+
+import argparse
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
+
+from verify_plugins import PRODUCTS, ROOT, package, require, verify
+
+REPO = "jedbjorn/ai-plugins"
+SOURCE = f"https://github.com/{REPO}.git"
+CATALOG = {"claude": "ai-plugins", "chatgpt": "video-tools", "codex": "video-tools"}
+
+
+def desktop_programs(host):
+    if sys.platform == "darwin" and host == "claude":
+        data = Path.home() / "Library/Application Support/Claude/claude-code"
+        matches = data.glob("*/*/claude.app/Contents/MacOS/claude")
+        yield from sorted(matches, key=lambda p: p.stat().st_mtime, reverse=True)
+    if sys.platform == "darwin" and host == "chatgpt":
+        for apps in (Path("/Applications"), Path.home() / "Applications"):
+            yield apps / "ChatGPT.app/Contents/Resources/codex-cli/bin/codex"
+            yield apps / "Codex.app/Contents/Resources/codex"
+    if sys.platform == "win32":
+        local = Path(os.environ["LOCALAPPDATA"])
+        if host == "claude":
+            matches = local.glob("Claude-Data/*/claude-code/*/*/claude.exe")
+            yield from sorted(matches, key=lambda p: p.stat().st_mtime, reverse=True)
+        if host == "chatgpt":
+            query = ("Get-AppxPackage | Where-Object { $_.Name -in "
+                     "'OpenAI.Codex','OpenAI.ChatGPT','OpenAI.ChatGPT-Desktop' } | "
+                     "Select-Object -ExpandProperty InstallLocation")
+            result = subprocess.run(["powershell.exe", "-NoProfile", "-NonInteractive", "-Command", query],
+                                    capture_output=True, text=True, timeout=30)
+            for path in result.stdout.splitlines():
+                if path.strip():
+                    resources = Path(path.strip()) / "app/resources"
+                    yield resources / "codex.exe"
+                    yield resources / "codex-cli/bin/codex.exe"
+
+
+def executable(host):
+    name = "claude" if host == "claude" else "codex"
+    found = shutil.which(name)
+    if host != "chatgpt" and found:
+        return found
+    for program in desktop_programs(host):
+        if program.is_file():
+            return str(program)
+    if found:
+        return found
+    raise RuntimeError(f"No {host} plugin manager available in this session.")
+
+
+def same_source(entry, local):
+    ref = (entry.get("marketplaceSource") or {}).get("source")
+    ref = ref or entry.get("url") or entry.get("repo") or entry.get("path")
+    if local and not ref:
+        # Codex on Windows may report a local registration with just name and root.
+        ref = entry.get("root")
+    if not isinstance(ref, str):
+        return False
+    if local:
+        return Path(ref).is_absolute() and Path(ref).resolve() == ROOT
+    return ref.rstrip("/").removesuffix(".git").casefold() in {
+        REPO, "https://github.com/" + REPO, "git@github.com:" + REPO,
+        "ssh://git@github.com/" + REPO,
+    }
+
+
+def install(product, host, local=False, full=False):
+    program = executable(host)
+    catalog = CATALOG[host]
+    claude = host == "claude"
+    source = package(product)
+    target = source.name + "@" + catalog
+    expected = json.loads((source / ".claude-plugin/plugin.json").read_bytes())["version"]
+    with tempfile.TemporaryDirectory(prefix="plugin install ") as work:
+        def command(*args, parse=False):
+            cmd = [program, "plugin", *args]
+            if parse:
+                cmd.append("--json")
+            result = subprocess.run(cmd, cwd=work, capture_output=True, encoding="utf-8", errors="replace",
+                                    stdin=subprocess.DEVNULL, timeout=180)
+            if result.returncode:
+                raise RuntimeError(f"{host} plugin {' '.join(args[:2])} failed. "
+                                   + (result.stderr or result.stdout).strip()[-600:])
+            if parse:
+                return json.loads(result.stdout)
+
+        def marketplaces():
+            data = command("marketplace", "list", parse=True)
+            return data if claude else data["marketplaces"]
+
+        def installed():
+            data = (command("list", parse=True) if claude else
+                    command("list", "--marketplace", catalog, parse=True)["installed"])
+            return next((row for row in data if row.get("id" if claude else "pluginId") == target
+                         and (not claude or row.get("scope") == "user")), None)
+
+        matches = [e for e in marketplaces() if e.get("name") == catalog]
+        require(len(matches) <= 1 and all(same_source(m, local) for m in matches),
+                f"{catalog} is already registered to another source. Existing registration preserved.")
+        if not matches:
+            command("marketplace", "add", str(ROOT) if local else SOURCE)
+            registered = [e for e in marketplaces() if e.get("name") == catalog]
+            require(len(registered) == 1 and same_source(registered[0], local),
+                    f"Could not verify the {catalog} source.")
+        previous = installed()
+        old_version = previous and previous.get("version")
+        if old_version != expected and matches and not local:
+            command("marketplace", "update" if claude else "upgrade", catalog)
+        if claude:
+            if old_version != expected:
+                command("update" if previous else "install", target)
+            if previous and not previous.get("enabled"):
+                command("enable", target)
+            current = installed()
+            require(current and current.get("installPath"), f"No installed location for {target}.")
+            path = Path(current["installPath"])
+        else:
+            result = command("add", target, parse=True)
+            path = Path(result["installedPath"])
+            current = installed()
+        require(current and current.get("enabled") and current.get("version") == expected,
+                f"{target} is missing, disabled or out of date. Expected {expected}.")
+        require(path.is_absolute() and path.is_dir(), "The plugin manager returned an invalid install path.")
+        receipt = verify(product, path, full)
+        require(receipt["version"] == expected, "The installed files differ from the selected version.")
+        return dict(host=host, **receipt, enabled=True, path=str(path))
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("product", choices=PRODUCTS)
+    parser.add_argument("--host", choices=CATALOG, required=True)
+    parser.add_argument("--local", action="store_true", help="Register this checkout instead of the GitHub source")
+    parser.add_argument("--full", action="store_true", help="Run the longer media or worktree tests")
+    args = parser.parse_args()
+    try:
+        print(json.dumps(install(args.product, args.host, args.local, args.full)))
+    except (OSError, KeyError, ValueError, RuntimeError, subprocess.SubprocessError) as error:
+        sys.exit(f"Installation check stopped. {error}")
