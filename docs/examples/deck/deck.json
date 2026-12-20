@@ -1,0 +1,44 @@
+{
+  "title": "The city before six",
+  "description": "A four-slide sample built with Presentation Pipeline. Take a sound walk from the bakery to the river.",
+  "context": ["Field recordings", "An illustrated example"],
+  "slides": [
+    {
+      "id": "dawn", "title": "The city before six", "layout": "title", "minutes": 0.5,
+      "eyebrow": "First Light / Sound walks",
+      "heading": "The city\n*before six.*",
+      "lede": "Close your eyes. Can you follow a street\nby sound alone?",
+      "byline": "An illustrated walk in three stops",
+      "visual": {"image": "assets/dawn.svg", "alt": "A red sun rises over rooftops and a bridge across a winding blue river."},
+      "notes": ["Give the room a few seconds of quiet. Ask someone to name the first sound they heard today."]
+    },
+    {
+      "id": "route", "title": "The route", "layout": "story", "minutes": 1,
+      "eyebrow": "The route", "heading": "Three sounds. *One street.*",
+      "aside": "Listen for the moment\none sound gives way to another.",
+      "diagram": "assets/route.svg",
+      "alt": "From the baker’s metal shutters to the hiss of a bus and the birds by the river.",
+      "stages": ["The bakery opens", "The first bus arrives", "The city fades out"],
+      "notes": ["Draw out the first sound. Invite the audience to guess the second and third.", "These times describe a fictional walk. They are illustrative."]
+    },
+    {
+      "id": "listen", "title": "Listening", "layout": "points", "minutes": 1,
+      "eyebrow": "Field notes", "heading": "What did you *almost miss?*",
+      "statement": {"label": "At the river", "text": "The birds were\nalways there.", "body": "With the bus gone, you can hear them."},
+      "list_label": "Try listening in layers",
+      "items": [
+        {"title": "Closest", "text": "Shoes on gravel. A jacket sleeve."},
+        {"title": "Across the road", "text": "An engine ticking over."},
+        {"title": "Just at the edge", "text": "A single bird calling back."}
+      ],
+      "notes": ["Ask everyone to notice one nearby sound and one distant one. Wait ten seconds before inviting answers."]
+    },
+    {
+      "id": "walk", "title": "Your turn", "layout": "closing", "minutes": 0.5,
+      "eyebrow": "Your turn", "heading": "Walk one block.\n*Bring back a sound.*",
+      "lede": "Write down what you heard before you name the place. See if someone else can find it.",
+      "visual": {"image": "assets/dawn.svg", "alt": "Birds circle a riverside neighborhood at sunrise."},
+      "notes": ["This deck is a working sample made with Presentation Pipeline. Press Home to return to the start."]
+    }
+  ]
+}

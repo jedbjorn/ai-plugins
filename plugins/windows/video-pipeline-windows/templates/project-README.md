@@ -29,7 +29,7 @@ Clips, lengths, where each starts in the joined recording, audio tracks, where t
 
 ## The cut
 
-Build commands, run from the video folder. Which file every render is cut from.
+Name the source for every render. Link to the episode’s `edit/rebuild.md` for technical steps.
 
 ## What is blurred
 
@@ -41,4 +41,4 @@ How the transcriber spells the names in this recording (phrases in the paper edi
 
 ## The release
 
-What is in `published/`, which thumbnail was chosen, how to rebuild the Short.
+List what is in `published/`, identify the chosen thumbnail and link to the Short’s rebuild notes if you made one.

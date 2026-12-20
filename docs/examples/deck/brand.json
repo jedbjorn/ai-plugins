@@ -1,0 +1,20 @@
+{
+  "name": "First Light",
+  "colors": {
+    "canvas": "#FFF6E6", "ink": "#142235", "tomato": "#B73E20", "blue": "#435ADE",
+    "ivory": "#FFFCF6", "stone": "#555955"
+  },
+  "roles": {
+    "background": "canvas", "text": "ink", "accent": "tomato", "highlight": "tomato",
+    "secondary": "blue", "surface": "ivory", "muted": "stone"
+  },
+  "fonts": {"display": "Instrument Serif", "body": "Instrument Sans", "label": "DM Mono"},
+  "type": {
+    "label_case": "upper", "emphasis": "italic", "heading_weight": 400,
+    "heading_tracking": -0.035, "heading_scale": 1.18
+  },
+  "deck": {
+    "chrome": "minimal", "keys": "updown", "transition": "fade", "backdrop": "flat", "radius": 4,
+    "motion": {"delay_ms": 400, "draw_ms": 650, "gap_ms": 350, "slide_ms": 350}
+  }
+}

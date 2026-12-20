@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="262" viewBox="0 0 900 262" role="img" aria-labelledby="title description">
+  <title id="title">How Presentation Pipeline works</title>
+  <desc id="description">Approve an outline and brand. Build a deck from JSON, check it offline at three sizes, then open the HTML or export a ZIP, PDF or video.</desc>
+  <defs>
+    <path id="arrow" d="M0 0h46m-9-9 9 9-9 9" fill="none" stroke="#282720" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </defs>
+  <rect width="900" height="262" rx="16" fill="#f6f3eb"/>
+  <g stroke="#22231e" stroke-width="2.5" stroke-linejoin="round">
+    <g transform="translate(66 35)">
+      <rect x="56" width="94" height="118" fill="#fffdf3" rx="5"/>
+      <path d="M74 24h48" stroke-width="8"/>
+      <path d="M74 40h60m-60 12h50m-50 13h56m-56 12h40" stroke-width="4"/>
+      <rect x="-7" y="47" width="86" height="72" rx="4" fill="#fffdf3"/>
+      <path fill="#4258e9" d="M1 55h69v30H1z" stroke="none"/>
+      <path stroke-width="15" stroke="#20201d" d="M1 102h16m10 0h16m10 0h17"/>
+    </g>
+    <g transform="translate(358 29)">
+      <rect width="195" height="107" y="15" x="-14" rx="5" fill="#8099fc"/>
+      <rect width="195" height="107" rx="5" fill="#fffdf3"/>
+      <path d="M18 21h74" stroke-width="7"/>
+      <path d="M34 65h129" stroke="#445bec" stroke-width="4"/>
+      <rect x="18" y="47" width="34" height="34" rx="3" fill="#b9c9ff"/>
+      <circle cx="97" cy="64" r="19" fill="#526cf4"/>
+      <path d="m140 64 18-21 19 21-19 21Z" fill="#22231e"/>
+    </g>
+    <g transform="translate(651 35)">
+      <rect width="173" height="105" rx="5" fill="#445bf3"/>
+      <path d="M87 104v18m-33 0h66" stroke-width="5"/>
+      <path d="M22 30h77m-77 16h46" stroke="#fffdf3" stroke-width="7"/>
+      <rect x="103" y="52" width="101" height="72" rx="4" fill="#fffdf3"/>
+      <path d="M116 66h42m-42 14h74m-74 11h58m-58 11h38" stroke-width="4"/>
+    </g>
+  </g>
+  <use href="#arrow" x="262" y="94"/><use href="#arrow" x="592" y="94"/>
+  <g font-family="Arial, Helvetica, sans-serif" text-anchor="middle" fill="#22231e">
+    <g font-size="24" font-weight="bold">
+      <text x="142" y="200">Set the direction</text><text x="450" y="200">Build and test</text><text x="752" y="200">Present offline</text>
+    </g>
+    <g font-size="17" fill="#525349">
+      <text x="142" y="228">Brand sample + outline</text><text x="450" y="228">Three browser sizes</text><text x="752" y="228">HTML, ZIP, PDF or video</text>
+    </g>
+  </g>
+</svg>

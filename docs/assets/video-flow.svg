@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="262" viewBox="0 0 900 262" role="img" aria-labelledby="title description">
+  <title id="title">How Video Pipeline works</title>
+  <desc id="description">A recording becomes a timed transcript and paper edit. Review the cut and blurs before packaging a video, thumbnails and an optional Short.</desc>
+  <defs>
+    <pattern id="slash" width="8" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(32)">
+      <path d="M1 0v10" stroke="#ad481d" stroke-width="2"/>
+    </pattern>
+    <path id="arrow" d="M0 0h46m-9-9 9 9-9 9" fill="none" stroke="#282720" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </defs>
+  <rect width="900" height="262" rx="16" fill="#f6f3eb"/>
+  <g stroke="#262620" stroke-width="2.5" stroke-linejoin="round">
+    <g transform="translate(52 40)">
+      <rect x="30" y="-8" width="141" height="89" rx="6" fill="#fb6532"/>
+      <circle cx="87" cy="36" r="26" fill="#262620"/>
+      <path d="M80 24v24l19-12Z" fill="#fffdf3" stroke="none"/>
+      <rect y="61" width="141" height="53" rx="5" fill="#fffdf3"/>
+      <path d="M14 83v9m7-16v23m7-17v10m7-19v29m7-34v41m7-28v13m7-20v26m7-16v8m7-13v16m7-9v5m7-15v24m7-30v35m7-29v24m7-17v10m7-14v17m7-11v5m7-14v23" stroke-width="4"/>
+    </g>
+    <g transform="translate(353 40)">
+      <rect width="194" height="114" rx="7" fill="#fffdf3"/>
+      <path d="M0 21h194M14 11h5m5 0h5m5 0h5" stroke-width="3"/>
+      <path d="M18 40h120m-120 12h92m-92 35h153m-153 12h104" stroke-width="4"/>
+      <rect x="17" y="61" width="100" height="16" fill="url(#slash)" stroke="none"/>
+      <path d="M13 69h109" stroke="#aa3b1a" stroke-width="3"/>
+      <circle cx="169" cy="25" r="22" fill="#ff703d"/>
+      <path d="m158 25 8 8 14-17" stroke-width="4" fill="none"/>
+    </g>
+    <g transform="translate(661 40)">
+      <rect width="147" height="93" rx="6" fill="#fffdf3"/>
+      <path d="M58 25v41l32-20Z" fill="#ff6239"/>
+      <rect x="119" y="0" width="65" height="114" rx="6" fill="#ff6239"/>
+      <path d="M143 43v28l22-14Z" fill="#242620"/>
+      <path d="M0 106h75m8 0h24" stroke-width="5"/>
+    </g>
+  </g>
+  <use href="#arrow" x="262" y="94"/><use href="#arrow" x="592" y="94"/>
+  <g font-family="Arial, Helvetica, sans-serif" text-anchor="middle" fill="#22231e">
+    <g font-size="24" font-weight="bold">
+      <text x="142" y="200">Transcribe</text><text x="450" y="200">Review the cut</text><text x="752" y="200">Package files</text>
+    </g>
+    <g font-size="17" fill="#525349">
+      <text x="142" y="228">Word times + screen text</text><text x="450" y="228">Check cuts, joins and blurs</text><text x="752" y="228">Upload by hand</text>
+    </g>
+  </g>
+</svg>

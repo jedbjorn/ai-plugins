@@ -15,7 +15,7 @@ Always (leftovers of rendering, safe at any time between renders):
     the other rough-cut-v*.mp4 at the top of the folder and their reports in edit/
 --published (the release is accepted and its files are in published/):
     everything in work/ except .json and .txt (the working copies, the audio and the renders can all be made
-    again from source/ and edit/ with the commands in the project README)
+    again from source/ and edit/ with the commands in edit/rebuild.md)
     a cut at the top of the folder that is byte-for-byte the same as a file under the project's published/
 
 What stays after --published: edit/, paper-edit.html, the transcript and cut list as text, the chosen headshot

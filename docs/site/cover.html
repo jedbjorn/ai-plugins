@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>ai-plugins artwork</title>
+  <style>
+    /* Render at 1440 × 440 for GitHub and 1200 × 630 for link previews. */
+    @font-face { font-family: Instrument; src: url(../../plugins/arch-linux/presentation-pipeline/templates/fonts/InstrumentSans-Variable.ttf); font-weight: 400 700 }
+    @font-face { font-family: Editorial; src: url(../../plugins/arch-linux/presentation-pipeline/templates/fonts/InstrumentSerif-Italic.ttf); font-style: italic }
+    @font-face { font-family: DM; src: url(../../plugins/arch-linux/presentation-pipeline/templates/fonts/DMMono-Regular.ttf) }
+    * { margin: 0 }
+    body { font-family: Instrument, sans-serif; background: #faf9f4; color: #1c1e19; display: flex; align-items: center; height: 100vh; padding-inline: 7vw; overflow: hidden }
+    div { position: relative; z-index: 1 }
+    strong { display: flex; align-items: center; font-size: 2.45vw; font-weight: 700; gap: .36em; letter-spacing: -.05em }
+    strong img { width: 1.24em }
+    h1 { font-size: 6.85vw; font-weight: 650; letter-spacing: -.045em; line-height: .96; margin: .28em 0 .4em }
+    em { color: #dc4117; font: italic 400 1.21em/.86 Editorial, serif; letter-spacing: -.03em }
+    p { display: flex; gap: .8em; align-items: center; font: 1.45vw DM, monospace; letter-spacing: .085em; text-transform: uppercase }
+    p::before { content: ""; width: 2.8em; height: .86em; background: linear-gradient(90deg, #fc5b2c 33%,#4962f2 33% 66%,#79cc98 66%) }
+    aside { position: absolute; inset: 0 0 0 47%; isolation: isolate; display: grid; place-items: center }
+    aside::before { content: ""; z-index: -1; position: absolute; inset: -15% 0; background: radial-gradient(circle, #c0bdb0 1.15px, transparent 1.4px) center / 16px 16px; mask-image: radial-gradient(ellipse, black 44%, transparent 76%) }
+    aside img { width: min(96%, 122vh) }
+    @media (max-aspect-ratio: 2/1) {
+      body { padding-inline: 5.7vw }
+      strong { font-size: 3.1vw }
+      h1 { font-size: 7.4vw; margin-block: .48em .62em }
+      p { font-size: 1.7vw }
+      aside { inset: 0 1.6% 0 48.5% }
+      aside img { width: 100% }
+      aside::before { inset: 0 }
+    }
+  </style>
+</head>
+<body>
+  <div>
+    <strong><img alt="" src="../assets/mark.svg">ai-plugins</strong>
+    <h1>See it before<br>you <em>ship it.</em></h1>
+    <p>Claude Code &amp; Codex</p>
+  </div>
+  <aside><img alt="GSD, slides and video" src="../assets/disks.svg"></aside>
+</body>
+</html>

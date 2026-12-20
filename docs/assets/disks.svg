@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="764" height="609" viewBox="0 0 764 609" role="img" aria-labelledby="name detail">
+  <title id="name">The ai-plugins collection</title>
+  <desc id="detail">Three overlapping floppy disks. Green for GSD, blue for presentations and orange for video.</desc>
+  <defs>
+    <!-- The three shells share the same tooling, paper label and sliding shutter. -->
+    <path id="body" d="M18 5H323Q336 5 336 18V305L304 337H18Q5 337 5 324V18Q5 5 18 5Z"/>
+    <linearGradient id="depth" x1="0" y1="0" x2=".22" y2="1">
+      <stop stop-color="#fff" stop-opacity=".36"/><stop offset=".3" stop-color="#fff" stop-opacity=".04"/>
+      <stop offset=".83" stop-opacity=".07"/><stop offset="1" stop-opacity=".21"/>
+    </linearGradient>
+    <linearGradient id="steel" x2="1" y2=".1">
+      <stop stop-color="#757b79"/><stop offset=".018" stop-color="#dbdedc"/>
+      <stop offset=".08" stop-color="#c1c5be"/><stop offset=".34" stop-color="#f8f6ef"/>
+      <stop offset=".52" stop-color="#d5d7d1"/><stop offset=".8" stop-color="#a9aca5"/>
+      <stop offset=".988" stop-color="#e1e3dc"/><stop offset="1" stop-color="#83887f"/>
+    </linearGradient>
+    <linearGradient id="slit" x2="0" y2="1">
+      <stop stop-color="#161714"/><stop offset=".64" stop-color="#40433e"/><stop offset="1" stop-color="#171916"/>
+    </linearGradient>
+    <pattern id="plastic" width="4" height="4" patternUnits="userSpaceOnUse">
+      <path d="M0 0h1v1H0zM2 2h1v1H2z" fill="#000" opacity=".17"/>
+      <path d="M0 1h1v1H0zM2 3h1v1H2z" fill="#fff" opacity=".24"/>
+    </pattern>
+    <pattern id="grain" width="30" height="4" patternUnits="userSpaceOnUse">
+      <path d="M0 0h23m-13 2h20" stroke="#363830" stroke-width=".6" opacity=".26"/>
+      <path d="M0 1h30M0 3h30" stroke="#fff" stroke-width=".75" opacity=".45"/>
+    </pattern>
+    <pattern id="grip" width="5" height="8" patternUnits="userSpaceOnUse">
+      <path d="M0 0H5" stroke="#131510" opacity=".48" stroke-width="4"/>
+      <path d="M0 3H5" stroke="#fff" opacity=".25" stroke-width="2"/>
+    </pattern>
+    <pattern id="hatch" width="6" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(30)">
+      <path d="M0 0V8" stroke="#1b1c16" stroke-width="3"/>
+    </pattern>
+    <filter id="shadow" filterUnits="userSpaceOnUse" x="-60" y="-55" width="480" height="490" color-interpolation-filters="sRGB">
+      <feDropShadow dx="3" dy="13" stdDeviation="11" flood-color="#39290e" flood-opacity=".22"/>
+      <feDropShadow dx="0" dy="2" stdDeviation="1.5" flood-color="#20190d" flood-opacity=".22"/>
+    </filter>
+    <g id="punch">
+      <rect x="-1" y="-1" width="18" height="21" rx="2.5" fill="#171811" opacity=".42"/>
+      <rect width="17" height="20" rx="2" fill="#24251e"/>
+      <rect y="3" width="17" height="16" rx="1" fill="#eee9dc"/>
+      <path d="M0 20h17" stroke="white" opacity=".55"/>
+    </g>
+    <g id="case" font-family="Arial, Helvetica, sans-serif">
+      <g filter="url(#shadow)">
+        <use href="#body" fill="currentColor" y="5"/>
+        <use href="#body" y="5" fill="#000" opacity=".43"/>
+        <use href="#body" fill="currentColor" stroke="#29271e" stroke-opacity=".35" stroke-width="1.5"/>
+      </g>
+      <use href="#body" fill="url(#depth)"/>
+      <use href="#body" fill="url(#plastic)"/>
+      <path d="M7 325V17Q7 7 19 7H322Q334 7 334 17" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="2"/>
+      <path d="M6 326Q6 336 18 336H304L335 305V17" fill="none" stroke="#000" stroke-opacity=".21" stroke-width="1.8"/>
+      <use href="#punch" x="17" y="28"/><use href="#punch" x="307" y="28"/>
+      <path d="M44 5h253v190q0 7-7 7H51q-7 0-7-7Z" fill="#fff" opacity=".34"/>
+      <path d="M43 5h254v188q0 8-8 8H51q-8 0-8-8Z" fill="#171714" opacity=".4"/>
+      <path d="M46 5h249v187q0 7-7 7H53q-7 0-7-7Z" fill="#f9f6ec"/>
+      <path d="M46 5h249v8H46z" fill="currentColor"/>
+      <path d="M46 11h249" stroke="#131410" opacity=".13" stroke-width="4"/>
+      <path d="M60 46h221M60 153h221" stroke="#24241e" stroke-width="1.6"/>
+      <g fill="#20211b" font-size="12" font-weight="700" letter-spacing="-.15">
+        <path d="M60 37 65 24h4l-5 13zm6 0 5-13h4l-5 13zm6 0 5-13h4l-5 13z"/>
+        <text x="87" y="35">ai-plugins</text>
+      </g>
+      <path d="M242 167h39v18h-39z" fill="url(#hatch)"/>
+      <g fill="url(#grip)"><rect x="12" y="100" width="25" height="88" rx="3"/><rect x="304" y="100" width="25" height="88" rx="3"/></g>
+      <path d="M25 219h253v118H23V222Z" fill="#16170f" opacity=".3"/>
+      <path d="M25 223h250v114H25z" fill="currentColor"/>
+      <path d="M25 223h250v114H25z" fill="#171810" opacity=".17"/>
+      <path d="M33 233h39v101H33z" fill="url(#plastic)"/>
+      <path d="M34 234H68M34 237H68M34 240H68" fill="none" stroke="#181911" opacity=".32"/>
+      <path d="M79 222h195v118H79q-4 0-4-4V226q0-4 4-4Z" fill="#1e1f1b" opacity=".45"/>
+      <rect x="78" y="220" width="197" height="119" rx="5" stroke="#363933" stroke-width="1" fill="url(#steel)"/>
+      <rect x="79" y="221" width="195" height="117" rx="4" fill="url(#grain)"/>
+      <path d="M80 223h192M80 336h191" stroke="#fff" stroke-width="2" opacity=".7"/>
+      <rect x="109" y="234" width="38" height="86" rx="2" stroke="#fff" fill="url(#slit)"/>
+      <path d="M109 318V234h38M109 235v85h38" stroke="#0f100c" stroke-width="2" opacity=".85" fill="none"/>
+      <g fill="#676962" opacity=".72">
+        <path d="M208 291l10-25h8l-10 25zm12 0 10-25h8l-10 25zm12 0 10-25h8l-10 25z"/>
+        <path d="M204 296h44v2h-44z"/>
+      </g>
+      <path d="M309 256h-13v20h-10l16.5 22 16.5-22h-10Z" fill="#111" opacity=".22"/>
+      <path d="M287 277l15.5 21 15.5-21" fill="none" stroke="#fff" stroke-opacity=".34"/>
+      <path d="M301 67h25m-25 4h25M15 67h25m-25 4h25" stroke="#191a14" opacity=".24" stroke-width="2"/>
+    </g>
+  </defs>
+  <g fill="#1e201b" font-family="Arial, Helvetica, sans-serif">
+    <g transform="translate(57 66) rotate(-17 170 170)" color="#8cd9a9">
+      <use href="#case"/>
+      <g font-family="monospace" font-size="12" font-weight="bold"><text x="225" y="35">03/03</text><text x="61" y="181">REVIEW</text></g>
+      <text x="58" y="102" font-size="58" font-weight="bold" letter-spacing="-3.7">GSD</text>
+      <path d="M66 125h98m-98 13h63" stroke="#22241f" stroke-width="6"/>
+      <circle cx="238" cy="99" r="40" fill="#7bd29b"/>
+      <path d="m219 99 14 14 24-29" fill="none" stroke="#1b1d18" stroke-linejoin="round" stroke-width="10"/>
+    </g>
+    <g transform="translate(371 53) rotate(15 170 170)" color="#526cf4">
+      <use href="#case"/>
+      <g font-family="monospace" font-size="12" font-weight="bold"><text x="225" y="35">02/03</text><text x="61" y="181">PRESENTATION</text></g>
+      <text x="58" y="101" font-size="51" font-weight="bold" letter-spacing="-3.7">Slides</text>
+      <path d="m197 118 42-20 41 20-41 22Z" fill="#1c1e19"/>
+      <path d="m197 97 42-20 41 20-41 22Z" fill="#5270ff" stroke="#faf7ec" stroke-width="4"/>
+      <path d="m197 77 42-21 41 21-41 21Z" fill="#334bd5" stroke="#faf7ec" stroke-width="4"/>
+      <path d="M64 124h92m-92 13h65" stroke="#24251f" stroke-width="6"/>
+    </g>
+    <g transform="translate(202 214) rotate(-6 170 170)" color="#ff602e">
+      <use href="#case"/>
+      <g font-family="monospace" font-size="12" font-weight="bold"><text x="225" y="35">01/03</text><text x="61" y="181">VIDEO PIPELINE</text></g>
+      <text x="56" y="104" font-size="55" font-weight="bold" letter-spacing="-4">Video</text>
+      <circle cx="242" cy="98" r="40" fill="#ff5927"/><path d="M232 78v40l30-20Z"/>
+      <path d="M64 126v6m6-12v18m6-22v26m6-19v12m6-9v5m6-11v19m6-22v24m6-16v10m6-13v14m6-19v24m6-28v31m6-22v15m6-10v4m6-8v13m6-18v21m6-16v12m6-8v5m6-8v12m6-10v8m6-6v3" fill="none" stroke="#1d1e19" stroke-width="3.5"/>
+    </g>
+  </g>
+</svg>

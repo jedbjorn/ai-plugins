@@ -1,0 +1,28 @@
+[
+  {
+    "section": "First light",
+    "from": "What does",
+    "to": "before six?",
+    "visual": "Rooftops at dawn",
+    "note": "Open on the question. Leave a beat before the first sound."
+  },
+  {
+    "section": "The street",
+    "from": "First, the baker",
+    "to": "metal shutters.",
+    "visual": "Bakery shutters"
+  },
+  {
+    "section": "The street",
+    "from": "Then a bus",
+    "to": "the corner.",
+    "visual": "Bus turning"
+  },
+  {
+    "section": "The river",
+    "from": "Down by the river",
+    "to": "nothing but birds.",
+    "visual": "Riverbank",
+    "note": "Let the final shot breathe."
+  }
+]
