@@ -7,6 +7,8 @@
 ```
 video-pipeline-windows/
 ├── .claude-plugin/plugin.json
+├── .codex-plugin/plugin.json
+├── .app.json       optional Canva connection for ChatGPT and Codex
 ├── skills/
 │   ├── setup/      first run: programs, brand kit, channel profile, a specimen sheet of every graphic
 │   ├── audio/      measure levels, preview speech cleanup and normalize a recording
@@ -17,6 +19,7 @@ video-pipeline-windows/
 │   │   └── build.md      fetching, re-timing from the words, building and placing, for whoever builds them
 │   ├── redact/     read the screen's text, blur personal details in one working copy, prove it
 │   ├── headshot/   between draft and publish: the owner gives a timestamp and picks their thumbnail photo
+│   ├── thumbnails/  create local options and editable Canva layouts
 │   └── publish/    approved cut -> published folder: video, thumbnails, upload text, Short and cover
 │       ├── thumbnails.md   rendering the thumbnails
 │       └── short.md        building the Short
@@ -49,6 +52,7 @@ video-pipeline-windows/
 | `title_card.py`, `lower_third.py`, `callout.py` | Title and chapter cards, clip labels, on-screen notes |
 | `headshots.py` | `grab` three frames a second from a timestamp onto one numbered sheet; `pick` one and delete the rest |
 | `thumbnail.py` | 1280x720 thumbnail in one of four layouts |
+| `thumbnail_set.py` | Channel layouts, local previews and an editable Canva import ZIP |
 | `vertical.py` | A 1080x1920 Short from the same recording and transcript, with captions |
 | `tidy.py` | Lists, and with `--apply` deletes, what a video folder no longer needs |
 

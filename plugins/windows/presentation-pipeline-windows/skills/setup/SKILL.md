@@ -23,7 +23,7 @@ first with the owner and calls on the `brand` skill for the second.
         for                       as data       deck       video
 ```
 
-`P` below is the tools folder: `${CLAUDE_SKILL_DIR}/../../tools`.
+`P` below is the tools folder: `../../tools` relative to the resolved directory containing this SKILL.md. Read [runtime notes](../../runtime.md) first.
 Paths here can hold spaces: set it quoted, `P="…/tools"`, and keep the quotes around `"$P"` and every path.
 On Windows, run these commands in the Bash tool (Git Bash), where `"$P"/deck.py` works as written. In PowerShell, set
 `$P` to the same folder and type `python "$P\deck.py"`; write files with a tool's own `--out`, never with `>`.
@@ -44,7 +44,7 @@ On Windows, run these commands in the Bash tool (Git Bash), where `"$P"/deck.py`
 
 Setup is a conversation with the owner, so the main session does it. One part is worth handing over: reading
 the brand sources (the `brand` skill, step 2), to the `reader` agent, while the interview goes on.
-`${CLAUDE_SKILL_DIR}/../../delegation.md` has the rules.
+`../../delegation.md` has the rules.
 
 ## Steps
 
@@ -102,7 +102,7 @@ show; the language they present in. These fill `presenter` and `language`.
 
 ### 4. The brand
 
-Run the `brand` skill now (`${CLAUDE_SKILL_DIR}/../brand/SKILL.md`). It interviews the owner, reads whatever
+Run the `brand` skill now (`../brand/SKILL.md`). It interviews the owner, reads whatever
 they have, draws the look and comes back with `brand/brand.json` and an approved specimen. Come back here when
 it is done.
 

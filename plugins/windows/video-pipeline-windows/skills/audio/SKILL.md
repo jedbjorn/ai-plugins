@@ -5,7 +5,7 @@ description: Scan raw footage for silent or duplicate tracks, normalize audio fo
 
 # Prepare speech and check the mix
 
-Set `P` to the absolute path of `${CLAUDE_SKILL_DIR}/../../tools`. Use local FFmpeg. For a project, run from
+Set `P` to the absolute path of `../../tools` relative to the resolved directory containing this SKILL.md. Read [runtime notes](../../runtime.md) first. Use local FFmpeg. For a project, run from
 the video folder, use its masked working copy when present and keep previews in `work/`.
 Standalone files need no setup. Choose fresh output names and keep the original.
 

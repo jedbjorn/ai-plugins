@@ -12,7 +12,7 @@ for and proves the thing itself: the unzipped copy, the pages of the PDF, the fr
 It makes files. It does not upload, post, email or host them, whatever the destination: that is the owner's
 act (`delivery.publish` in the profile).
 
-`P` is the tools folder: `${CLAUDE_SKILL_DIR}/../../tools`. Quote every path.
+`P` is the tools folder: `../../tools` relative to the resolved directory containing this SKILL.md. Read [runtime notes](../../runtime.md) first. Quote every path.
 On Windows, run these commands in the Bash tool (Git Bash), where `"$P"/deck.py` works as written. In PowerShell, set
 `$P` to the same folder and type `python "$P\deck.py"`; write files with a tool's own `--out`, never with `>`.
 
@@ -27,7 +27,7 @@ On Windows, run these commands in the Bash tool (Git Bash), where `"$P"/deck.py`
 | 4. The handoff note | design |
 
 The three outputs share no files and can be made at the same time.
-Rules: `${CLAUDE_SKILL_DIR}/../../delegation.md`.
+Rules: `../../delegation.md`.
 
 ## Steps
 

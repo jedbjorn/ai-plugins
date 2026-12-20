@@ -1,6 +1,6 @@
 # Presentation Pipeline
 
-**Arch Linux · Claude Code**
+**macOS and Linux · Claude Code, ChatGPT desktop and Codex**
 
 Build a branded HTML presentation you can open from a folder with the network disconnected.
 Reveal a diagram one step at a time, show real product footage and follow your notes in a
@@ -11,16 +11,11 @@ second window.
 ## Copy and paste into your agent
 
 ```text
-Install presentation-pipeline@ai-plugins for Claude Code on Arch Linux
-from https://github.com/jedbjorn/ai-plugins. Verify the installation and
-check the browser and export tools. Ask before installing dependencies.
-Set up a presentation workspace in this folder. Ask about my brand and
-show me a sample deck I can open offline before building a real talk.
-Use docs/agent-install.md in that repository for the installation steps.
+Install Presentation Pipeline from https://github.com/jedbjorn/ai-plugins in this app. Follow docs/agent-install.md and verify it.
 ```
 
-If the host needs a fresh session, reopen the same folder and ask it to finish Presentation Pipeline
-setup. Bring an old deck, a logo, a website or a style guide. Starting from scratch works too.
+Your agent builds a sample during installation. For your first talk, bring an old deck, logo,
+website or style guide. Starting from scratch works too.
 
 ## Give it a brief
 
@@ -47,9 +42,9 @@ step through diagrams, and **N** opens the presenter window. Keep the whole fold
 The ZIP includes speaker notes by default. Ask for a notes-free ZIP before sharing private cues.
 The plugin prepares the files and leaves distribution to you.
 
-### Arch Linux
+### macOS and Linux
 
-Setup checks Python 3.10 or later, Pillow, FFmpeg and an installed Chromium-family browser.
+Full production uses Python 3.10 or later, Pillow, FFmpeg and an installed Chromium-family browser.
 Poppler helps read PDF brand guides. The browser runs the checks during production. Your audience
 only needs a browser and the complete exported folder.
 [Windows users have a separate edition](../../windows/presentation-pipeline-windows).

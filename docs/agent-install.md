@@ -1,114 +1,81 @@
 # Installation reference for agents
 
-Use this reference when someone asks you to install a plugin from
-[jedbjorn/ai-plugins](https://github.com/jedbjorn/ai-plugins). Run the relevant steps
-in the authorized local environment. The [user guide](install.md) has the copyable requests.
+When the user pastes an install request, finish it in this turn. Install only the requested
+product in the current local app. Use the existing conversation to identify the host.
+Do not start a brand interview, run a live model trial, ask the user to run commands or edit
+their project. Leave other plugins, profiles, approval settings, integrations and instructions
+alone. Never accept a permission prompt or license on the user's behalf.
 
-## Identify the target
+## Install and verify
 
-1. Confirm which local agent and operating system you are working with. Check the
-   [support matrix](../README.md#find-your-plugin). Install only the requested package.
-   Never substitute a Windows or Arch build for another platform.
-2. Check the host's available plugin commands and list installed plugins and marketplaces.
-   Reuse a matching source. If the marketplace name belongs to an unrelated repository, stop
-   and report the collision. Preserve existing settings, profiles, brand files and work.
-3. Review the selected package's README, manifest and any hooks. Show the user the trust
-   decision for GSD **before** enabling it. Check the requested scope. The commands below
-   use the current user's CLI profile. Obtain any host-required permissions normally.
-   If a managed policy prevents an action, report which step remains.
-4. Keep installation separate from the user's working folder. The marketplace can fetch
-   the public repo directly. A local checkout must stay available if registered as a source.
-
-## Claude Code
-
-[Plugin management](https://code.claude.com/docs/en/plugins/install) · [Manifest](../.claude-plugin/marketplace.json)
+1. Use a fresh checkout of [jedbjorn/ai-plugins](https://github.com/jedbjorn/ai-plugins)
+   in a temporary directory, or the user's verified up-to-date checkout. Inspect the installer
+   and selected manifests there. The installer uses the host's own marketplace commands and
+   registers the public source. It never needs a checkout in the user's project.
+2. Select the product and host below. The installer and small samples run on Python 3.9+.
+   Prefer Python 3.10+ for full media production. Check available interpreters, Homebrew
+   and uv first. On Windows, use Python or the Python launcher instead of the Microsoft Store
+   alias. If only uv is available, use `uv run --no-project --python 3.12 python` as the
+   interpreter when permitted. Run this from the repository root with both placeholders replaced.
 
 ```sh
-claude plugin marketplace list
-claude plugin list --json
+python3 scripts/install.py PRODUCT --host HOST
 ```
 
-Register the marketplace once if absent.
+| Request | PRODUCT | macOS and Linux | Windows desktop |
+| --- | --- | --- | --- |
+| Video Pipeline | `video` | `video-pipeline` | `video-pipeline-windows` |
+| Presentation Pipeline or slides | `slides` | `presentation-pipeline` | `presentation-pipeline-windows` |
+| GSD | `gsd` | `gsd` | `gsd` |
 
-```sh
-claude plugin marketplace add jedbjorn/ai-plugins
-```
+| Current app | HOST | Marketplace |
+| --- | --- | --- |
+| Claude Code, including the desktop Code tab | `claude` | [ai-plugins](../.claude-plugin/marketplace.json) |
+| ChatGPT desktop with local access | `chatgpt` | [video-tools](../.agents/plugins/marketplace.json) |
+| Codex CLI | `codex` | [video-tools](../.agents/plugins/marketplace.json) |
 
-Choose **one** row. The same CLI syntax works on Windows.
+3. Check the receipt for the enabled package, version and sample results. The video sample
+   resolves four cuts into a 17-second paper edit. The slide sample builds offline HTML.
+   GSD stages a correction on disposable files and tests a changed destination. Extra production
+   tools can wait until needed. Do not initialize a workspace, connect Canva, download a speech
+   model, grant hook trust or alter a Codex home to pass setup.
+4. Clean up the temporary checkout you created after a successful GitHub installation. Report
+   the installed version and what passed in one sentence. If the app loads skills in new chats,
+   mention that once. End there. A normal installation never needs a separate setup request.
 
-| Target | Installation |
-| --- | --- |
-| [Video on Arch Linux](../plugins/arch-linux/video-pipeline/README.md) | `claude plugin install video-pipeline@ai-plugins` |
-| [Video on Windows](../plugins/windows/video-pipeline-windows/README.md) | `claude plugin install video-pipeline-windows@ai-plugins` |
-| [Presentations on Arch Linux](../plugins/arch-linux/presentation-pipeline/README.md) | `claude plugin install presentation-pipeline@ai-plugins` |
-| [Presentations on Windows](../plugins/windows/presentation-pipeline-windows/README.md) | `claude plugin install presentation-pipeline-windows@ai-plugins` |
-| [GSD on Linux](../plugins/gsd/README.md) | `claude plugin install gsd@ai-plugins` |
+If the host itself requests permission, use its normal flow. If policy or a conflicting source
+blocks installation, give the exact blocker. Never claim a plugin is enabled based only on
+downloaded files. Windows CLI support is partial. For Windows desktop tools, run within the local
+Windows runtime so the correct edition is selected.
 
-Verify the package ID, version and enabled state with `claude plugin list --json`.
-For a stale GitHub catalog, `claude plugin marketplace update ai-plugins` refreshes its index.
-Use the normal plugin update process if an installed copy needs updating.
-Do not install both operating-system editions of a media plugin together.
+## Host adapters
 
-## Codex CLI
+The [installer](../scripts/install.py) detects the local desktop runtime where available. If a
+managed client provides its own installation tools, use those for the same package and verify
+the installed folder with [the sample checker](../scripts/verify_plugins.py).
 
-[Plugin commands](https://learn.chatgpt.com/docs/developer-commands?surface=cli) · [Manifest](../.agents/plugins/marketplace.json)
+- **Claude Code.** Use the [plugin manager](https://code.claude.com/docs/en/plugins/install)
+  with the GitHub source above and the selected name followed by `@ai-plugins`. Check the
+  user-scope listing after installation. The Windows desktop app bundles its own runtime.
+- **ChatGPT desktop and Codex.** Use the [OpenAI marketplace format](https://developers.openai.com/plugins/build/plugins)
+  with the selected name followed by `@video-tools`. [Local plugins](https://learn.chatgpt.com/docs/plugins)
+  need a session with computer access. If only the app's directory is available, open the relevant
+  plugin there and identify any required user action. A cloud-only chat cannot inspect local tools.
 
-```sh
-codex plugin marketplace list --json
-codex plugin list --json
-```
+Keep GitHub-backed installs independent of any temporary checkout. The installer's local-source
+option is for maintainers using a persistent checkout or a disposable test profile.
 
-This catalog's name is **video-tools**, including for GSD. Add it only if absent.
+## Optional protected GSD on Linux
 
-```sh
-codex plugin marketplace add jedbjorn/ai-plugins --json
-```
+Only when explicitly requested, use a separate local profile and the
+[protected workflow](../plugins/gsd/REFERENCE.md#protected-linux-workflow). Finish any pending
+task before changing editions. Create a persistent local source in a new directory with
+[the builder](../scripts/prepare_guarded.py), register it with the host's local marketplace
+manager and install `gsd@gsd-guarded`. Keep that directory. Never load both editions together.
 
-| Target | Installation |
-| --- | --- |
-| [Video on Arch Linux](../plugins/arch-linux/video-pipeline/README.md) | `codex plugin add video-pipeline@video-tools --json` |
-| [GSD on Linux](../plugins/gsd/README.md) | `codex plugin add gsd@video-tools --json` |
-
-Record `installedPath` from the install result. Check the enabled package and version with
-`codex plugin list --marketplace video-tools --json`. A stale Git catalog can be refreshed
-with `codex plugin marketplace upgrade video-tools`. Check the installed version separately.
-Do not remove an existing installation or its data to resolve a conflict without permission.
-
-### GSD in Codex
-
-Review [host requirements](../plugins/gsd/README.md#codex) with the user. For workspace editing,
-show them the exact bundled [reader profile](../plugins/gsd/native/gsd-reader.toml). With permission,
-copy it from the verified installed path to their personal agents folder. Set `plugin` to the
-absolute `installedPath` returned above. If the target exists, compare it and report any conflict.
-Keep config.toml and unrelated files untouched.
-
-```sh
-agents="${CODEX_HOME:-$HOME/.codex}/agents"
-mkdir -p "$agents"
-cp --no-clobber "$plugin/native/gsd-reader.toml" "$agents/"
-cmp "$plugin/native/gsd-reader.toml" "$agents/gsd-reader.toml"
-```
-
-The native profile restricts the workers. The tested session uses a restricted network and
-`--sandbox workspace-write --ask-for-approval never`. In this mode the agent cannot escalate.
-Explain the limits before a new session. Keep them session-specific. Do not silently change a
-user's global policies, grant hook trust on their behalf or launch a nested agent. If the current
-client cannot supply the needed session, explain what the user must select in their host.
-
-## Finish in the user's folder
-
-- If the CLI requires a new chat for [plugin discovery](https://learn.chatgpt.com/docs/plugins),
-  give one short handoff with the verified installation and next request. Let the user open
-  the new session. A successful install is only the first check.
-- For video, invoke the installed [setup skill](../plugins/arch-linux/video-pipeline/skills/setup/SKILL.md)
-  or [Windows setup](../plugins/windows/video-pipeline-windows/skills/setup/SKILL.md) in the channel
-  workspace. Respect the user's choices on extra software, the speech model and external services.
-- For decks, use [setup](../plugins/arch-linux/presentation-pipeline/skills/setup/SKILL.md)
-  or [Windows setup](../plugins/windows/presentation-pipeline-windows/skills/setup/SKILL.md).
-  Confirm the actual browser works and show the specimen.
-- For GSD on either host, use [coordinator setup](../plugins/gsd/skills/coordinator/references/setup.md)
-  after the user trusts the reviewed hooks. Verify local confirmation and native delegation.
-  Let the user personally confirm the trial and acceptance. Keep the optional instruction-file
-  addendum separate.
-- Summarize the installed version, successful checks, any pending trust or restart, and what's
-  ready to try. Keep user-facing steps in plain language.
+Review the guarded hooks with the user before enabling them. Protected Codex workspace editing
+needs the exact [reader](../plugins/gsd/native/gsd-reader.toml) in the active home's agents
+directory, a restricted network, workspace-write sandbox and approvals set to never for that
+session. Preserve conflicting files and unrelated settings. The protected mode needs native
+delegation, Python 3.11+, a verified Linux host process and an interactive confirmation channel.
+These requirements apply only to the optional protected workflow.

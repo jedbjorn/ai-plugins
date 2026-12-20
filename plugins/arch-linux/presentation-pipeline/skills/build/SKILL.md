@@ -15,7 +15,7 @@ deck.json + assets/ + the brand  --build-->  dist/      (replaced on every build
 dist/                            --check-->  review/    sheets of every slide at three sizes, and check.json
 ```
 
-`P` is the tools folder: `${CLAUDE_SKILL_DIR}/../../tools`. Quote every path.
+`P` is the tools folder: `../../tools` relative to the resolved directory containing this SKILL.md. Read [runtime notes](../../runtime.md) first. Quote every path.
 
 ## Who does what
 
@@ -29,7 +29,7 @@ dist/                            --check-->  review/    sheets of every slide at
 
 Hand steps 1 and 2 to the `builder` agent in one brief: the deck folder, `diagrams.md` and `checks.md` by
 path, and "stop when `check.py all` passes or after three tries at the same finding".
-Rules: `${CLAUDE_SKILL_DIR}/../../delegation.md`.
+Rules: `../../delegation.md`.
 
 ## Before starting
 

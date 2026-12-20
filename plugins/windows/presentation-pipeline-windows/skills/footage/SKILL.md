@@ -9,7 +9,7 @@ argument-hint: "[deck folder] [recordings or pictures]"
 A slide that shows the product is evidence. This skill makes sure each piece of footage shows what its slide
 claims, is what it appears to be, and sits in the deck at the same size and quality as its neighbours.
 
-`P` is the tools folder: `${CLAUDE_SKILL_DIR}/../../tools`. Quote every path.
+`P` is the tools folder: `../../tools` relative to the resolved directory containing this SKILL.md. Read [runtime notes](../../runtime.md) first. Quote every path.
 On Windows, run these commands in the Bash tool (Git Bash), where `"$P"/deck.py` works as written. In PowerShell, set
 `$P` to the same folder and type `python "$P\deck.py"`; write files with a tool's own `--out`, never with `>`.
 
@@ -39,7 +39,7 @@ owner.
 | 4. Placing and checking | bulk; design looks at the sheets |
 | 5. The record | design |
 
-Rules: `${CLAUDE_SKILL_DIR}/../../delegation.md`.
+Rules: `../../delegation.md`.
 
 ## Steps
 

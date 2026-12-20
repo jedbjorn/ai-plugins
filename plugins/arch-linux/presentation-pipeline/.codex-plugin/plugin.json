@@ -1,0 +1,20 @@
+{
+  "name": "presentation-pipeline",
+  "version": "0.2.0",
+  "description": "Build offline presentations on macOS and Linux with presenter notes, staged diagrams, footage, and ZIP, PDF and video exports.",
+  "license": "Apache-2.0",
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Presentation Pipeline",
+    "shortDescription": "Build, check and export offline slide decks",
+    "category": "Productivity",
+    "defaultPrompt": [
+      "Make an offline presentation from my notes and check the slides."
+    ],
+    "brandColor": "#445bf3",
+    "composerIcon": "./assets/icon.png",
+    "logo": "./assets/icon.png",
+    "websiteURL": "https://jedbjorn.github.io/ai-plugins/presentations.html",
+    "privacyPolicyURL": "https://jedbjorn.github.io/ai-plugins/install.html#privacy"
+  }
+}

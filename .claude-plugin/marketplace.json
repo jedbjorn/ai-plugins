@@ -13,22 +13,22 @@
     {
       "name": "video-pipeline",
       "source": "./plugins/arch-linux/video-pipeline",
-      "description": "Arch Linux: edit video from transcripts, redact personal details, create local or editable Canva thumbnails and prepare a release for manual upload."
+      "description": "Edit recordings from a transcript, check redactions, and prepare thumbnails, Shorts and upload copy on macOS and Linux."
     },
     {
       "name": "presentation-pipeline",
       "source": "./plugins/arch-linux/presentation-pipeline",
-      "description": "Arch Linux: offline HTML presentations in the owner's brand, with staged diagrams, real footage, a presenter window, and zip, PDF and video exports."
+      "description": "Build offline presentations on macOS and Linux with presenter notes, staged diagrams, footage, and ZIP, PDF and video exports."
     },
     {
       "name": "video-pipeline-windows",
       "source": "./plugins/windows/video-pipeline-windows",
-      "description": "Windows 10/11: the video pipeline (transcript-driven draft cuts, on-screen redaction, thumbnails, Shorts), patched for python, MSYS2 fontconfig and Windows pipes."
+      "description": "Edit recordings from a transcript, check redactions, and prepare thumbnails, Shorts and upload copy on Windows."
     },
     {
       "name": "presentation-pipeline-windows",
       "source": "./plugins/windows/presentation-pipeline-windows",
-      "description": "Windows 10/11: the presentation pipeline (offline branded HTML decks, presenter window, zip/PDF/video), driving the built-in Microsoft Edge."
+      "description": "Build offline presentations on Windows with presenter notes, staged diagrams, footage, and ZIP, PDF and video exports."
     }
   ]
 }

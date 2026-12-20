@@ -1,7 +1,14 @@
 {
   "name": "presentation-pipeline",
-  "author": {"name": "jedbjorn"},
-  "description": "Make offline HTML presentations in the owner's own brand: animated diagrams that build in stages, real product footage in steady frames, a synchronized presenter window with notes, and exports to a zip, a PDF and a video. Starts by interviewing the owner and reading whatever shows their brand (a site, a PDF guide, Word or PowerPoint files, pictures, or nothing at all) into a brand profile, proved on a specimen before any deck exists. The deck is data, a tool builds it, and a browser check proves every slide.",
-  "version": "0.1.0",
-  "license": "Apache-2.0"
+  "author": {
+    "name": "jedbjorn"
+  },
+  "description": "Build offline presentations on macOS and Linux with presenter notes, staged diagrams, footage, and ZIP, PDF and video exports.",
+  "version": "0.2.0",
+  "license": "Apache-2.0",
+  "icon": "./assets/icon.png",
+  "homepage": "https://jedbjorn.github.io/ai-plugins/",
+  "documentationUrl": "https://jedbjorn.github.io/ai-plugins/presentations.html",
+  "supportUrl": "https://github.com/jedbjorn/ai-plugins/issues",
+  "privacyPolicyUrl": "https://jedbjorn.github.io/ai-plugins/install.html#privacy"
 }

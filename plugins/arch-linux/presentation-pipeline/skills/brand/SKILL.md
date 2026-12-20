@@ -11,7 +11,7 @@ from it, so a change there changes every deck at its next build. This skill writ
 may bring a full guide, a website, a few pictures, or nothing, and the file is developed in the conversation
 either way. It is proved on a specimen, one slide of every layout in their look, before any real deck exists.
 
-`P` is the tools folder: `${CLAUDE_SKILL_DIR}/../../tools`. Quote every path.
+`P` is the tools folder: `../../tools` relative to the resolved directory containing this SKILL.md. Read [runtime notes](../../runtime.md) first. Quote every path.
 
 ## How to run it
 
@@ -35,7 +35,7 @@ either way. It is proved on a specimen, one slide of every layout in their look,
 | 4. Writing `brand.json`, drawing the specimen, fixing what the check flags | bulk for the runs; design for every value |
 | 5. The specimen review | design, with the owner |
 
-Rules: `${CLAUDE_SKILL_DIR}/../../delegation.md`. With one or two small sources, read them yourself.
+Rules: `../../delegation.md`. With one or two small sources, read them yourself.
 
 ## Steps
 

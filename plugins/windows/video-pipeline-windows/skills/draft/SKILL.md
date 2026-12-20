@@ -15,7 +15,7 @@ source/  raw footage      ->   content/YYYY-MM-<slug>/  the draft      ->   head
 Read the transcript, decide what stays as text, and let the tools find the cut points. The owner reviews a page
 and a rough cut, not a timeline.
 
-`P` is the tools folder: `${CLAUDE_SKILL_DIR}/../../tools`.
+`P` is the tools folder: `../../tools` relative to the resolved directory containing this SKILL.md. Read [runtime notes](../../runtime.md) first.
 Paths here can hold spaces (a folder named "Content Creation"): set it quoted, `P="…/tools"`, and keep the
 quotes around `"$P"`, `"$B"` and every path you type. Each tool's usage is at the top of its file. Start
 with the profile:

@@ -12,7 +12,7 @@ for and proves the thing itself: the unzipped copy, the pages of the PDF, the fr
 It makes files. It does not upload, post, email or host them, whatever the destination: that is the owner's
 act (`delivery.publish` in the profile).
 
-`P` is the tools folder: `${CLAUDE_SKILL_DIR}/../../tools`. Quote every path.
+`P` is the tools folder: `../../tools` relative to the resolved directory containing this SKILL.md. Read [runtime notes](../../runtime.md) first. Quote every path.
 
 ## Who does what
 
@@ -25,7 +25,7 @@ act (`delivery.publish` in the profile).
 | 4. The handoff note | design |
 
 The three outputs share no files and can be made at the same time.
-Rules: `${CLAUDE_SKILL_DIR}/../../delegation.md`.
+Rules: `../../delegation.md`.
 
 ## Steps
 
