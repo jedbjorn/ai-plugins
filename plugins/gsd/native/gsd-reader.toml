@@ -1,0 +1,12 @@
+name = "gsd-reader"
+description = "GSD protected worker. Available only for a fresh assignment from the GSD plugin."
+developer_instructions = "GSD"
+
+[features]
+shell_tool = false
+apps = false
+memories = false
+request_permissions_tool = false
+
+[skills]
+include_instructions = false

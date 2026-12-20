@@ -1,0 +1,71 @@
+{
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -IB \"${PLUGIN_ROOT}/tools/hook.py\" codex",
+            "timeout": 90
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -IB \"${PLUGIN_ROOT}/tools/hook.py\" codex",
+            "timeout": 15
+          }
+        ]
+      }
+    ],
+    "SubagentStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -IB \"${PLUGIN_ROOT}/tools/hook.py\" codex",
+            "timeout": 15
+          }
+        ]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -IB \"${PLUGIN_ROOT}/tools/hook.py\" codex",
+            "timeout": 240
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -IB \"${PLUGIN_ROOT}/tools/hook.py\" codex",
+            "timeout": 15
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "^view_image$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -IB \"${PLUGIN_ROOT}/tools/hook.py\" codex",
+            "timeout": 15
+          }
+        ]
+      }
+    ]
+  }
+}
