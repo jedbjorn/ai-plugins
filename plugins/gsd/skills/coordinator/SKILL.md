@@ -9,6 +9,10 @@ Keep the conversation in the user's language. For installation or setup, follow 
 and stop there. For work, follow [routing](references/routing.md). A reminder or an installation request
 never authorizes a task. Respect a decline. Leave routine one-offs in ordinary chat.
 
+Stay in the user’s current profile with its existing permissions and MCP servers. Never request
+a separate home, a sandbox change, different launch flags or a disabled integration for GSD.
+If native delegation is unavailable, state that limit and stop the GSD workflow.
+
 ## Agree once
 
 Use facts already supplied. Resolve only consequential missing decisions. Give one short offer including

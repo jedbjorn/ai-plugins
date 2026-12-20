@@ -3,6 +3,7 @@
 import json
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -17,6 +18,13 @@ sys.path.pop(0)
 
 
 class Installation(unittest.TestCase):
+    def setUp(self):
+        profile = tempfile.TemporaryDirectory(prefix="isolated installer ")
+        self.addCleanup(profile.cleanup)
+        env = patch.dict(os.environ, CODEX_HOME=profile.name, CLAUDE_CONFIG_DIR=profile.name)
+        env.start()
+        self.addCleanup(env.stop)
+
     def test_native_edition_has_all_skills(self):
         for product, count in (("gsd", 3), ("video", 8), ("slides", 6)):
             for windows in (True, False):
@@ -31,6 +39,12 @@ class Installation(unittest.TestCase):
                         self.assertNotIn("CLAUDE_SKILL_DIR", text)
                         if product != "gsd":
                             self.assertIn("../../runtime.md", text)
+
+    def test_install_reference_has_one_exact_command_per_host_and_product(self):
+        guide = (ROOT / "docs/agent-install.md").read_text(encoding="utf-8")
+        for host in install.CATALOG:
+            for product in verify_plugins.PRODUCTS:
+                self.assertEqual(guide.count(f"`python3 scripts/install.py {product} --host {host}`"), 1)
 
     def test_both_video_editions_defer_canva(self):
         catalog = json.loads((ROOT / ".agents/plugins/marketplace.json").read_bytes())
@@ -73,6 +87,67 @@ class Installation(unittest.TestCase):
                     install.install("gsd", host)
                 self.assertEqual(manager.call_count, 1)
                 self.assertEqual(manager.call_args.args[0][1:], ["plugin", "marketplace", "list", "--json"])
+
+    def test_existing_checkout_upgrade_preserves_the_marketplace(self):
+        plugin = ROOT / "plugins/gsd"
+        version = json.loads((plugin / ".codex-plugin/plugin.json").read_bytes())["version"]
+        for host, catalog in install.CATALOG.items():
+            target = "gsd@" + catalog
+            old = {"scope": "user", "enabled": True, "version": "0.1.0", "installPath": str(plugin)}
+            new = dict(old, version=version)
+            if host == "claude":
+                market = [{"name": catalog, "path": str(ROOT)}]
+                results = [market, [dict(old, id=target)], None, [dict(new, id=target)]]
+            else:
+                market = {"marketplaces": [{"name": catalog, "root": str(ROOT)}]}
+                results = [market, {"installed": [dict(old, pluginId=target)]},
+                           {"installedPath": str(plugin)}, {"installed": [dict(new, pluginId=target)]}]
+            with self.subTest(host=host), patch.object(install, "executable", return_value=host), \
+                    patch.object(subprocess, "run", side_effect=[
+                        subprocess.CompletedProcess([], 0, stdout=json.dumps(r)) for r in results]) as manager, \
+                    patch.object(install, "verify", return_value=dict(version=version, package="gsd")):
+                self.assertEqual(install.install("gsd", host)["version"], version)
+                self.assertEqual([call.args[0][2] for call in manager.call_args_list],
+                                 ["marketplace", "list", "update" if host == "claude" else "add", "list"])
+
+    def test_repeat_install_reuses_enabled_codex_package(self):
+        for host in ("codex", "chatgpt"):
+            for product in verify_plugins.PRODUCTS:
+                plugin = verify_plugins.package(product)
+                version = json.loads((plugin / ".codex-plugin/plugin.json").read_bytes())["version"]
+                path = install.codex_cache() / plugin.name / version
+                path.mkdir(parents=True, exist_ok=True)
+                previous = dict(pluginId=plugin.name + "@video-tools", version=version, enabled=True)
+                market = {"marketplaces": [{"name": "video-tools", "url": install.SOURCE}]}
+                with self.subTest(host=host, product=product), patch.object(install, "executable", return_value=host), \
+                        patch.object(subprocess, "run", side_effect=[
+                            subprocess.CompletedProcess([], 0, stdout=json.dumps(r))
+                            for r in (market, {"installed": [previous]})]) as manager, \
+                        patch.object(install, "verify", return_value=dict(version=version)) as verify:
+                    install.install(product, host)
+                    verify.assert_called_once_with(product, path, False)
+                    self.assertEqual(manager.call_count, 2)
+
+    def test_failed_upgrade_keeps_only_the_previous_gsd_hook_and_never_overwrites_a_replacement(self):
+        root = install.codex_cache() / "gsd"
+        for version in ("0.1.0", "0.1.1", "0.2.0", "unrelated"):
+            path = root / version
+            for folder in ("tools", ".codex-plugin", "hooks"):
+                (path / folder).mkdir(parents=True)
+            (path / ".codex-plugin/plugin.json").write_text(json.dumps(dict(name="gsd", version=version)))
+            (path / "tools/hook.py").write_bytes(b"previous")
+            (path / "hooks/codex.json").write_bytes(b'{"command": "tools/hook.py"}')
+
+        with self.assertRaisesRegex(RuntimeError, "manager failure"):
+            with install.keep_running_hooks():
+                shutil.rmtree(root)
+                (root / "0.1.1/tools").mkdir(parents=True)
+                (root / "0.1.1/tools/hook.py").write_bytes(b"replacement")
+                raise RuntimeError("manager failure")
+        self.assertEqual((root / "0.1.0/tools/hook.py").read_bytes(), b"previous")
+        self.assertEqual((root / "0.1.1/tools/hook.py").read_bytes(), b"replacement")
+        self.assertEqual({p.name for p in root.iterdir()}, {"0.1.0", "0.1.1"})
+        self.assertFalse(list((Path(os.environ["CODEX_HOME"]) / "plugins").glob(".gsd-*")))
 
     def test_chatgpt_prefers_its_own_manager(self):
         with tempfile.TemporaryDirectory() as work:

@@ -3,7 +3,9 @@
 Install once in the current host. The standard GSD workflow uses the coordinator, implementation and
 review skills. The prompt hook only prints a reminder. If the host keeps it off, explicit requests still
 work. Never change trust, permissions, approval policy, MCP settings, user profiles or project instructions
-as part of setup. No separate Codex home, reader, desktop prompt or setup conversation is required.
+as part of setup. Do not recommend another home, reader, desktop prompt, network setting,
+approval policy or custom launcher. If an old session has missing tools, preserve any work
+and check their availability in the usual profile. Do not move credentials or chat history.
 
 Check the installed version, the three skills and the host's available native delegation tool. A
 marketplace installation may appear only in the next chat. For files, locate Python 3.9 or later

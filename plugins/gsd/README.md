@@ -44,10 +44,9 @@ on the same account.
 
 ## Codex
 
-Your normal profile and tools can stay enabled. Standard GSD requires no separate home,
-reader profile, special permission settings or local confirmation dialog. The optional
-[protected Linux workflow](REFERENCE.md#protected-linux-workflow) retains those checks.
-Finish any existing protected task before switching workflows.
+Use your usual profile, connected apps and MCP servers. GSD works with your existing
+permissions. If an earlier version started a separate session, keep any unfinished work
+there and [upgrade from your normal app](REFERENCE.md#upgrading-from-01).
 
 [Communication standards](templates/communication.md) are available on request. Installation
 leaves project instructions alone.

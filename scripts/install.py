@@ -1,6 +1,7 @@
 """Install one plugin with the host's own marketplace manager, then exercise the installed package."""
 
 import argparse
+from contextlib import contextmanager, nullcontext
 import json
 import os
 from pathlib import Path
@@ -83,6 +84,45 @@ def same_source(entry, local):
     }
 
 
+def codex_cache():
+    home = Path(os.environ.get("CODEX_HOME") or Path.home() / ".codex").expanduser().resolve()
+    return home / "plugins/cache/video-tools"
+
+
+@contextmanager
+def keep_running_hooks():
+    """Codex prunes older versions on add. Open chats still call their absolute hook paths."""
+    root = codex_cache() / "gsd"
+    saved = []
+    try:
+        for version in ("0.1.0", "0.1.1"):
+            old = root / version
+            manifest = old / ".codex-plugin/plugin.json"
+            hooks = old / "hooks/codex.json"
+            if not all(p.is_file() and p.resolve() == p for p in (manifest, hooks, old / "tools/hook.py")):
+                continue
+            info = json.loads(manifest.read_bytes())
+            if (info.get("name"), info.get("version")) != ("gsd", version) or b"tools/hook.py" not in hooks.read_bytes():
+                continue
+            # Keep the original module dependencies too. Stage outside the version store
+            # on the same filesystem so the entire tree can be put back in one rename.
+            backup = Path(tempfile.mkdtemp(prefix=".gsd-", dir=root.parents[2]))
+            try:
+                shutil.copytree(old, backup / version, symlinks=True)
+            except BaseException:
+                shutil.rmtree(backup)
+                raise
+            saved.append((old, backup))
+        yield
+    finally:
+        for old, backup in saved:
+            if not os.path.lexists(old):
+                require(root.is_dir() and root.resolve() == root,
+                        f"GSD cache moved during upgrade. Previous files saved at {backup}.")
+                (backup / old.name).rename(old)
+            shutil.rmtree(backup)
+
+
 def install(product, host, local=False, full=False):
     program = executable(host)
     catalog = CATALOG[host]
@@ -114,7 +154,10 @@ def install(product, host, local=False, full=False):
                          and (not claude or row.get("scope") == "user")), None)
 
         matches = [e for e in marketplaces() if e.get("name") == catalog]
-        require(len(matches) <= 1 and all(same_source(m, local) for m in matches),
+        # A previous installation can already point at this exact persistent checkout.
+        # Refresh the package in place. Never replace the marketplace or its other entries.
+        existing_checkout = len(matches) == 1 and same_source(matches[0], True)
+        require(existing_checkout or (len(matches) <= 1 and all(same_source(m, local) for m in matches)),
                 f"{catalog} is already registered to another source. Existing registration preserved.")
         if not matches:
             command("marketplace", "add", str(ROOT) if local else SOURCE)
@@ -123,9 +166,10 @@ def install(product, host, local=False, full=False):
                     f"Could not verify the {catalog} source.")
         previous = installed()
         old_version = previous and previous.get("version")
-        if old_version != expected and matches and not local:
-            command("marketplace", "update" if claude else "upgrade", catalog)
+        refresh = old_version != expected and matches and not existing_checkout
         if claude:
+            if refresh:
+                command("marketplace", "update", catalog)
             if old_version != expected:
                 command("update" if previous else "install", target)
             if previous and not previous.get("enabled"):
@@ -134,9 +178,16 @@ def install(product, host, local=False, full=False):
             require(current and current.get("installPath"), f"No installed location for {target}.")
             path = Path(current["installPath"])
         else:
-            result = command("add", target, parse=True)
-            path = Path(result["installedPath"])
-            current = installed()
+            path = codex_cache() / source.name / expected
+            if old_version == expected and previous.get("enabled") and path.is_dir():
+                current = previous
+            else:
+                with keep_running_hooks() if product == "gsd" and previous else nullcontext():
+                    if refresh:
+                        command("marketplace", "upgrade", catalog)
+                    result = command("add", target, parse=True)
+                path = Path(result["installedPath"])
+                current = installed()
         require(current and current.get("enabled") and current.get("version") == expected,
                 f"{target} is missing, disabled or out of date. Expected {expected}.")
         require(path.is_absolute() and path.is_dir(), "The plugin manager returned an invalid install path.")

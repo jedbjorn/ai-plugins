@@ -5,7 +5,7 @@ project folders. Each installation was checked against its actual host package p
 
 | Machine | Host runtime | Packages verified |
 | --- | --- | --- |
-| Arch Linux x86-64 | Claude Code 2.1.353 and Codex CLI 0.179.0 | Video Pipeline, Presentation Pipeline and GSD |
+| CachyOS (Arch Linux), x86-64 | Claude Code 2.1.353 and Codex CLI 0.179.0 | Video Pipeline, Presentation Pipeline and GSD |
 | macOS 26.6.2 arm64 | Claude desktop’s bundled Claude Code 2.1.325, standalone Claude Code 2.1.332, ChatGPT desktop 26.1111.21308 with bundled Codex 0.169.0-alpha.11.1, and standalone Codex CLI 0.172.0 | All three, including HTML, PDF, ZIP and video export |
 | Windows 10 Pro build 19045 | Claude desktop’s bundled Claude Code 2.1.330, ChatGPT desktop 26.1215.5372.0 with Codex 0.179.0-alpha.5.1 and standalone Codex CLI 0.179.0 | Both native Windows media packages and GSD, including HTML, PDF, ZIP and video export |
 
@@ -25,13 +25,33 @@ returned a successful sample result for each product in the same turn. These tri
 the install decisions and receipts. They did not test a host's first sign-in or permission UI.
 
 On one slide install, Sonnet initially tried to register the temporary checkout. The test
-profile rejected that command and Sonnet retried with the public source. The instructions
-now call out that distinction before the installation step.
+profile rejected that command and Sonnet retried with the public source. A second trial
+also tried an invented option before succeeding. The reference now spells out the exact
+installer invocation for each product and host.
 
 On Windows, all three [desktop links](https://jedbjorn.github.io/ai-plugins/#install) opened
 in the signed-in ChatGPT app. The text in each draft matched the published request exactly.
 Each waited for the user to send it. We tested the actual installs separately in disposable
 profiles so the desktop account kept its existing plugins.
+
+## Existing plugins and MCP servers
+
+The [compatibility test](test_gsd_mcp.py) starts a local MCP server in a disposable profile,
+installs a second plugin and simulates a previous GSD registration. It queries the real Codex
+app server for the design tool and the other plugin. It repeats both checks after upgrading
+to GSD 0.2.1 and after a second install, comparing the entire settings file byte for byte.
+The test calls a sample 0.1 hook at the same absolute path an open conversation would use.
+It verifies that the old files survive unchanged while a new session discovers only the new
+GSD skills. A separate failure test checks that recovery leaves replacement files alone.
+The test passed with the Windows and macOS ChatGPT runtimes and Linux Codex CLI.
+It uses no account or model. The Arch Linux job runs it with the distribution's Codex package.
+On Linux we also installed the actual [0.1.0](https://github.com/jedbjorn/ai-plugins/tree/6c67d2e/plugins/gsd)
+and [0.1.1](https://github.com/jedbjorn/ai-plugins/tree/c5efc1e/plugins/gsd) packages in
+separate profiles. After an upgrade and repeat install, the manager selected 0.2.1 in
+each profile and the checksums of the previous files and settings still matched.
+
+The plugin now ships only the portable workspace helper and a static reminder. The historical
+host adapter, reader profile and intercepting hooks live in a test fixture outside the package.
 
 ## What ran
 
@@ -95,4 +115,4 @@ Use an isolated host profile for these checks. In a checkout, run
 Chromium-family browser available. The [installer](../scripts/install.py) accepts
 `--local --full` to register the checkout and exercise one installed package.
 Run [the app server check](check_codex_plugins.py) with the disposable profile containing all
-three packages. The [protected Linux host checks](gsd-host-checks.md) cover the optional hook-based workflow.
+three packages. The [historical Linux checks](gsd-host-checks.md) cover the retired 0.1 hooks.
