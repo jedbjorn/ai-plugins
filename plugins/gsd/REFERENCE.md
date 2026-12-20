@@ -2,6 +2,19 @@
 
 [Install with your agent](README.md) · [Coordinator setup](skills/coordinator/references/setup.md)
 
+## Separate Codex homes
+
+GSD uses the current session’s `CODEX_HOME`, falling back to `~/.codex` when unset or empty.
+Keep the bundled reader in that home’s `agents` folder. You can leave the other installation’s
+reader and MCP servers in place. A conflict names the file that needs attention.
+
+The protected Linux CLI check covers the local system, user, selected profile and trusted
+project layers. It follows [Codex project discovery](https://learn.chatgpt.com/docs/config-file/config-advanced).
+It checks nested agent definitions even in folders with no config file. A second active
+`gsd-reader`, an unverifiable profile or a server with unverified write access stops handoff.
+Command-line overrides affecting those decisions require a separate session. The hook cannot
+audit remote or enterprise policies. Use this check only with the supported local configuration.
+
 ## Boundaries and recovery
 
 - The main chat judges complexity. The [routing table](skills/coordinator/references/routing.md)

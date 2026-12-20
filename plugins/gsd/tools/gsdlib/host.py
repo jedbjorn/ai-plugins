@@ -8,8 +8,8 @@ import shlex
 import shutil
 import subprocess
 import termios
-import tomllib
 
+from . import codex_config
 from .files import PLUGIN, need, parse, text
 
 ROUTING = (
@@ -19,7 +19,7 @@ ROUTING = (
     "Respect a decline. Follow-ups continue their phase. Never treat this reminder as consent."
 )
 BRIDGE = PLUGIN / "tools/gsd.py"
-READER = "gsd-reader"
+READER = codex_config.READER
 
 
 def context(event, content):
@@ -72,7 +72,7 @@ def installation(host):
     path = shutil.which(host)
     trusted = {Path(path).resolve()} if path else set()
     if host == "codex":
-        home = Path(os.environ.get("CODEX_HOME", str(Path.home() / ".codex")))
+        home = Path(os.environ.get("CODEX_HOME") or Path.home() / ".codex").resolve()
         trusted.add((home / "packages/app-server-daemon/current/bin/codex").resolve())
     need(actual in trusted, "The current layout cannot verify the local host process.")
     data = Path(os.environ[key + "DATA"])
@@ -112,22 +112,7 @@ def codex_writes(entries, home):
              "Codex can write to GSD's installation or data. Keep those outside writable roots.")
 
 
-def codex_reader(folders):
-    """Check the dedicated tool-limited native profile and reject name collisions."""
-    expected = PLUGIN / "native" / (READER + ".toml")
-    installed = folders[0] / "agents" / expected.name
-    valid = installed.is_file() and installed.resolve() == installed and installed.read_bytes() == expected.read_bytes()
-    if not valid:
-        return False
-    for folder in folders:
-        for definition in (folder / "agents").glob("*.toml"):
-            if definition != installed:
-                need(tomllib.loads(definition.read_text()).get("name") != READER,
-                     "Another Codex agent overrides the protected GSD profile.")
-    return True
-
-
-def codex_profile(event, child=None):
+def codex_profile(event, child=None, argv=()):
     """Require the actual current turn's effective sandbox. Unknown schema stops handoff."""
     path = event.get("transcript_path")
     need(path and event.get("turn_id"), "Codex has no verifiable local turn record.")
@@ -151,28 +136,19 @@ def codex_profile(event, child=None):
     need(context.get("approval_policy") == "never" and mode in {"read-only", "workspace-write"} and
          profile.get("network") == "restricted" and fs.get("type") == "restricted" and fs.get("entries"),
          "GSD needs a restricted Codex sandbox with approvals set to never and restricted network.")
-    home = Path(os.environ.get("CODEX_HOME", str(Path.home() / ".codex")))
-    cwd = Path(event["cwd"])
+    home = Path(os.environ.get("CODEX_HOME") or Path.home() / ".codex").resolve()
+    cwd = Path(context.get("cwd") or event["cwd"]).resolve(strict=True)
+    need(cwd == Path(event["cwd"]).resolve(strict=True), "Codex turn and hook working folders differ.")
     codex_writes(fs["entries"], home)
     need(context.get("multi_agent_version") not in {"disabled", "off"}, "Native delegation is disabled.")
-    folders = [home, *(p / ".codex" for p in (cwd, *cwd.parents))]
-    reader = codex_reader(folders)
+    reader = codex_config.reader(home, cwd, argv)
     if mode == "workspace-write":
-        need(reader, "Install the gsd-reader native profile once to keep ordinary Codex edits available.")
+        need(reader, f"Install the GSD reader profile at {home / 'agents/gsd-reader.toml'}.")
     else:
         need(all(e["access"] in {"read", "none"} for e in fs["entries"]),
              "Codex reported contradictory write permissions.")
     if child and reader:
         need(first.get("agent_role") == READER, "Codex did not start the protected native GSD profile.")
-    for folder in folders:
-        config = folder / "config.toml"
-        if config.is_file():
-            conf = tomllib.loads(config.read_text())
-            need(not any(s.get("enabled", True) for s in conf.get("mcp_servers", {}).values()),
-                 "Codex has additional MCP servers whose write access GSD cannot verify.")
-            need(conf.get("features", {}).get("multi_agent", True) and conf.get("agents", {}).get("enabled", True),
-                 "Native delegation is disabled.")
-            need(READER not in conf.get("agents", {}), "Another Codex agent overrides the GSD profile.")
     result = {"ordinary_file_edits": mode == "workspace-write"}
     if reader:
         result["agent_type"] = READER
@@ -184,15 +160,15 @@ def codex_profile(event, child=None):
 
 
 def safety(host, event, child=None):
+    cmd = Path("/proc", str(os.getppid()), "cmdline").read_bytes().split(b"\x00")
+    need(b"--no-subagents" not in cmd and b"--bare" not in cmd, "Independent agents or hooks are disabled.")
     capabilities = {}
     if host == "codex":
-        capabilities = codex_profile(event, child)
+        capabilities = codex_profile(event, child, map(os.fsdecode, cmd[1:]))
     else:
         need(event.get("permission_mode") != "bypassPermissions", "Claude is running with unrestricted permissions.")
     for role in ("implementation", "review"):
         role_body(role, host)
-    cmd = Path("/proc", str(os.getppid()), "cmdline").read_bytes().split(b"\x00")
-    need(b"--no-subagents" not in cmd and b"--bare" not in cmd, "Independent agents or hooks are disabled.")
     return capabilities
 
 
