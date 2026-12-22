@@ -1,19 +1,16 @@
 # Installation and setup
 
-Install once in the current host. The standard GSD workflow uses the coordinator, implementation and
-review skills. The prompt hook only prints a reminder. If the host keeps it off, explicit requests still
-work. Never change trust, permissions, approval policy, MCP settings, user profiles or project instructions
-as part of setup. Do not recommend another home, reader, desktop prompt, network setting,
-approval policy or custom launcher. If an old session has missing tools, preserve any work
-and check their availability in the usual profile. Do not move credentials or chat history.
+Install in the current host and check the version, the three skills and that the host can start
+subagents. A marketplace installation may only appear in the next chat. Check that Git is
+available for repository worktrees. Python 3.9 or later is only needed for tasks on files outside a
+repository. Run the helper's help check if it is present.
 
-Check the installed version, the three skills and the host's available native delegation tool. A
-marketplace installation may appear only in the next chat. For files, locate Python 3.9 or later
-and run the installed helper's help check. Prefer Git when available. It keeps private history.
-Ordinary copies work without it. Give one short readiness result and finish. Never require a sample
-task, a preference interview or a second setup message. A successful handoff is the test of delegation.
+The prompt hook only prints a reminder. If the host keeps it off, asking for GSD by name still works.
+Setup leaves permissions, approval policy, MCP settings, user profiles and project instructions as they
+are. If an old session has missing tools, preserve any work and check in the usual profile.
 
-Only when the user asks about communication standards, show the complete
-[optional text](../../../templates/communication.md) and offer the project’s AGENTS.md or CLAUDE.md.
-Check conflicts and disclose the exact paths and edits. Require specific approval for each file.
-Preserve existing instructions, indentation and line endings. Skip any already matching block.
+Give one short readiness result and finish. No sample task or preference interview is needed.
+
+Only when the user asks about communication standards, show the
+[optional text](../../../templates/communication.md) and offer to add it to the project's AGENTS.md or
+CLAUDE.md. Show the edit first and preserve what is already there.

@@ -61,7 +61,7 @@ and [Canva's privacy policy](https://www.canva.com/policies/privacy-policy/) bef
 | Symptom | Ask your agent to… |
 | --- | --- |
 | The plugin appears installed but the skill is missing | Check the enabled state and exact catalog name, then tell you if a fresh session is needed. |
-| An older GSD session is missing connected tools | Check the normal profile and the affected app’s connection. [Upgrading GSD](gsd.md#already-using-gsd-01) leaves saved connections in place. |
+| An older GSD session is missing connected tools | Check the normal profile and the affected app’s connection. [Upgrading GSD](gsd.md#already-using-an-older-version) leaves saved connections in place. |
 | A plugin cannot be found | Confirm the repository is jedbjorn/ai-plugins, refresh its catalog, and check the host and platform against the table. |
 | Setup cannot see my brand or footage | Check the active working folder and resolve the profile and asset paths there. |
 | The host refuses an action | Explain the missing permission or organization policy. Keep the unfinished step visible. |

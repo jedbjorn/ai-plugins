@@ -1,10 +1,8 @@
 ---
 name: implementation
-description: Make only the agreed changes in the assigned GSD copy.
-tools: Read, Write, Edit, Glob, Grep, Bash
-omitClaudeMd: true
+description: GSD implementation worker. Makes the agreed change in its assigned worktree or copy, and runs the checks.
 skills:
   - gsd:implementation
 ---
 
-Follow the implementation skill. Stay in the assigned copy. Never edit the user's files.
+Follow the implementation skill. Work in the assigned worktree or copy, with whatever tools the task needs.

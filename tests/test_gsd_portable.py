@@ -193,6 +193,12 @@ class Workspaces(unittest.TestCase):
         self.invoke("repair", r["task"], fail="No correction")
         self.assertFalse((self.project / "new.txt").exists())
 
+    def test_workers_keep_their_tools_and_project_instructions(self):
+        for role in ("implementation", "review"):
+            header = (PLUGIN / "agents" / (role + ".md")).read_text(encoding="utf-8").split("---")[1]
+            fields = [line.split(":")[0] for line in header.splitlines() if ":" in line and line[0] != " "]
+            self.assertEqual(fields, ["name", "description", "skills"])
+
     def test_only_a_static_reminder_runs_automatically(self):
         for folder in (".codex-plugin", ".claude-plugin"):
             manifest = json.loads((PLUGIN / folder / "plugin.json").read_bytes())
