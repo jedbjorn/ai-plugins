@@ -6,14 +6,21 @@
 
 The default plugin uses native agents and a [static reminder](hooks/hooks.json) that prints a
 routing hint. Explicit GSD requests work without that reminder. The coordinator keeps the
-agreed text in chat and treats only the user's direct approval as acceptance. Worker instructions
-and the host's normal permissions govern access. There is no system-level lock on the brief.
+agreed text in chat and waits for the user to accept the result. Workers have their normal tools
+under the host's usual permissions. GSD gives them instructions and adds no restrictions of its own.
 
-For files, [the workspace helper](tools/work.py) creates a disposable repository containing only
+In a Git repository, each implementation worker gets a worktree of the project on its own branch,
+created with ordinary Git commands. It includes committed files only. Uncommitted changes and
+ignored files stay in your checkout. The reviewer checks the branch against its starting commit.
+[Workspaces](skills/coordinator/references/workspaces.md) lists the steps and fallbacks.
+
+For named files outside a repository, [the workspace helper](tools/work.py) creates a disposable repository containing only
 the agreed input copies. Each role gets its own detached worktree and a separate copy of the
 brief. Without Git, it uses separate directories. The project path and the coordinator's
 agreement stay out of Git. Workers may still inherit host instructions or have permission to
 read other paths. Use a trusted local session.
+
+These notes apply to the helper.
 
 - Existing destinations must also be inputs. Use ordinary files in existing directories below the
   open folder. Links, reparse points, Git metadata and special files are refused.

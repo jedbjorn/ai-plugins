@@ -2,8 +2,8 @@
 
 **Claude Code, ChatGPT desktop and Codex · macOS, Linux and Windows**
 
-Agree on a change once. One agent makes it on a copy. A second agent checks the result
-against the same brief. You see the preview before anything is saved.
+Agree on a change once. One agent makes it in its own worktree or copy. A second agent checks
+the result against the same brief. You see it before it's merged or saved.
 
 [Try the example](https://jedbjorn.github.io/ai-plugins/#gsd) · [Guide](https://jedbjorn.github.io/ai-plugins/gsd.html) · [Verification and recovery](REFERENCE.md)
 
@@ -28,19 +28,25 @@ Try this in a fresh conversation.
    more than four steps. It leaves routine messages alone.
 2. Check the preview. Expect **Sam meets the team on Friday at 10 in Room B.** and a separate
    summary. Ask a question or change your mind. A revision gets a fresh review.
-3. Reply **approve** on its own in the original chat to accept that version.
+3. Reply **approve**, or any clear yes, in the original chat to accept that version.
 
-## For files
+## For code
 
-The two workers get separate copies of the agreement and the named files. The reviewer
-also gets a clean copy of the input. GSD can send findings back for up to four corrections.
-On approval, it checks that your originals and the preview still match their recorded versions,
-saves only the named outputs and removes the temporary copies.
+> Use GSD to add CSV export to the reports page. Follow the existing export code and add tests.
 
-Use Git for separate worktrees when available. Ordinary folders work too. File work uses Python
-3.9 or later. GSD never needs a repository in your project. The agreement and approval are
-instructions to the agents. Worktrees keep edits separate but do not prevent access to other files
-on the same account.
+In a Git repository, the worker gets a worktree of the whole project on a new branch. It can
+explore, edit, install dependencies and run tests with its normal tools. A fresh reviewer reads the
+diff and runs the checks again. Your current checkout stays as it is until you accept. GSD pushes or
+opens a pull request only when you ask.
+
+The [routing guide](skills/coordinator/references/routing.md) suggests workers, models and checks for
+different tasks, with fallbacks. Your main agent makes the choice. Tell it if you prefer a model.
+
+## For other files
+
+Outside a repository, workers get copies of the files you name. On approval, GSD checks that your
+originals haven't changed, saves the named outputs and removes the copies. This uses Python 3.9 or
+later. Worktrees and copies keep edits separate. They do not restrict access to your account.
 
 ## Codex
 

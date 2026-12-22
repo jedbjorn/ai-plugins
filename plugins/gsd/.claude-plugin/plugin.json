@@ -1,6 +1,6 @@
 {
   "name": "gsd",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "description": "Agree on scope, delegate the work and check it independently before the user accepts it.",
   "author": {
     "name": "jedbjorn"

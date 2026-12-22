@@ -1,39 +1,57 @@
-# File tasks
+# Where the work happens
 
-Resolve `../../../tools/work.py` from this file. Use the same Python 3.9+ interpreter, working
-directory and temporary folder throughout. On Windows prefer the installed Python or launcher.
-Use normal argument arrays and UTF-8. These are internal agent operations. Run them yourself.
+Take the first that fits. If one fails, use the next and mention it.
 
-1. After scope agreement, call the helper with `begin` and send one JSON object on standard input.
-   A temporary UTF-8 JSON file passed as the next argument works too. Remove that request file once
-   consumed. Supply the agreed text with exact paths, constraints and acceptance checks. Use relative
-   paths with forward slashes and existing parent directories. Include every existing destination in
-   inputs and outputs. List only the named files. Add `--copies` when the user opts out of Git.
-   If Git cannot start, the helper automatically selects plain copies. Use the reported storage mode.
+| Situation | Workspace |
+|---|---|
+| The project is a Git repository | A worktree on a new branch |
+| Named files outside a repository, or files Git ignores | Private copies from the helper |
+| The helper or Python 3.9+ is unavailable | A plain copy of the files in a temporary folder |
+| The answer belongs in chat | No files |
 
-   ```json
-   {"spec":"Change Tuesday to Friday in memo.txt. Preserve all other bytes. Verify the one-word diff.","inputs":["memo.txt"],"outputs":["memo.txt"]}
+## Git repository
+
+This needs only Git. The GitHub CLI is useful later if the user wants a pull request.
+
+1. Check `git status`. A worktree starts from a commit, so it won't include uncommitted work. If the
+   task depends on that work, ask whether to commit it first or work in the current checkout.
+2. Follow the project's branch and worktree conventions if it has them. Otherwise, from the repository:
+
+   ```sh
+   git worktree add -b gsd/short-name ../repo-gsd-short-name HEAD
    ```
 
-2. Keep the task ID in the main chat. Send only the returned `folder` to the implementation worker,
-   with its role instructions. It contains `spec.md` and `files/`. All edits go in that copy.
-3. When the worker finishes, call `review TASK_ID`. Keep the returned candidate ID. Give the fresh
-   reviewer only its new folder with `spec.md`, `files/`, `comparison.json` and the input copies under
-   `before/` if inputs exist. The helper records byte counts and hashes and includes escaped text
-   for UTF-8 outputs of up to 1,024 bytes. These facts let the reviewer inspect exact line endings
-   even in a read-only viewer. Wait for the independent verdict.
-4. For a failed review call `repair TASK_ID`, give the returned folder and concrete findings to
-   a fresh implementation worker, then repeat step 3. A repair after review includes the last
-   candidate. If the first worker stopped or produced incomplete files and review could not start,
-   the same call gives a clean copy of the inputs. Stop after four corrections. Report any rejected
-   paths or missing checks. Never edit the original as a workaround.
-5. For a pass, preview only the named outputs in the review folder's `files/` directory.
-   Show their exact destinations. After the user's direct `approve` for that specific preview,
-   run `save TASK_ID CANDIDATE_ID`. This writes only the named outputs, verifies their contents and
-   removes that task's temporary files. Report the saved paths and cleanup. If saving stops,
-   preserve the copies, report any files already written and reconcile changed originals first.
+   The host's own worktree option works too. Find out which path and branch it created, because
+   the reviewer needs them. Record the starting commit.
+3. Give the worker the absolute path, branch and base commit. It gets the whole repository. Ignored
+   files such as dependencies, `.env` and build output are not there. Say how to set up what it needs.
+4. After the worker commits, give the reviewer the same path and base commit. Add a detached worktree
+   for the reviewer if more work continues on the branch.
+5. When the user accepts, merge the branch the way the project does it. For a pull request they asked
+   for, push and use `gh pr create`. If `gh` is missing, push and give them the branch link.
+6. Remove the worktree with `git worktree remove PATH` once the work is merged or pushed. If Git
+   refuses because of leftover changes, look at them before deciding. Keep unmerged branches unless
+   the user says to drop them.
 
-The coordinator is responsible for consent. Worktrees separate files and history. They do not
-restrict what software with access to the same account can read. The user's project stays out of
-the temporary Git repository except for the agreed input copies. Do not send sensitive paths or
-unrelated project context to workers.
+## Named files
+
+The helper copies the named files, prepares a clean before-and-after for the reviewer, and checks
+that the originals haven't changed before saving. Resolve `../../../tools/work.py` from this file and run it
+from the user's folder with Python 3.9 or later.
+
+| Step | Command |
+|---|---|
+| Start, with a JSON request on standard input | `work.py begin` |
+| Prepare the reviewer's copy | `work.py review TASK_ID` |
+| Prepare another round with the findings | `work.py repair TASK_ID` |
+| Save the accepted version and clean up | `work.py save TASK_ID CANDIDATE_ID` |
+
+```json
+{"spec":"Change Tuesday to Friday in memo.txt. Keep everything else.","inputs":["memo.txt"],"outputs":["memo.txt"]}
+```
+
+Use relative paths with forward slashes. List a file you are replacing in both inputs and outputs. Each
+command returns the folder for the next worker, and `review` returns the candidate ID. `begin --copies`
+skips Git for the temporary copies. The helper allows four corrections.
+
+If saving stops because an original changed, keep the copies and reconcile the versions with the user.

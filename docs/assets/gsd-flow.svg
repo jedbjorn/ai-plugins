@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="900" height="303" viewBox="0 0 900 303" role="img" aria-labelledby="title description">
   <title id="title">How GSD handles a task</title>
-  <desc id="description">Confirm the scope. An agent edits a copy and a fresh reviewer checks it against the same agreement. Up to four corrections can follow. You preview and approve the result before delivery.</desc>
+  <desc id="description">Confirm the scope. An agent edits a worktree or copy and a fresh reviewer checks it against the same agreement. Up to four corrections can follow. You preview and approve the result before delivery.</desc>
   <defs>
     <path id="arrow" d="M0 0h46m-9-9 9 9-9 9" fill="none" stroke="#282720" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
   </defs>
@@ -40,7 +40,7 @@
       <text x="116" y="184">Agree</text><text x="337" y="184">Implement</text><text x="560" y="184">Review</text><text x="780" y="184">Accept</text>
     </g>
     <g font-size="17" fill="#525349">
-      <text x="116" y="209">Confirm the scope</text><text x="337" y="209">Edit a private copy</text><text x="560" y="209">Fresh agent, same brief</text><text x="780" y="209">Preview, then approve</text>
+      <text x="116" y="209">Confirm the scope</text><text x="337" y="209">Edit a worktree or copy</text><text x="560" y="209">Fresh agent, same brief</text><text x="780" y="209">Preview, then approve</text>
       <text x="450" y="277" fill="#21673c">Up to four corrections, each reviewed again</text>
     </g>
   </g>

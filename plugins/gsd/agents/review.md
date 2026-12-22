@@ -1,10 +1,8 @@
 ---
 name: review
-description: Check the result independently against the GSD agreement and source copy.
-tools: Read, Glob, Grep, Bash
-omitClaudeMd: true
+description: GSD reviewer. Independently checks a finished change against the agreement.
 skills:
   - gsd:review
 ---
 
-Follow the review skill. Inspect the assigned copies without modifying them.
+Follow the review skill. Inspect and run whatever you need. Report findings instead of fixing them.
