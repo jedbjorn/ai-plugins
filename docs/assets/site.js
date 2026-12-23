@@ -119,25 +119,30 @@ if (tabs.length) {
   const stages = settle.querySelector(".stages");
   const [conflict, cleanup] = stages.children;
   const sides = Array.from(settle.querySelectorAll("input"));
+  const clashes = Array.from(settle.querySelectorAll(".clash"));
+  const skipped = () => clashes.filter(clash => !clash.querySelector(":checked")).length;
   const [sendMarks, marks, settleAgain] = settle.querySelectorAll(".go, .note, .again");
   function showMarks() {
     conflict.hidden = false;
     cleanup.hidden = true;
     stages.style.minHeight = "";
-    marks.textContent = (sides.some(side => side.checked) ? "1 mark." : "1 conflict without an answer.") + " The rest counts as right.";
+    const left = skipped();
+    marks.textContent = (left ? left + (left === 1 ? " conflict" : " conflicts") + " without an answer." : clashes.length + " marks.") + " The rest counts as right.";
   }
   showMarks();
   sendMarks.hidden = false;
   settle.addEventListener("change", showMarks);
   sendMarks.addEventListener("click", () => {
-    const chosen = sides.findIndex(side => side.checked);
+    // Each side has its line in the cleanup, in the same order.
     cleanup.querySelectorAll("[data-side]").forEach((file, i) => {
-      file.classList.toggle("gone", chosen >= 0 && i !== chosen);
-      file.lastElementChild.textContent = chosen < 0 ? "Untouched" : i === chosen ? "Kept" : "Removed";
+      const settled = sides[i].closest(".clash").querySelector(":checked");
+      file.classList.toggle("gone", Boolean(settled) && !sides[i].checked);
+      file.lastElementChild.textContent = !settled ? "Untouched" : sides[i].checked ? "Kept" : "Removed";
     });
-    cleanup.querySelector(".about").textContent = chosen < 0
-      ? "You skipped the conflict, so both of its lines stay untouched."
-      : "With " + sides[chosen].nextElementSibling.firstChild.textContent + " chosen, the other line goes. Each decision now lives in one place.";
+    cleanup.querySelector(".about").textContent = [
+      "Both conflicts are settled. Each decision now lives in one place.",
+      "One conflict is settled. The one you skipped stays untouched.",
+      "You skipped both conflicts, so their lines stay untouched."][skipped()];
     const height = settle.offsetHeight;
     conflict.hidden = true;
     cleanup.hidden = false;

@@ -213,6 +213,7 @@ h1 em, h2 em { font: italic 400 1.16em/.84 Editorial, Georgia, serif; letter-spa
 .part { padding-top: 1.05rem; font-size: .88rem; font-weight: 650 }
 .part.flag { color: var(--flag) }
 .sheet .clash { margin-top: .6rem; padding: 0 0 0 1rem; border: 0; border-left: 3px solid var(--flag) }
+.sheet .clash + .clash { margin-top: 1.25rem }
 .clash + .part { margin-top: 1.05rem; border-top: 1px solid var(--rule) }
 .decision { padding-block: .4rem .85rem; font-size: .97rem; line-height: 1.45; color: var(--quiet); border-bottom: 1px solid var(--rule) }
 .decision strong { font-weight: 650; color: var(--text) }
