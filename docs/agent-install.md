@@ -31,10 +31,11 @@ alone. Never accept a permission prompt or license on the user's behalf.
 | GSD | `python3 scripts/install.py gsd --host claude` | `python3 scripts/install.py gsd --host chatgpt` | `python3 scripts/install.py gsd --host codex` |
 | A-Lotta | `python3 scripts/install.py a-lotta --host claude` | `python3 scripts/install.py a-lotta --host chatgpt` | `python3 scripts/install.py a-lotta --host codex` |
 | WTF | `python3 scripts/install.py wtf --host claude` | `python3 scripts/install.py wtf --host chatgpt` | `python3 scripts/install.py wtf --host codex` |
+| State | `python3 scripts/install.py state --host claude` | `python3 scripts/install.py state --host chatgpt` | `python3 scripts/install.py state --host codex` |
 
 3. Check the receipt for the enabled package, version and sample results. The video sample
    resolves four cuts into a 17-second paper edit. The slide sample builds offline HTML.
-   GSD stages a correction on disposable files and tests a changed destination. A-Lotta and WTF
+   GSD stages a correction on disposable files and tests a changed destination. A-Lotta, WTF and State
    serve an example page on this computer without opening a browser. Extra production
    tools can wait until needed. Do not initialize a workspace, connect Canva, download a speech
    model, grant hook trust or alter a Codex home to pass setup.
@@ -52,7 +53,7 @@ Windows runtime so the correct edition is selected.
 Use the [Claude catalog](../.claude-plugin/marketplace.json) for Claude Code and the
 [OpenAI catalog](../.agents/plugins/marketplace.json) for ChatGPT desktop and Codex.
 The media package IDs are `video-pipeline` and `presentation-pipeline`, each with a
-`-windows` suffix on Windows. The package IDs `gsd`, `a-lotta` and `wtf`
+`-windows` suffix on Windows. The package IDs `gsd`, `a-lotta`, `wtf` and `state`
 are the same on all platforms.
 
 The [installer](../scripts/install.py) detects the local desktop runtime where available. If a

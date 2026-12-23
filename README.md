@@ -28,6 +28,7 @@ before deciding what to keep.
 | [GSD](plugins/gsd) | ✅ | ✅ | ✅ | ✅ | ✅ | 🟡 Partial |
 | [A-Lotta](plugins/a-lotta) | ✅ | ✅ | ✅ | ✅ | ✅ | 🟡 Partial |
 | [WTF](plugins/wtf) | ✅ | ✅ | ✅ | ✅ | ✅ | 🟡 Partial |
+| [State](plugins/state) | ✅ | ✅ | ✅ | ✅ | ✅ | 🟡 Partial |
 
 Use a local session with access to your files. On Windows, start in the desktop app.
 Command-line support on Windows is partial. [See the tested setups](docs/install.md#tested-setups).
@@ -65,6 +66,12 @@ Install A-Lotta from https://github.com/jedbjorn/ai-plugins in this app. Follow 
 
 ```text
 Install WTF from https://github.com/jedbjorn/ai-plugins in this app. Follow docs/agent-install.md and verify it.
+```
+
+### Install State
+
+```text
+Install State from https://github.com/jedbjorn/ai-plugins in this app. Follow docs/agent-install.md and verify it.
 ```
 
 [Installation help](docs/install.md) · [Claude Code marketplace](.claude-plugin/marketplace.json) · [ChatGPT and Codex marketplace](.agents/plugins/marketplace.json)
@@ -128,6 +135,15 @@ Your agent gathers decisions from the chat, instruction files, memory and notes,
 Conflicts come first. You choose what holds, and it cleans up the local files.
 
 **[WTF guide](docs/wtf.md)** · [Plugin](plugins/wtf)
+
+### State
+
+> State? Where are we at with this ridiculous thing I asked you to do?
+
+One page shows what needs you, what is in progress, not started, planned for later and done. When your agent pushes, it
+checks off what is finished. The progress, the time left and the timeline are worked out from the pace so far.
+
+**[State guide](docs/state.md)** · [Plugin](plugins/state)
 
 ## Your work stays yours
 

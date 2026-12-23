@@ -4,49 +4,18 @@ The page is served on this computer only. Every command prints JSON. Python 3.9+
 """
 
 import argparse
-import hmac
-from http.client import HTTPConnection, HTTPException
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 import os
 from pathlib import Path
 import re
 import secrets
-import shutil
-import subprocess
 import sys
-import tempfile
-import threading
 import time
 
-TEMPLATE = next((Path(__file__).resolve().parents[1] / "templates").glob("*.html"))
-KIND = TEMPLATE.stem
-BLOCK = re.compile(r'(<script type="application/json" id="data">\n).*?(\n</script>)', re.S)
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from localpage import KIND, Problem, create, delete, example, read, running, serve, show, snapshot, store, write
+
 BATCH = 10
-IDLE = 72 * 3600
-LIMIT = 1_000_000
-
-
-class Problem(Exception):
-    pass
-
-
-def store():
-    """Outside the project, and still there after a restart."""
-    if os.environ.get("AI_PLUGINS_STATE"):
-        base = Path(os.environ["AI_PLUGINS_STATE"])
-    elif sys.platform == "win32":
-        base = Path(os.environ.get("LOCALAPPDATA") or Path.home() / "AppData/Local") / "ai-plugins"
-    elif sys.platform == "darwin":
-        base = Path.home() / "Library/Application Support/ai-plugins"
-    else:
-        base = Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local/state") / "ai-plugins"
-    return base.absolute() / KIND
-
-
-def look():
-    """Light or dark, once the user has picked. Every later page starts with it."""
-    return store().parent / "theme.json"
 
 
 def folder(ident):
@@ -54,26 +23,6 @@ def folder(ident):
     if not re.fullmatch(r"[0-9a-z-]{1,60}", ident) or not (path / "data.json").is_file():
         raise Problem(f"There is no open page called {ident}. Use list to see them.")
     return path
-
-
-def read(path, default=None):
-    try:
-        return json.loads(path.read_text(encoding="utf-8"))
-    except FileNotFoundError:
-        return default
-
-
-def write(path, value):
-    fd, temp = tempfile.mkstemp(dir=path.parent, prefix=".new-")
-    with os.fdopen(fd, "w", encoding="utf-8") as file:
-        json.dump(value, file, ensure_ascii=False, indent=1)
-    for attempt in range(20):
-        try:
-            return os.replace(temp, path)
-        except PermissionError:  # Windows, while the page is being read.
-            if attempt == 19:
-                raise
-            time.sleep(.05)
 
 
 def text(value, where, required=True):
@@ -172,154 +121,19 @@ def still_open(data, log):
     return [i["id"] for i in items(data) if i["id"] not in done]
 
 
-def render(data):
-    raw = json.dumps(data, ensure_ascii=False, indent=1).replace("<", "\\u003c")
-    page, count = BLOCK.subn(lambda m: m[1] + raw + m[2], TEMPLATE.read_text(encoding="utf-8"))
-    if count != 1:
-        raise Problem("The page template is damaged.")
-    return page
+def view(path, data):
+    return dict(data, gone=gone(events(path)))
 
 
-def serve(path):
-    session = read(path / "session.json")
-    base = f"/{session['token']}/"
-    lock = threading.Lock()
-    last = [time.monotonic()]
-
-    class Handler(BaseHTTPRequestHandler):
-        timeout = 20
-
-        def log_message(self, *args):
-            pass
-
-        def reply(self, status, body="", kind="text/plain"):
-            raw = body.encode()
-            self.send_response(status)
-            for name, value in (("Content-Type", kind + "; charset=utf-8"), ("Content-Length", str(len(raw))),
-                                ("Cache-Control", "no-store"), ("Referrer-Policy", "no-referrer"),
-                                ("X-Content-Type-Options", "nosniff"), ("X-Frame-Options", "DENY")):
-                self.send_header(name, value)
-            self.end_headers()
-            self.wfile.write(raw)
-
-        def allowed(self):
-            # The Host check stops another site from reaching this page through its own name.
-            host = self.headers.get("Host") == f"127.0.0.1:{self.server.server_port}"
-            return host and hmac.compare_digest(self.path[:len(base)].encode(), base.encode())
-
-        def do_GET(self):
-            data = read(path / "data.json")
-            if not self.allowed() or data is None:
-                return self.reply(404)
-            name = self.path[len(base):]
-            if name == "ping":
-                return self.reply(200, path.name)
-            last[0] = time.monotonic()
-            version = str((path / "data.json").stat().st_mtime_ns)
-            if name == "version":
-                return self.reply(200, version)
-            if name:
-                return self.reply(404)
-            self.reply(200, render(dict(data, id=path.name, host=version, theme=read(look()),
-                                         gone=gone(events(path)))), "text/html")
-            (path / "seen").touch()
-
-        def do_POST(self):
-            name = self.path[len(base):]
-            size = self.headers.get("Content-Length", "")
-            if not self.allowed() or name not in ("send", "dismiss", "reopen", "theme"):
-                return self.reply(404)
-            # Another site cannot send JSON here without asking first, and gets no permission.
-            if self.headers.get("Content-Type") != "application/json" or not size.isdecimal() or int(size) > LIMIT:
-                return self.reply(400)
-            try:
-                body = json.loads(self.rfile.read(int(size)))
-                if name == "theme":
-                    write(look(), {"light": "light", "dark": "dark"}[body["theme"]])
-                    return self.reply(200)
-                known = {i["id"] for i in items(read(path / "data.json"))}
-                ids = [i for i in body["ids"] if i in known]
-                event = dict(type=name, ids=ids, at=time.strftime("%Y-%m-%dT%H:%M:%S%z"))
-                if name == "send":
-                    event["result"] = dict(body["result"])
-            except (ValueError, KeyError, TypeError):
-                return self.reply(400)
-            with lock, open(path / "answers.jsonl", "a", encoding="utf-8") as file:
-                file.write(json.dumps(event, ensure_ascii=False) + "\n")
-            last[0] = time.monotonic()
-            self.reply(200)
-
-    class Server(ThreadingHTTPServer):
-        daemon_threads = True
-        # Two pages must never share a port. On Windows this option would let them.
-        allow_reuse_address = os.name != "nt"
-
-        def service_actions(self):
-            if time.monotonic() - last[0] > IDLE or not (path / "data.json").exists():
-                threading.Thread(target=self.shutdown, daemon=True).start()
-
-    try:
-        server = Server(("127.0.0.1", session.get("port", 0)), Handler)
-    except OSError:
-        server = Server(("127.0.0.1", 0), Handler)
-    with server:
-        write(path / "session.json", dict(session, port=server.server_port))
-        server.serve_forever()
-
-
-def running(path):
-    session = read(path / "session.json", {})
-    if not session.get("port"):
-        return None
-    link = HTTPConnection("127.0.0.1", session["port"], timeout=2)
-    try:
-        link.request("GET", f"/{session['token']}/ping")
-        if link.getresponse().read() == path.name.encode():
-            return f"http://127.0.0.1:{session['port']}/{session['token']}/"
-    except (OSError, HTTPException):
-        pass
-    finally:
-        link.close()
-
-
-def start(path):
-    url = running(path)
-    if url:
-        return url
-    command = [sys.executable, "-B", os.path.abspath(__file__), "_serve", path.name]
-    quiet = dict(stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, cwd=Path.home())
-    if os.name == "nt":
-        detached = subprocess.DETACHED_PROCESS | subprocess.CREATE_NEW_PROCESS_GROUP
-        try:
-            subprocess.Popen(command, creationflags=detached | subprocess.CREATE_BREAKAWAY_FROM_JOB, **quiet)
-        except OSError:
-            subprocess.Popen(command, creationflags=detached, **quiet)
-    else:
-        subprocess.Popen(command, start_new_session=True, **quiet)
-    for _ in range(100):
-        time.sleep(.1)
-        url = running(path)
-        if url:
-            return url
-    raise Problem("The page could not start here. Ask to run this outside the sandbox, or use --copy.")
-
-
-def browse(url):
-    """Never let the browser hold this command's output open."""
-    if sys.platform == "win32":
-        try:
-            os.startfile(url)
-            return True
-        except OSError:
-            return False
-    names = ["open"] if sys.platform == "darwin" else ["wslview", "xdg-open"]
-    program = next(filter(None, map(shutil.which, names)), None)
-    screen = sys.platform == "darwin" or os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY")
-    if not program or not (screen or program.endswith("wslview")):
-        return False
-    subprocess.Popen([program, url], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
-                     stderr=subprocess.DEVNULL, start_new_session=True)
-    return True
+def receive(path, name, body):
+    if name not in ("send", "dismiss", "reopen"):
+        raise ValueError(name)
+    known = {i["id"] for i in items(read(path / "data.json"))}
+    event = dict(type=name, ids=[i for i in body["ids"] if i in known], at=time.strftime("%Y-%m-%dT%H:%M:%S%z"))
+    if name == "send":
+        event["result"] = dict(body["result"])
+    with open(path / "answers.jsonl", "a", encoding="utf-8") as file:
+        file.write(json.dumps(event, ensure_ascii=False) + "\n")
 
 
 def open_page(args):
@@ -334,11 +148,7 @@ def open_page(args):
     if args.copy:
         if data is None:
             raise Problem("--copy needs a JSON file.")
-        ident = secrets.token_hex(4)
-        target = Path(tempfile.mkdtemp(prefix=f"{KIND}-")) / f"{KIND}.html"
-        target.write_text(render(dict(data, id=ident, theme=read(look()))), encoding="utf-8")
-        started = not args.no_browser and browse(target.as_uri())
-        return dict(page=str(target), browser="started, not confirmed" if started else "not opened",
+        return dict(snapshot(dict(data, id=secrets.token_hex(4)), not args.no_browser),
                     answers="The user copies them into the chat.")
     if args.to:
         path = folder(args.to)
@@ -353,20 +163,10 @@ def open_page(args):
             write(path / "data.json", dict(old, questions=old["questions"] + data["questions"]))
     else:
         path = store() / f"{time.strftime('%m%d')}-{secrets.token_hex(3)}"
-        path.mkdir(parents=True, mode=0o700)
-        write(path / "session.json", dict(token=secrets.token_urlsafe(24)))
-        write(path / "data.json", data)
-    (path / "seen").unlink(missing_ok=True)
-    url = start(path)
-    opened = not args.no_browser and browse(url)
-    # Only the page itself can prove that a browser showed it.
-    for _ in range(100 if opened else 0):
-        if (path / "seen").exists():
-            break
-        time.sleep(.1)
+        create(path, data)
+    page = show(path, not args.no_browser)
     left = still_open(read(path / "data.json"), events(path))
-    return dict(id=path.name, url=url, opened=(path / "seen").exists(), open=len(left),
-                batches=-(-len(left) // BATCH))
+    return dict(id=path.name, **page, open=len(left), batches=-(-len(left) // BATCH))
 
 
 def answers(args):
@@ -424,18 +224,12 @@ def pages(args):
     return rows
 
 
-def example(args):
-    return json.loads(BLOCK.search(TEMPLATE.read_text(encoding="utf-8"))[0].split("\n", 1)[1].rsplit("\n", 1)[0])
-
-
 def close(args):
     path = folder(args.id)
     unread = len(events(path)) - read(path / "read.json", 0)
     if unread and not args.discard:
         raise Problem("There are answers here that nobody has read. Read them first.")
-    # The server stops by itself once its data is gone.
-    (path / "data.json").unlink()
-    shutil.rmtree(path)
+    delete(path)
     return dict(id=args.id, page="closed")
 
 
@@ -460,10 +254,10 @@ def main():
     one.add_argument("id")
     one.add_argument("--discard", action="store_true", help="Also when there are unread answers")
     if sys.argv[1:2] == ["_serve"]:
-        return serve(folder(sys.argv[2]))
+        return serve(folder(sys.argv[2]), view, receive)
     args = parser.parse_args()
     sys.stdout.reconfigure(encoding="utf-8")
-    run = dict(example=example, open=open_page, answers=answers, withdraw=withdraw, list=pages, close=close)[args.command]
+    run = dict(example=lambda args: example(), open=open_page, answers=answers, withdraw=withdraw, list=pages, close=close)[args.command]
     try:
         result = run(args)
         after = None

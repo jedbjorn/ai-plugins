@@ -24,7 +24,7 @@ Use the [Claude Code desktop Code tab](https://code.claude.com/docs/en/desktop) 
 A web-only conversation cannot use a plugin installed solely on your computer. GSD also needs
 independent agents. See the [native checks](../tests/platform-checks.md) for precise coverage.
 
-The table covers Video Pipeline, Presentation Pipeline and GSD. A-Lotta and WTF are new. They have been tested on Linux.
+The table covers Video Pipeline, Presentation Pipeline and GSD. A-Lotta, WTF and State are new. They have been tested on Linux.
 Their Python tool also has code for macOS and Windows.
 
 ## What your agent checks
@@ -35,7 +35,7 @@ Their Python tool also has code for macOS and Windows.
   checks and PDF export use Chrome, Edge, Chromium or Brave.
 - **[GSD](gsd.md)** works through a correction on sample copies and checks that newer edits
   are preserved. Ordinary use needs no special host profile or permission settings.
-- **[A-Lotta](a-lotta.md)** and **[WTF](wtf.md)** serve an example page on this computer. They need Python 3.9 or
+- **[A-Lotta](a-lotta.md)**, **[WTF](wtf.md)** and **[State](state.md)** serve an example page on this computer. They need Python 3.9 or
   later and a current browser.
 
 Both media plugins use the same edition on macOS and Linux. The source folder retains its
@@ -57,6 +57,7 @@ offline after it is built. Take private notes out of shareable copies.
 
 A-Lotta and WTF keep a page's content and your answers in your user profile until the agent closes the
 page. The page is reachable only from this computer, through a private link. Your agent reads what you send.
+State keeps its list the same way until the agent deletes it.
 
 Both video editions include an optional connection to Canva. You can leave it disconnected and
 make thumbnails locally. If you connect it, approve the public text and specific artwork, including

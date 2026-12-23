@@ -209,6 +209,8 @@ class Both(Case):
     @unittest.skipIf("TEST_PAGES_PLUGIN" in os.environ, "Compares the source folders")
     def test_both_plugins_ship_the_same_tool(self):
         self.assertEqual((QUESTIONS / "tools/page.py").read_bytes(), (DECISIONS / "tools/page.py").read_bytes())
+        shared = {(ROOT / "plugins" / p / "tools/localpage.py").read_bytes() for p in ("a-lotta", "wtf", "state")}
+        self.assertEqual(len(shared), 1)
 
 
 @unittest.skipUnless((DECISIONS / "templates/decisions.html").is_file(), "Another plugin is under test")

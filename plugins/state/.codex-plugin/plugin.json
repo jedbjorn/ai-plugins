@@ -1,0 +1,21 @@
+{
+  "name": "state",
+  "version": "0.1.0",
+  "description": "See where a large project stands. The page updates when your agent pushes.",
+  "license": "Apache-2.0",
+  "skills": "./skills/",
+  "hooks": "./hooks/codex.json",
+  "interface": {
+    "displayName": "State",
+    "shortDescription": "See where a large project stands",
+    "category": "Productivity",
+    "defaultPrompt": [
+      "State? Show me where this project stands."
+    ],
+    "brandColor": "#8a5a9e",
+    "composerIcon": "./assets/icon.png",
+    "logo": "./assets/icon.png",
+    "websiteURL": "https://jedbjorn.github.io/ai-plugins/state.html",
+    "privacyPolicyURL": "https://jedbjorn.github.io/ai-plugins/install.html#privacy"
+  }
+}

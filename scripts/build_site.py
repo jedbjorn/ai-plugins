@@ -27,6 +27,7 @@ GUIDES = {
     "gsd": ("gsd", "GSD", "Try an independently reviewed task in Claude Code, ChatGPT desktop or Codex."),
     "a-lotta": ("a-lotta", "A-Lotta", "Answer your agent's questions ten at a time while the chat continues."),
     "wtf": ("wtf", "WTF", "Consolidate your decisions, settle conflicts and clean up stale context."),
+    "state": ("state", "State", "See where a large project stands, with progress and time left worked out for you."),
     "maintainers": ("maintainers", "Maintainers", "Test the plugins, package a release and publish this site."),
 }
 FONTS = ("DMMono-Regular.ttf", "InstrumentSans-Variable.ttf", "InstrumentSerif-Regular.ttf", "InstrumentSerif-Italic.ttf")
@@ -53,7 +54,7 @@ def packages():
         folder = ROOT / directory
         name = folder.name
         icon = {"video-pipeline": "video", "presentation-pipeline": "slides", "gsd": "gsd",
-                "a-lotta": "a-lotta", "wtf": "wtf"}[name]
+                "a-lotta": "a-lotta", "wtf": "wtf", "state": "state"}[name]
         editions = [name] if name in PORTABLE else [name, name + "-windows"]
         prompt, = re.findall(r"```text\n(.*?)\n```", read(folder / "README.md"), re.S)
         if readme.count(prompt) != 1 or REPO not in prompt or len(prompt) > 160:

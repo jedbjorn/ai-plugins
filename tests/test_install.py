@@ -26,7 +26,7 @@ class Installation(unittest.TestCase):
         self.addCleanup(env.stop)
 
     def test_native_edition_has_all_skills(self):
-        for product, count in (("gsd", 3), ("video", 8), ("slides", 6), ("a-lotta", 1), ("wtf", 1)):
+        for product, count in (("gsd", 3), ("video", 8), ("slides", 6), ("a-lotta", 1), ("wtf", 1), ("state", 1)):
             for windows in (True, False):
                 with self.subTest(product=product, windows=windows):
                     plugin = verify_plugins.package(product, windows)

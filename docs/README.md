@@ -9,6 +9,7 @@ Pick a job. Each guide starts with an example you can inspect before installing 
 | Have a second agent check a precise change | [GSD](gsd.md) | [Follow a review](https://jedbjorn.github.io/ai-plugins/#gsd) |
 | Answer a lot of questions without stopping the chat | [A-Lotta](a-lotta.md) | [See how it works](a-lotta.md#how-it-works) |
 | Find out what I decided and settle conflicts | [WTF](wtf.md) | [See how it works](wtf.md#how-it-works) |
+| See where a large project stands | [State](state.md) | [See how it works](state.md#how-it-works) |
 
 ## Getting set up
 
