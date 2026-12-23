@@ -56,6 +56,8 @@ jobs:
         with:
           python-version: '3.13'
       - name: Verify the native plugin editions, GSD worktrees and plain copies
+        env:
+          DECK_BROWSER: ${{ matrix.browser }}
         run: |
           python tests/test_install.py
           python scripts/verify_plugins.py video
