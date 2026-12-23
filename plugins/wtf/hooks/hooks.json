@@ -11,6 +11,18 @@
             "if": "Bash(*page.py*)"
           }
         ]
+      },
+      {
+        "matcher": "PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "shell": "powershell",
+            "command": "py -3 -IB -c \"import os,runpy,sys; f=os.path.join(os.environ['CLAUDE_PLUGIN_ROOT'],'tools','page.py'); sys.argv=[f,'hook']; runpy.run_path(f,run_name='__main__')\"",
+            "timeout": 15,
+            "if": "PowerShell(*page.py*)"
+          }
+        ]
       }
     ]
   }

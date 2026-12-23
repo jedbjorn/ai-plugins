@@ -26,8 +26,8 @@ Python 3.9 or later: `python3`, or `py` on Windows.
 1. **Collect.** Leave out what the files or the chat already settle. Put urgent questions first. Each one
    needs a plain question, a short `about`, real `options` with their cost in `why`, and a `recommended`
    one if you have a view. Don't pad a batch, and never ask for passwords or keys.
-2. **Open.** Write the JSON file to a temporary folder and open it. If `opened` is false, give the user the `url`.
-   Otherwise say nothing about it. A hook shows the user the `line` with the link.
+2. **Open.** Write the JSON file to a temporary folder and open it. Give the user the
+   `url` once. After that a hook shows them the `line` with every update, so don't repeat it.
 3. **Keep going.** Do whatever doesn't depend on them.
 4. **Pick up answers.** If your host wakes you when a background command ends (Claude Code:
    `run_in_background`), run `answers ID --wait` that way, and again while questions are open. Otherwise run `answers ID`

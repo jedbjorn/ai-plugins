@@ -13,6 +13,8 @@ import unittest
 from urllib.parse import urlsplit
 import warnings
 
+from hook_shells import answers
+
 ROOT = Path(__file__).resolve().parents[1]
 QUESTIONS = Path(os.environ.get("TEST_PAGES_PLUGIN", ROOT / "plugins/a-lotta"))
 DECISIONS = Path(os.environ.get("TEST_PAGES_PLUGIN", ROOT / "plugins/wtf"))
@@ -196,7 +198,6 @@ class Questions(Case):
 
 
 class Both(Case):
-    @unittest.skipIf(os.name == "nt", "Runs the hook command in a POSIX shell")
     def test_a_line_in_the_chat_when_a_page_opens_and_when_answers_come_in(self):
         both = ((QUESTIONS, "questions", questions(2), ["q1"], {"answers": [{"id": "q1", "choice": "Yes"}]},
                  "A-Lotta: 2 questions open", "A-Lotta: 1 answer in, 1 question open"),
@@ -210,14 +211,11 @@ class Both(Case):
                 page = self.open(data)
                 self.assertEqual(page["line"], f"{first} · {page['url']}")
                 printed = json.dumps(page, ensure_ascii=False, indent=1)
-                for file, root in (("hooks.json", "CLAUDE_PLUGIN_ROOT"), ("codex.json", "PLUGIN_ROOT")):
-                    rule = json.loads((plugin / "hooks" / file).read_bytes())["hooks"]["PostToolUse"][0]["hooks"][0]
-                    for command, said in (("python3 page.py open x", {"systemMessage": page["line"]}), ("cat x", None)):
-                        event = dict(hook_event_name="PostToolUse", tool_input={"command": command}, tool_response={"stdout": printed})
-                        done = subprocess.run(["sh", "-c", rule["command"]], env=dict(self.env, **{root: str(plugin)}),
-                                              input=json.dumps(event).encode(), capture_output=True, timeout=40)
-                        self.assertEqual((done.returncode, done.stderr), (0, b""))
-                        self.assertEqual(json.loads(done.stdout) if done.stdout else None, said)
+                for command, said in (("python3 page.py open x", {"systemMessage": page["line"]}), ("cat x", None)):
+                    event = dict(hook_event_name="PostToolUse", tool_input={"command": command}, tool_response={"stdout": printed})
+                    given = list(answers(plugin, event, self.env))
+                    self.assertGreater(len(given), 1)
+                    self.assertEqual(given, [said] * len(given))
                 self.assertNotIn("line", self.run_tool("answers", page["id"]))
                 self.assertEqual(self.http(page, "send", {"ids": ids, "result": result})[0], 200)
                 self.assertEqual(self.run_tool("answers", page["id"])["line"], f"{second} · {page['url']}")

@@ -23,6 +23,32 @@
             "if": "Bash(*state.py*)"
           }
         ]
+      },
+      {
+        "matcher": "PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "shell": "powershell",
+            "command": "py -3 -IB -c \"import os,runpy,sys; f=os.path.join(os.environ['CLAUDE_PLUGIN_ROOT'],'tools','state.py'); sys.argv=[f,'hook','push']; runpy.run_path(f,run_name='__main__')\"",
+            "timeout": 15,
+            "if": "PowerShell(git push *)"
+          },
+          {
+            "type": "command",
+            "shell": "powershell",
+            "command": "py -3 -IB -c \"import os,runpy,sys; f=os.path.join(os.environ['CLAUDE_PLUGIN_ROOT'],'tools','state.py'); sys.argv=[f,'hook','push']; runpy.run_path(f,run_name='__main__')\"",
+            "timeout": 15,
+            "if": "PowerShell(git -C *)"
+          },
+          {
+            "type": "command",
+            "shell": "powershell",
+            "command": "py -3 -IB -c \"import os,runpy,sys; f=os.path.join(os.environ['CLAUDE_PLUGIN_ROOT'],'tools','state.py'); sys.argv=[f,'hook','line']; runpy.run_path(f,run_name='__main__')\"",
+            "timeout": 15,
+            "if": "PowerShell(*state.py*)"
+          }
+        ]
       }
     ]
   }

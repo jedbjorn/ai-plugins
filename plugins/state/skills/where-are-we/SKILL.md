@@ -26,9 +26,9 @@ Python 3.9 or later: `python3`, or `py` on Windows. Run it in the project folder
 | `state.py close` | Deletes the list |
 
 1. **Start** when a job has many parts or subagents and has no list yet. Write the JSON file to a temporary folder.
-   One item is one result the user would recognize, not a step or a file. If `opened` is false, give the user the `url`.
+   One item is one result the user would recognize, not a step or a file. Give the user the `url` once.
 2. **On every push** the main agent gets a note with the open items. Check off what is finished, mark what has
-   started, and carry on. One command, and no summary in the chat: a hook shows the user the `line`. Without that note, do it after each push yourself.
+   started, and carry on. One command, and no summary in the chat. A hook shows the user the `line` with the link. Without that note, do it after each push yourself.
 3. **Between pushes** update only when you need the user, when they have answered, or when the scope changes.
 
 Done means finished and checked, not just written. Mark items as `doing` when work on them starts, because

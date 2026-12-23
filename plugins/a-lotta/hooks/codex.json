@@ -7,6 +7,7 @@
           {
             "type": "command",
             "command": "python3 -IB \"${PLUGIN_ROOT}/tools/page.py\" hook 2>/dev/null || py -3 -IB \"${PLUGIN_ROOT}/tools/page.py\" hook 2>/dev/null || true",
+            "commandWindows": "py -3 -IB -c \"import os,runpy,sys; f=os.path.join(os.environ['PLUGIN_ROOT'],'tools','page.py'); sys.argv=[f,'hook']; runpy.run_path(f,run_name='__main__')\"",
             "timeout": 15
           }
         ]
