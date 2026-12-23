@@ -24,8 +24,9 @@ Use the [Claude Code desktop Code tab](https://code.claude.com/docs/en/desktop) 
 A web-only conversation cannot use a plugin installed solely on your computer. GSD also needs
 independent agents. See the [native checks](../tests/platform-checks.md) for precise coverage.
 
-The table covers Video Pipeline, Presentation Pipeline and GSD. A-Lotta, WTF and State are new. They have been tested on Linux.
-Their Python tool also has code for macOS and Windows.
+The table covers Video Pipeline, Presentation Pipeline and GSD. A-Lotta, WTF and State are new.
+Their automated checks pass on macOS, Linux and Windows, and their pages opened in the default browser on macOS and Linux.
+Installing them through a host app has been tested on Linux.
 
 ## What your agent checks
 
