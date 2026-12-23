@@ -3,7 +3,7 @@ name: did-i-say
 description: Consolidate the user's decisions and surface conflicts on a browser page. Use when similar or conflicting decisions exist.
 ---
 
-# What the fuck did I say?
+# What the f\*\*k did I say?
 
 Gather decisions, merge them, show the conflicts first, then clean up the local files the user has reviewed.
 

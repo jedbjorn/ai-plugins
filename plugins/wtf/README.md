@@ -2,7 +2,7 @@
 
 **Claude Code, ChatGPT desktop and Codex · macOS, Linux and Windows**
 
-What the fuck did I say? Your agent gathers your decisions, merges them and puts the conflicts on top. You settle
+What the f\*\*k did I say? Your agent gathers your decisions, merges them and puts the conflicts on top. You settle
 them in your browser, and it cleans up the local files.
 
 [Guide](https://jedbjorn.github.io/ai-plugins/wtf.html)
