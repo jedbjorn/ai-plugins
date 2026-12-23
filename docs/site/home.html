@@ -153,7 +153,7 @@
   <div class="example" role="region" id="wtf" aria-labelledby="tab-wtf">
     <div class="pitch">
       <p class="eyebrow">WTF · Decisions</p>
-      <h3>What the&nbsp;fuck <br>did I&nbsp;say?</h3>
+      <h3>What the&nbsp;f**k <br>did I&nbsp;say?</h3>
       <p>Your agent uses it when it finds similar or conflicting decisions. It gathers them from the chat, instruction files, memory and notes, and merges the repeats.</p>
       <p>Conflicts come first. Choose the side that holds, and your agent cleans up the local files for the decisions you reviewed.</p>
       <div class="actions">
@@ -172,29 +172,37 @@
           <div class="list">
             <p class="part flag">Conflicts</p>
             <fieldset class="clash">
-              <legend>When do the walks start?</legend>
-              <p class="about">Two notes disagree, and both are still in use.</p>
-              <label><input type="radio" name="wtf-start"><span><b>5:30</b><em>Recommended</em><small>You, 12 May. Written in AGENTS.md:14</small></span></label>
-              <label><input type="radio" name="wtf-start"><span><b>6:00</b><small>You, 2 April. Written in notes/plan.md:8</small></span></label>
+              <legend>Messages to guests: ask you first, or just send?</legend>
+              <p class="about">You said both, so some go out without you and some wait for days.</p>
+              <label><input type="radio" name="wtf-send"><span><b>Just send</b><em>Recommended</em><small>“Stop asking me about every text.” You, 12 May. AGENTS.md:14</small></span></label>
+              <label><input type="radio" name="wtf-send"><span><b>Ask first</b><small>“Nothing goes out without my OK.” You, 2 April. notes/plan.md:8</small></span></label>
             </fieldset>
-            <p class="part">The plan</p>
-            <p class="decision"><strong>Twelve people at most.</strong> A larger group drowns out the street. <small>Merged from the chat, AGENTS.md:15 and notes/plan.md:21</small></p>
-            <p class="rest">+ 8 more in this batch</p>
+            <fieldset class="clash">
+              <legend>Does a guest need an account?</legend>
+              <p class="about">The booking form has no login. The plan still asks for one.</p>
+              <label><input type="radio" name="wtf-account"><span><b>No account</b><em>Recommended</em><small>“An email is enough.” You, 10 May. AGENTS.md:22</small></span></label>
+              <label><input type="radio" name="wtf-account"><span><b>Everyone signs in</b><small>“Everybody gets a login.” You, 28 March. notes/plan.md:15</small></span></label>
+            </fieldset>
+            <p class="part">Said three times, now one</p>
+            <p class="decision"><strong>Only a person cancels a booking.</strong> The assistant can suggest it. <small>Merged from the chat, AGENTS.md:31 and notes/plan.md:21</small></p>
+            <p class="rest">+ 7 more in this batch</p>
           </div>
           <div class="cleanup">
             <p class="part">Then your agent cleans up</p>
             <ul>
-              <li data-side><code>AGENTS.md:14</code><span>Walks start at 5:30.</span><small>Kept</small></li>
-              <li data-side class="gone"><code>notes/plan.md:8</code><span>Walks start at 6:00.</span><small>Removed</small></li>
-              <li><code>AGENTS.md:15</code><span>Twelve people at most.</span><small>Kept</small></li>
-              <li class="gone"><code>notes/plan.md:21</code><span>Twelve people at most.</span><small>Removed</small></li>
+              <li data-side><code>AGENTS.md:14</code><span>Send messages without asking.</span><small>Kept</small></li>
+              <li data-side class="gone"><code>notes/plan.md:8</code><span>Ask before every message.</span><small>Removed</small></li>
+              <li data-side><code>AGENTS.md:22</code><span>Guests need no account.</span><small>Kept</small></li>
+              <li data-side class="gone"><code>notes/plan.md:15</code><span>Every guest signs in.</span><small>Removed</small></li>
+              <li><code>AGENTS.md:31</code><span>Only a person cancels a booking.</span><small>Kept</small></li>
+              <li class="gone"><code>notes/plan.md:21</code><span>Never cancel a booking yourself.</span><small>Removed</small></li>
             </ul>
-            <p class="about">With 5:30 chosen, the other line goes. Each decision now lives in one place.</p>
+            <p class="about">Both conflicts are settled. Each decision now lives in one place.</p>
           </div>
         </div>
         <div class="send">
           <button type="button" class="go" hidden>Send my marks</button>
-          <p class="note">1 conflict without an answer. The rest counts as right.</p>
+          <p class="note">2 conflicts without an answer. The rest counts as right.</p>
           <button type="button" class="again" hidden>Restart example</button>
         </div>
       </div>

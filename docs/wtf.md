@@ -1,6 +1,6 @@
 # WTF
 
-What the fuck did I say? Your decisions in one place, with the conflicts on top.
+What the f\*\*k did I say? Your decisions in one place, with the conflicts on top.
 
 [Settle a sample conflict](https://jedbjorn.github.io/ai-plugins/#wtf) · [Copy the install request](https://jedbjorn.github.io/ai-plugins/#install-wtf)
 

@@ -130,7 +130,7 @@ rest whenever you like. The chat keeps going, and your agent picks up each answe
 
 ### WTF
 
-> What the fuck did I say? Consolidate my decisions and show me the conflicts.
+> What the f\*\*k did I say? Consolidate my decisions and show me the conflicts.
 
 Your agent gathers decisions from the chat, instruction files, memory and notes, and merges the repeats.
 Conflicts come first. You choose what holds, and it cleans up the local files.
