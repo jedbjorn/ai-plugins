@@ -1,6 +1,6 @@
 {
   "name": "a-lotta",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Answer a lot of questions on one page, ten at a time, while the chat continues.",
   "license": "Apache-2.0",
   "skills": "./skills/",

@@ -7,8 +7,10 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 import unittest
+from unittest.mock import patch
 from urllib.request import ProxyHandler, build_opener
 import warnings
 
@@ -78,6 +80,21 @@ class List(Case):
         self.assertIn('"timeline"', html)
         self.assertEqual(html.count("</script>"), 2)
         self.assertEqual(page["Needs you"], ["3 Invoices: Which address goes on them?"])
+
+    def test_the_page_starts_without_asking_the_network(self):
+        path = self.base / "list"
+        state.create(path, state.build(plan(), 0))
+        with patch("socket.getfqdn", side_effect=AssertionError("A slow name lookup would delay the page.")):
+            server = threading.Thread(target=state.serve, args=(path, state.view, None), daemon=True)
+            server.start()
+            for _ in range(100):
+                if state.running(path) or not server.is_alive():
+                    break
+                time.sleep(.05)
+            found = state.running(path)
+        state.delete(path)
+        server.join(10)
+        self.assertTrue(found)
 
     def test_check_off_move_and_add(self):
         self.assertEqual(self.new()["done"], "1 of 5")
