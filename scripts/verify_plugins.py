@@ -13,13 +13,15 @@ from zipfile import ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
 EXAMPLES = ROOT / "docs/examples"
-PRODUCTS = {"video": "video-pipeline", "slides": "presentation-pipeline", "gsd": "gsd"}
+PRODUCTS = {"video": "video-pipeline", "slides": "presentation-pipeline", "gsd": "gsd",
+            "a-lotta": "a-lotta", "wtf": "wtf", "state": "state"}
+PORTABLE = ("gsd", "a-lotta", "wtf", "state")
 FONTS = ("DMMono-Regular.ttf", "InstrumentSans-Variable.ttf", "InstrumentSerif-Regular.ttf", "InstrumentSerif-Italic.ttf")
 
 
 def package(product, windows=None):
-    if product == "gsd":
-        return ROOT / "plugins/gsd"
+    if product in PORTABLE:
+        return ROOT / "plugins" / product
     if windows is None:
         windows = sys.platform == "win32"
     return ROOT / "plugins" / ("windows" if windows else "arch-linux") / (
@@ -125,6 +127,22 @@ def gsd(tools, output, full):
     return checks
 
 
+def pages(tools, output, full):
+    result = run(output, tools / "page.py", "example")
+    require(json.loads(result)["title"], "Missing example.")
+    tests = [] if full else ["Both"]
+    run(output, ROOT / "tests/test_pages.py", *tests, TEST_PAGES_PLUGIN=str(tools.parent))
+    return ["example page served locally", "copy page without a server"] + (
+        ["answers in parts", "browser checks where available"] if full else [])
+
+
+def state(tools, output, full):
+    tests = [] if full else ["List.test_the_example_becomes_a_page"]
+    run(output, ROOT / "tests/test_state.py", *tests, TEST_STATE_PLUGIN=str(tools.parent))
+    return ["example list served locally"] + (
+        ["progress and estimate", "push hook", "browser checks where available"] if full else [])
+
+
 def verify(product, plugin, full=False):
     versions = set()
     for host in ("claude", "codex"):
@@ -138,7 +156,7 @@ def verify(product, plugin, full=False):
         require(skill.read_text(encoding="utf-8") == source.read_text(encoding="utf-8"),
                 f"The installed {source.parent.name} skill differs from the selected version.")
     with tempfile.TemporaryDirectory(prefix="plugin check ") as tmp:
-        checks = {"video": video, "slides": slides, "gsd": gsd}[product](plugin / "tools", Path(tmp), full)
+        checks = {"video": video, "slides": slides, "gsd": gsd, "a-lotta": pages, "wtf": pages, "state": state}[product](plugin / "tools", Path(tmp), full)
     return dict(package=manifest["name"], version=manifest["version"], verified=checks)
 
 

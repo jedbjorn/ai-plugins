@@ -1,0 +1,20 @@
+{
+  "name": "wtf",
+  "version": "0.1.0",
+  "description": "What the fuck did I say? Consolidate decisions, surface conflicts and clean up.",
+  "license": "Apache-2.0",
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "WTF",
+    "shortDescription": "Consolidate decisions and surface conflicts",
+    "category": "Productivity",
+    "defaultPrompt": [
+      "WTF did I say? Consolidate my decisions for this project and show me the conflicts first."
+    ],
+    "brandColor": "#c9729a",
+    "composerIcon": "./assets/icon.png",
+    "logo": "./assets/icon.png",
+    "websiteURL": "https://jedbjorn.github.io/ai-plugins/wtf.html",
+    "privacyPolicyURL": "https://jedbjorn.github.io/ai-plugins/install.html#privacy"
+  }
+}

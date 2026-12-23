@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" role="img" aria-label="WTF">
+  <rect width="64" height="64" rx="14" fill="#791b3e"/>
+  <path d="M12 14l14 14M52 14L38 28" fill="none" stroke="#f59d3c" stroke-linecap="round" stroke-width="5"/>
+  <path d="M32 32v18M23 42l9 9 9-9" fill="none" stroke="#fff1f4" stroke-linecap="round" stroke-linejoin="round" stroke-width="5"/>
+  <circle cx="32" cy="30" r="5" fill="#fff1f4"/>
+</svg>

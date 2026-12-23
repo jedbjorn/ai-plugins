@@ -13,6 +13,7 @@ import tempfile
 from urllib.parse import quote, urlsplit
 
 import site_stats
+from verify_plugins import PORTABLE
 
 ROOT = Path(__file__).resolve().parents[1]
 DOCS = ROOT / "docs"
@@ -24,6 +25,9 @@ GUIDES = {
     "video": ("video", "Video Pipeline", "Edit an English recording by transcript and review cuts, sound and screen redaction."),
     "presentations": ("presentations", "Presentation Pipeline", "Build, check and export a branded offline presentation with your local agent."),
     "gsd": ("gsd", "GSD", "Try an independently reviewed task in Claude Code, ChatGPT desktop or Codex."),
+    "a-lotta": ("a-lotta", "A-Lotta", "Answer your agent's questions ten at a time while the chat continues."),
+    "wtf": ("wtf", "WTF", "Consolidate your decisions, settle conflicts and clean up stale context."),
+    "state": ("state", "State", "See where a large project stands, with progress and time left worked out for you."),
     "maintainers": ("maintainers", "Maintainers", "Test the plugins, package a release and publish this site."),
 }
 FONTS = ("DMMono-Regular.ttf", "InstrumentSans-Variable.ttf", "InstrumentSerif-Regular.ttf", "InstrumentSerif-Italic.ttf")
@@ -49,8 +53,9 @@ def packages():
     for title, directory, columns in re.findall(r"^\| \[([^\]]+)\]\((plugins/[^)]+)\) \| (.*)\|$", readme, re.M):
         folder = ROOT / directory
         name = folder.name
-        icon = {"video-pipeline": "video", "presentation-pipeline": "slides", "gsd": "gsd"}[name]
-        editions = [name] if name == "gsd" else [name, name + "-windows"]
+        icon = {"video-pipeline": "video", "presentation-pipeline": "slides", "gsd": "gsd",
+                "a-lotta": "a-lotta", "wtf": "wtf", "state": "state"}[name]
+        editions = [name] if name in PORTABLE else [name, name + "-windows"]
         prompt, = re.findall(r"```text\n(.*?)\n```", read(folder / "README.md"), re.S)
         if readme.count(prompt) != 1 or REPO not in prompt or len(prompt) > 160:
             raise ValueError(f"Check the shared install request for {name}.")
@@ -87,7 +92,7 @@ def installation_table():
             columns.append(f'<td><span class="{value}" aria-hidden="true">{mark}</span>'
                            f'<span class="sr">{meaning}</span></td>')
         label = escape(title)
-        alias = f'<span id="install-{name}-windows" class="legacy-anchor"></span>' if name != "gsd" else ""
+        alias = f'<span id="install-{name}-windows" class="legacy-anchor"></span>' if name not in PORTABLE else ""
         draft = "codex://threads/new?prompt=" + quote(prompt, safe="")
         rows.append(f"""<tbody id="install-{name}" data-edition="{label}">
           <tr>
@@ -211,7 +216,8 @@ def build(out):
         download_date=date.fromisoformat(downloads["sampled"]).strftime("%d %b %Y"))
     page = Template(read(DOCS / "site/page.html"))
     title = "ai-plugins · Open-source plugins for Claude Code, ChatGPT and Codex"
-    summary = "Edit video by transcript, make offline HTML presentations and get a second agent to check edits. Try the examples and copy a prompt to install."
+    summary = ("Edit video by transcript, make offline presentations and get a second agent to check edits. Answer questions "
+               "in batches, settle conflicting decisions and follow a long job. Try the examples.")
     write(out / "index.html", page.substitute(title=title, description=summary, canonical=ORIGIN, kind="home", body=home))
     for slug, (_, label, description) in GUIDES.items():
         write(out / f"{slug}.html", page.substitute(

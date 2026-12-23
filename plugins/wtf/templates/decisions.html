@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'">
+<title>Decisions</title>
+<!-- The content. Swap this block and nothing else. Write every "<" in it as \u003c. -->
+<script type="application/json" id="data">
+{
+  "id": "garden-1",
+  "title": "Decisions for the garden",
+  "sections": [
+    {
+      "title": "Conflicts",
+      "items": [
+        {
+          "id": "0",
+          "title": "Where does the compost go?",
+          "text": "Two notes disagree, and both are still in use.",
+          "options": [
+            {
+              "label": "Behind the shed",
+              "why": "You, 3 May. Written in notes.md:12",
+              "recommended": true
+            },
+            {
+              "label": "Next to the beds",
+              "why": "You, 20 April. Written in plan.md:4"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "The plan",
+      "items": [
+        {
+          "id": "1",
+          "title": "Vegetables on the south side",
+          "text": "The beds go where the lawn gets sun from ten o'clock on. The lawn stays on the north side.",
+          "note": "Changed today",
+          "quotes": [
+            {
+              "text": "nobody sits on that side anyway",
+              "by": "You, 3 May"
+            }
+          ],
+          "details": [
+            "Four beds of 120 by 240 cm",
+            "A path of 60 cm between them"
+          ]
+        },
+        {
+          "id": "2",
+          "title": "Rain water first",
+          "text": "Two barrels feed the beds. The tap is only for dry weeks.",
+          "details": [
+            "Both barrels stand at the shed"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Doing it",
+      "items": [
+        {
+          "id": "3",
+          "title": "We build the beds ourselves",
+          "text": "Larch, no treatment. Only the soil is delivered."
+        }
+      ]
+    }
+  ]
+}
+</script>
+<style>
+/* Your look, light first and then dark: change these few lines, the rest follows. */
+:root{color-scheme:light dark;--bg:light-dark(#fbf3f4,#171213);--panel:light-dark(#fff,#1e191a);--well:light-dark(#f6eeef,#140f10);--hover:light-dark(#f1e9ea,#2d2728);--line:light-dark(#e7dfe0,#2f292a);--field:light-dark(#8f8386,#766a6d);--ink:light-dark(#241b1d,#f4e8ea);--soft:light-dark(#4b4143,#cbbfc1);--dim:light-dark(#685e5f,#a59a9c);--accent:#791b3e;--on-accent:light-dark(#fff,#fff1f4);--accent-rim:light-dark(#791b3e,#c9729a);--accent-text:light-dark(#791b3e,#f5c9dd);--chosen:light-dark(#f3eaee,#351e25);--mark:light-dark(#a34b00,#f59d3c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body,h1,h2,h3,p,ul,blockquote{margin:0}ul{padding:0;list-style:none}
+body{background:var(--bg);color:var(--ink);font:400 16px/1.55 Inter,system-ui,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;overflow-wrap:anywhere}
+button,textarea{font:inherit;color:inherit}button{background:none;border:0;padding:0;cursor:pointer;text-align:left}button:disabled{cursor:default;opacity:.48}
+textarea{display:block;width:100%;padding:8px 11px;border:1px solid var(--field);border-radius:9px;background:var(--well);line-height:1.5;resize:vertical}textarea::placeholder{color:var(--dim);opacity:1}
+:focus-visible{outline:2px solid var(--accent-text);outline-offset:2px;border-radius:5px}
+.go{flex:none;min-height:38px;padding:0 18px;border:1px solid var(--accent-rim);border-radius:999px;background:var(--accent);color:var(--on-accent);font-weight:600;font-size:14.5px}.go:disabled{background:none;color:var(--dim);border-color:var(--line)}
+.text{color:var(--dim);font-size:14px;min-height:32px}.text:hover{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+main{max-width:760px;margin:0 auto;padding:48px clamp(16px,4vw,28px) 96px}
+h1{font-size:29px;line-height:1.2;letter-spacing:-.02em;margin-bottom:14px}.intro{color:var(--soft)}.intro strong{color:var(--ink)}
+h2{font-size:19px;margin:46px 0 4px;padding-top:26px;border-top:1px solid var(--line)}
+.d{padding:18px 0 12px;border-bottom:1px solid var(--line)}.t{color:var(--soft)}.t strong{color:var(--ink)}
+.m{display:flex;flex-wrap:wrap;align-items:center;gap:0 14px;margin-top:4px;font-size:14px;color:var(--dim)}.id{color:var(--mark);font-weight:600;min-width:20px}.why{color:var(--accent-text)}
+.acts{margin-left:auto;display:flex;gap:16px}.acts [aria-pressed=true]{color:var(--mark);font-weight:600}
+.more{margin:8px 0;padding-left:16px;border-left:3px solid var(--line);font-size:15px;color:var(--soft)}.more li{margin-bottom:4px}.more blockquote{margin-bottom:8px;color:var(--ink)}.more footer{font-size:13.5px;color:var(--dim)}
+.opts{margin:9px -10px}.opt{display:flex;gap:11px;width:100%;padding:7px 10px;border-radius:9px;font-size:14.5px;line-height:1.4}.opt:hover{background:var(--hover)}.opt[aria-pressed=true]{background:var(--chosen)}
+.opt i{flex:none;width:18px;height:18px;margin-top:1px;border:1.5px solid var(--field);border-radius:50%;background:var(--well)}.opt[aria-pressed=true] i{border:6px solid var(--accent-rim)}.opt b{font-weight:550}.opt em{font-style:normal;font-size:12.5px;color:var(--accent-text);margin-left:8px;white-space:nowrap}.opt small{display:block;font-size:13px;color:var(--dim)}
+.icon{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;color:var(--dim);font-size:22px;line-height:1}.icon:hover{color:var(--ink);background:var(--hover)}
+main{position:relative}#theme{position:absolute;top:12px;right:14px}h1{padding-right:30px}
+.clash{padding-left:16px;border-left:3px solid var(--mark)}.batch{color:var(--mark);font-size:14px;font-weight:600;margin-bottom:6px}
+.removed .t,.removed .t strong{text-decoration:line-through;color:var(--dim)}
+label{display:block;font-size:14px;color:var(--dim);margin:12px 0}label textarea{margin-top:6px;color:var(--ink);font-size:16px}
+.end{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;margin:14px 0}.said{min-height:1.6em}
+@media(max-width:560px){.acts{margin-left:0;width:100%}}
+#theme i{width:17px;height:17px;border:2px solid;border-radius:50%;background:linear-gradient(90deg,currentColor 50%,transparent 50%)}
+</style>
+</head>
+<body>
+<script>
+const data = JSON.parse(document.getElementById('data').textContent)
+const KEY = `decisions:${data.id}`
+let kept = true
+const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) } catch { kept = false } }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)) } catch { kept = false } }
+/** Everything goes in as text, never as HTML. */
+function el(tag, attrs = {}, ...inside) {
+  const node = document.createElement(tag)
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k.startsWith('on')) node.addEventListener(k.slice(2), v)
+    else if (v === true) node.setAttribute(k, '')
+    else if (v !== false && v != null) node.setAttribute(k, v)
+  }
+  node.append(...inside.flat(Infinity).filter(x => x != null && x !== false))
+  return node
+}
+const clean = s => (s || '').replace(/\s+/g, ' ').trim()
+// Served by tools/page.py: what is sent goes back to the agent, and items that were answered in the chat disappear.
+if (data.host) {
+  const post = async (path, ids, result) => {
+    const answer = await fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ids, result }) })
+    if (!answer.ok) throw new Error(answer.status)
+  }
+  window.formHost = { send: result => post('send', result.covers, result), dismiss: ids => post('dismiss', ids).catch(() => {}), reopen: ids => post('reopen', ids).catch(() => {}) }
+  document.addEventListener('visibilitychange', async () => {
+    if (document.hidden) return
+    try { const now = await fetch('version'); if (now.ok && await now.text() !== data.host) location.reload() } catch {}
+  })
+}
+// Follows the system until the user picks a side.
+const THEME = 'ai-plugins:theme'
+let theme = data.theme
+try { theme ??= localStorage.getItem(THEME) } catch {}
+if (theme) document.documentElement.dataset.theme = theme
+function themeButton() {
+  const isDark = () => (theme ?? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')) === 'dark'
+  const label = () => isDark() ? 'Switch to light mode' : 'Switch to dark mode'
+  const button = el('button', { type: 'button', class: 'icon', id: 'theme', title: label(), 'aria-label': label(), onclick: () => {
+    document.documentElement.dataset.theme = data.theme = theme = isDark() ? 'light' : 'dark'
+    try { localStorage.setItem(THEME, theme) } catch {}
+    if (data.host) fetch('theme', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ theme }) }).catch(() => {})
+    button.title = label(); button.setAttribute('aria-label', label())
+  } }, el('i'))
+  return button
+}
+/** A plugin sets window.formHost = { send(result) { ... } }. Without one, the text is copied for the chat. */
+async function handOver(result) {
+  if (window.formHost?.send) { try { await window.formHost.send(result); return true } catch { return false } }
+  try { await navigator.clipboard.writeText(result.text); return true } catch { return false }
+}
+
+const S = Object.assign({ marks: {}, missing: '', sent: {} }, load())
+if (data.gone) S.sent = data.gone
+// Ten at a time. Only what was on the page counts as right, so every batch is sent on its own.
+const SIZE = 10
+const every = data.sections.flatMap(s => s.items.map(item => ({ item, section: s.title })))
+const batches = Array.from({ length: Math.ceil(every.length / SIZE) }, (_, n) => every.slice(n * SIZE, n * SIZE + SIZE))
+const unsent = n => batches[n].some(x => !S.sent[x.item.id])
+const firstUnsent = () => batches.findIndex((_, n) => unsent(n))
+let at = Math.max(0, firstUnsent()), all = []
+const says = i => clean(`${i.title}. ${i.text}`)
+const out = el('textarea', { readonly: true, rows: 4 }), count = el('p', { class: 'intro' }), said = el('p', { class: 'said', role: 'status' })
+const missing = el('textarea', { rows: 1, oninput: e => { S.missing = e.target.value; changed() } })
+const things = (n, one) => `${n} ${one}${n === 1 ? '' : 's'}`
+const place = () => batches.length > 1 ? `Batch ${at + 1} of ${batches.length}` : ''
+
+function result() {
+  const changes = all.filter(i => S.marks[i.id]?.do).map(i => {
+    const { do: act, words, pick } = S.marks[i.id]
+    return { id: i.id, action: act, said: says(i), ...act === 'change' ? { words: clean(words) } : {}, ...act === 'choose' ? { choice: i.options[pick]?.label } : {} }
+  })
+  const undecided = all.filter(i => i.options && !S.marks[i.id]?.do)
+  const lines = changes.map(c => c.action === 'remove' ? `${c.id} REMOVE: ${c.said}`
+    : c.action === 'choose' ? `${c.id} CHOOSE: ${c.choice}\n   The conflict: ${c.said}`
+    : c.words ? `${c.id} CHANGE: ${c.words}\n   It said: ${c.said}` : `${c.id} CHANGE, no words yet. It says: ${c.said}`)
+  lines.push(...undecided.map(i => `${i.id} STILL IN CONFLICT: ${says(i)}`))
+  if (clean(S.missing)) lines.push(`MISSING: ${clean(S.missing)}`)
+  const text = `My review of "${data.title}" (${place() ? `${place().toLowerCase()}, ` : ''}${things(all.length, 'decision')}).\n` + (lines.length ? `Everything is right except:\n\n${lines.join('\n')}` : 'Everything is right. No changes.')
+  return { form: 'decisions', id: data.id, covers: all.map(i => i.id), batch: at + 1, batches: batches.length, total: all.length, changes, undecided: undecided.map(i => i.id), missing: clean(S.missing), text }
+}
+function changed() {
+  save()
+  const { text, changes, undecided, missing: more } = result(), marks = changes.length + (more ? 1 : 0)
+  out.value = text
+  count.textContent = [marks ? `${things(marks, 'mark')}.` : 'No marks.', undecided.length ? `${things(undecided.length, 'conflict')} without an answer.` : '', 'The rest counts as right.'].filter(Boolean).join(' ')
+  document.getElementById('quiet').hidden = kept
+}
+function row(i) {
+  const words = el('textarea', { rows: 3, oninput: e => { S.marks[i.id] = { ...S.marks[i.id], do: 'change', words: e.target.value }; changed() } })
+  const edit = el('label', {}, 'How should it read?', words)
+  const mark = (act, pick) => {
+    const now = S.marks[i.id] ?? {}
+    // The words stay when a mark is taken away, so nothing typed is lost.
+    S.marks[i.id] = { do: now.do === act && now.pick === pick ? null : act, words: now.words, pick }
+    show(); changed()
+    if (S.marks[i.id].do === 'change') words.focus()
+  }
+  const buttons = ['change', 'remove'].map(act => el('button', { type: 'button', class: 'text', onclick: () => mark(act) }, act === 'remove' ? 'Remove' : i.options ? 'Neither' : 'Change'))
+  const picks = (i.options ?? []).map((o, n) => el('button', { type: 'button', class: 'opt', onclick: () => mark('choose', n) }, el('i'), el('span', {}, el('b', {}, o.label), o.recommended ? el('em', {}, 'Recommended') : null, o.why ? el('small', {}, o.why) : null)))
+  const more = [...(i.quotes ?? []).map(q => el('blockquote', {}, el('p', {}, `“${q.text}”`), q.by ? el('footer', {}, q.by) : null)), i.details?.length ? el('ul', {}, i.details.map(d => el('li', {}, d))) : null, i.sources?.length ? el('p', { class: 'about' }, `Written in ${i.sources.join(', ')}`) : null].filter(Boolean)
+  const inner = el('div', { class: 'more', id: `more-${i.id}`, hidden: true }, more)
+  const why = more.length ? el('button', { type: 'button', class: 'text why', 'aria-expanded': 'false', 'aria-controls': `more-${i.id}`, onclick: () => { inner.hidden = !inner.hidden; why.setAttribute('aria-expanded', String(!inner.hidden)) } }, i.more ?? 'Why') : null
+  const node = el('article', { class: i.options ? 'd clash' : 'd', 'data-id': i.id }, el('p', { class: 't' }, el('strong', {}, /[.?!]$/.test(i.title) ? i.title : `${i.title}.`), ` ${i.text}`),
+    picks.length ? el('div', { class: 'opts', role: 'group', 'aria-label': i.title }, picks) : null,
+    el('div', { class: 'm' }, el('span', { class: 'id' }, i.id), i.note ? el('span', {}, i.note) : null, why, el('span', { class: 'acts' }, buttons)), inner, edit)
+  const show = () => {
+    const m = S.marks[i.id] ?? {}
+    node.classList.toggle('removed', m.do === 'remove'); edit.hidden = m.do !== 'change'
+    if (words.value !== (m.words ?? '')) words.value = m.words ?? ''
+    buttons.forEach((b, n) => b.setAttribute('aria-pressed', String(m.do === ['change', 'remove'][n])))
+    picks.forEach((b, n) => b.setAttribute('aria-pressed', String(m.do === 'choose' && m.pick === n)))
+  }
+  node.show = show; show()
+  return node
+}
+const send = el('button', { type: 'button', class: 'go', id: 'send', onclick: async () => {
+  if (!await handOver(result())) {
+    out.focus(); out.select()
+    said.textContent = `${window.formHost ? 'Sending' : 'Copying'} did not work. The text below is selected: press Ctrl+C, then paste it into the chat.`
+    return
+  }
+  for (const i of all) S.sent[i.id] = 'answered'
+  // The agent has it now. A copy can still get lost, so there the text stays.
+  if (window.formHost) S.missing = missing.value = ''
+  const done = `${place() || 'Your review'} ${window.formHost ? 'sent.' : 'copied. Paste it into the chat.'}`
+  const next = firstUnsent()
+  if (window.formHost && next >= 0) at = next
+  draw()
+  said.textContent = next < 0 && window.formHost ? `${done} You can close this page.` : done
+  if (window.formHost && next >= 0) scrollTo(0, 0)
+} })
+const clear = el('button', { type: 'button', class: 'text', id: 'clear', onclick: () => {
+  if (!confirm('Take away the marks and texts you see here?')) return
+  for (const i of all) delete S.marks[i.id]
+  S.missing = missing.value = ''; document.querySelectorAll('.d').forEach(d => d.show()); changed(); said.textContent = 'The marks are gone.'
+} }, 'Clear these marks')
+const list = el('div'), where = el('p', { class: 'batch' }), steps = el('span', { class: 'acts' })
+function draw() {
+  const batch = batches[at]
+  all = batch.map(x => x.item)
+  where.textContent = [place(), !unsent(at) && (window.formHost ? 'Sent' : 'Copied')].filter(Boolean).join(' · ')
+  list.replaceChildren(...[...new Set(batch.map(x => x.section))].map(name => el('section', {}, el('h2', {}, name), batch.filter(x => x.section === name).map(x => row(x.item)))))
+  send.textContent = `${window.formHost ? 'Send' : 'Copy'} my marks${unsent(at) ? '' : ' again'}`
+  steps.replaceChildren(...[-1, 1].filter(n => batches[at + n]).map(n => el('button', { type: 'button', class: 'text', id: n < 0 ? 'back' : 'next', onclick: () => { at += n; said.textContent = ''; draw(); scrollTo(0, 0) } }, n < 0 ? '‹ Previous batch' : 'Next batch ›')))
+  changed()
+}
+document.title = data.title
+missing.value = S.missing
+document.body.append(el('main', {}, themeButton(), where, el('h1', {}, data.title),
+  el('p', { class: 'intro' }, data.intro ? `${data.intro} ` : '', el('strong', {}, `Everything here counts as right unless you mark it.${every.some(x => x.item.options) ? ' Conflicts need your choice.' : ''}`)), list,
+  el('section', {}, el('h2', {}, 'Done?'), el('label', {}, 'Something missing?', missing), count, el('div', { class: 'end' }, send, clear, steps), said,
+    el('p', { id: 'quiet', hidden: true }, 'This browser does not keep the marks. Copy them before you close the page.'), el('label', {}, 'This is what goes out:', out))))
+draw()
+</script>
+</body>
+</html>

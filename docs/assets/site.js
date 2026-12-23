@@ -62,6 +62,106 @@ if (tabs.length) {
     step = (step + 1) % scenes.length;
     showStep();
   });
+
+  // The three sample pages have a round button for light and dark, like the real ones.
+  document.querySelectorAll(".theme").forEach(button => {
+    const sheet = button.closest(".sheet");
+    function label() {
+      button.title = sheet.classList.contains("dark") ? "Switch to light mode" : "Switch to dark mode";
+      button.setAttribute("aria-label", button.title);
+    }
+    label();
+    button.hidden = false;
+    button.addEventListener("click", () => {
+      sheet.classList.toggle("dark");
+      label();
+    });
+  });
+  function restart(sheet, show) {
+    sheet.querySelectorAll("input").forEach(input => { input.checked = false; });
+    sheet.querySelectorAll(".go, .again").forEach(button => { button.hidden = button.matches(".again"); });
+    show();
+    sheet.querySelector("input").focus();
+  }
+
+  const ask = document.querySelector(".ask");
+  const questions = Array.from(ask.querySelectorAll("fieldset"));
+  const [said, sendAnswers, rest, askAgain] = ask.querySelectorAll(".said, .go, .note, .again");
+  const answered = () => questions.filter(question => !question.hidden && question.querySelector(":checked"));
+  let open;
+  function showAnswers() {
+    const ready = answered().length;
+    sendAnswers.disabled = !ready;
+    sendAnswers.textContent = ready ? "Send " + ready + (ready === 1 ? " answer" : " answers") : "Send answers";
+    rest.textContent = ready ? "The other " + (open - ready) + " stay here." : "Answer what you like. The rest stays.";
+  }
+  function askFromStart() {
+    questions.forEach(question => { question.hidden = false; });
+    open = Number(ask.dataset.open);
+    said.textContent = "";
+    showAnswers();
+  }
+  askFromStart();
+  sendAnswers.hidden = false;
+  ask.addEventListener("change", showAnswers);
+  sendAnswers.addEventListener("click", () => {
+    const ready = answered();
+    ready.forEach(question => { question.hidden = true; });
+    open -= ready.length;
+    said.textContent = (ready.length === 1 ? "1 answer" : ready.length + " answers") + " sent. Your agent reads them and carries on.";
+    showAnswers();
+    askAgain.hidden = false;
+    askAgain.focus();
+  });
+  askAgain.addEventListener("click", () => restart(ask, askFromStart));
+
+  const settle = document.querySelector(".settle");
+  const stages = settle.querySelector(".stages");
+  const [conflict, cleanup] = stages.children;
+  const sides = Array.from(settle.querySelectorAll("input"));
+  const [sendMarks, marks, settleAgain] = settle.querySelectorAll(".go, .note, .again");
+  function showMarks() {
+    conflict.hidden = false;
+    cleanup.hidden = true;
+    stages.style.minHeight = "";
+    marks.textContent = (sides.some(side => side.checked) ? "1 mark." : "1 conflict without an answer.") + " The rest counts as right.";
+  }
+  showMarks();
+  sendMarks.hidden = false;
+  settle.addEventListener("change", showMarks);
+  sendMarks.addEventListener("click", () => {
+    const chosen = sides.findIndex(side => side.checked);
+    cleanup.querySelectorAll("[data-side]").forEach((file, i) => {
+      file.classList.toggle("gone", chosen >= 0 && i !== chosen);
+      file.lastElementChild.textContent = chosen < 0 ? "Untouched" : i === chosen ? "Kept" : "Removed";
+    });
+    cleanup.querySelector(".about").textContent = chosen < 0
+      ? "You skipped the conflict, so both of its lines stay untouched."
+      : "With " + sides[chosen].nextElementSibling.firstChild.textContent + " chosen, the other line goes. Each decision now lives in one place.";
+    const height = settle.offsetHeight;
+    conflict.hidden = true;
+    cleanup.hidden = false;
+    marks.textContent = "Batch 1 of 2 sent.";
+    sendMarks.hidden = true;
+    settleAgain.hidden = false;
+    // The cleanup is shorter. Keep the height so the page below stays where it was.
+    stages.style.minHeight = stages.offsetHeight + height - settle.offsetHeight + "px";
+    settleAgain.focus();
+  });
+  settleAgain.addEventListener("click", () => restart(settle, showMarks));
+
+  // A chip shows only its part, and Done unfolds. The same chip again, or All, brings everything back.
+  const track = document.querySelector(".track");
+  const chips = Array.from(track.querySelectorAll(".chips button"));
+  track.querySelector(".chips").hidden = false;
+  chips.forEach(chip => chip.addEventListener("click", () => {
+    const only = chip.getAttribute("aria-pressed") === "true" ? "" : chip.dataset.show;
+    chips.forEach(item => item.setAttribute("aria-pressed", String(item.dataset.show === only)));
+    Array.from(track.querySelector(".states").children).forEach(part => {
+      part.hidden = only !== "" && part.dataset.state !== only;
+      if (part.open !== undefined) part.open = part.dataset.state === only;
+    });
+  }));
 }
 
 function preview(row, open) {

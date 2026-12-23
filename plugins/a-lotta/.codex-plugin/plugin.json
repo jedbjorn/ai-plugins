@@ -1,0 +1,20 @@
+{
+  "name": "a-lotta",
+  "version": "0.1.0",
+  "description": "Answer a lot of questions on one page, ten at a time, while the chat continues.",
+  "license": "Apache-2.0",
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "A-Lotta",
+    "shortDescription": "Answer questions while the chat continues",
+    "category": "Productivity",
+    "defaultPrompt": [
+      "Use A-Lotta to ask me everything you still need to know."
+    ],
+    "brandColor": "#f59d3c",
+    "composerIcon": "./assets/icon.png",
+    "logo": "./assets/icon.png",
+    "websiteURL": "https://jedbjorn.github.io/ai-plugins/a-lotta.html",
+    "privacyPolicyURL": "https://jedbjorn.github.io/ai-plugins/install.html#privacy"
+  }
+}
