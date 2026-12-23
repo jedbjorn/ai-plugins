@@ -18,6 +18,8 @@ import time
 
 TEMPLATE = next((Path(__file__).resolve().parents[1] / "templates").glob("*.html"))
 KIND = TEMPLATE.stem
+# Read once: an update can remove this folder while a page is still open.
+PAGE = TEMPLATE.read_text(encoding="utf-8")
 BLOCK = re.compile(r'(<script type="application/json" id="data">\n).*?(\n</script>)', re.S)
 IDLE = 72 * 3600
 LIMIT = 1_000_000
@@ -67,14 +69,14 @@ def write(path, value):
 
 def render(data):
     raw = json.dumps(data, ensure_ascii=False, indent=1).replace("<", "\\u003c")
-    page, count = BLOCK.subn(lambda m: m[1] + raw + m[2], TEMPLATE.read_text(encoding="utf-8"))
+    page, count = BLOCK.subn(lambda m: m[1] + raw + m[2], PAGE)
     if count != 1:
         raise Problem("The page template is damaged.")
     return page
 
 
 def example():
-    return json.loads(BLOCK.search(TEMPLATE.read_text(encoding="utf-8"))[0].split("\n", 1)[1].rsplit("\n", 1)[0])
+    return json.loads(BLOCK.search(PAGE)[0].split("\n", 1)[1].rsplit("\n", 1)[0])
 
 
 def serve(path, view, receive):

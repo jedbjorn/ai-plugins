@@ -12,7 +12,7 @@ A lot of questions? They open in your browser, ten at a time. Answer at your lei
 Install A-Lotta from https://github.com/jedbjorn/ai-plugins in this app. Follow docs/agent-install.md and verify it.
 ```
 
-Needs Python 3.9 or later and a current browser. Tested on Linux so far.
+Needs Python 3.9 or later and a current browser. Its automated checks pass on macOS, Linux and Windows.
 
 ## First use
 

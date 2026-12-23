@@ -58,7 +58,7 @@ class Case(unittest.TestCase):
         file = self.base / "plan.json"
         file.write_text(json.dumps(data or plan()), encoding="utf-8")
         page = self.run_tool("new", str(file), "--no-browser", *args)
-        self.addCleanup(subprocess.run, [sys.executable, str(TOOL), "close"], env=self.env, cwd=self.project,
+        self.addCleanup(subprocess.run, [sys.executable, str(PLUGIN / "tools/state.py"), "close"], env=self.env, cwd=self.project,
                         capture_output=True, timeout=40)
         return page
 
@@ -95,6 +95,16 @@ class List(Case):
         state.delete(path)
         server.join(10)
         self.assertTrue(found)
+
+    def test_an_open_page_survives_an_update_that_removes_its_folder(self):
+        old = self.base / "0.1.0"
+        for part in ("tools", "templates"):
+            shutil.copytree(PLUGIN / part, old / part)
+        with patch(f"{__name__}.TOOL", old / "tools/state.py"):
+            page = self.new()
+        shutil.rmtree(old)
+        with build_opener(ProxyHandler({})).open(page["url"], timeout=10) as answer:
+            self.assertIn("Payment", answer.read().decode())
 
     def test_check_off_move_and_add(self):
         self.assertEqual(self.new()["done"], "1 of 5")
