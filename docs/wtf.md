@@ -20,6 +20,8 @@ remember your choice.
 
 ## Good to know
 
+- **A line in the chat** comes with every new page and whenever your agent reads a review, with a link to the page. A small hook adds it, so your agent doesn't have to.
+  In Codex and ChatGPT desktop you may have to trust that hook first. Your agent also gives you the link once, when it opens the page.
 - Your review allows edits to the local files listed for those decisions. The agent asks before it deletes a whole
   file it didn't write or touches files shared outside the project.
 - It doesn't commit, push or change code unless you ask. It reports code that contradicts a decision.

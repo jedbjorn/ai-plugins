@@ -6,15 +6,47 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 -IB \"${CLAUDE_PLUGIN_ROOT}/tools/state.py\" hook 2>/dev/null || py -3 -IB \"${CLAUDE_PLUGIN_ROOT}/tools/state.py\" hook 2>/dev/null || true",
+            "command": "python3 -IB \"${CLAUDE_PLUGIN_ROOT}/tools/state.py\" hook push 2>/dev/null || py -3 -IB \"${CLAUDE_PLUGIN_ROOT}/tools/state.py\" hook push 2>/dev/null || true",
             "timeout": 15,
             "if": "Bash(git push *)"
           },
           {
             "type": "command",
-            "command": "python3 -IB \"${CLAUDE_PLUGIN_ROOT}/tools/state.py\" hook 2>/dev/null || py -3 -IB \"${CLAUDE_PLUGIN_ROOT}/tools/state.py\" hook 2>/dev/null || true",
+            "command": "python3 -IB \"${CLAUDE_PLUGIN_ROOT}/tools/state.py\" hook push 2>/dev/null || py -3 -IB \"${CLAUDE_PLUGIN_ROOT}/tools/state.py\" hook push 2>/dev/null || true",
             "timeout": 15,
             "if": "Bash(git -C *)"
+          },
+          {
+            "type": "command",
+            "command": "python3 -IB \"${CLAUDE_PLUGIN_ROOT}/tools/state.py\" hook line 2>/dev/null || py -3 -IB \"${CLAUDE_PLUGIN_ROOT}/tools/state.py\" hook line 2>/dev/null || true",
+            "timeout": 15,
+            "if": "Bash(*state.py*)"
+          }
+        ]
+      },
+      {
+        "matcher": "PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "shell": "powershell",
+            "command": "py -3 -IB -c \"import os,runpy,sys; f=os.path.join(os.environ['CLAUDE_PLUGIN_ROOT'],'tools','state.py'); sys.argv=[f,'hook','push']; runpy.run_path(f,run_name='__main__')\"",
+            "timeout": 15,
+            "if": "PowerShell(git push *)"
+          },
+          {
+            "type": "command",
+            "shell": "powershell",
+            "command": "py -3 -IB -c \"import os,runpy,sys; f=os.path.join(os.environ['CLAUDE_PLUGIN_ROOT'],'tools','state.py'); sys.argv=[f,'hook','push']; runpy.run_path(f,run_name='__main__')\"",
+            "timeout": 15,
+            "if": "PowerShell(git -C *)"
+          },
+          {
+            "type": "command",
+            "shell": "powershell",
+            "command": "py -3 -IB -c \"import os,runpy,sys; f=os.path.join(os.environ['CLAUDE_PLUGIN_ROOT'],'tools','state.py'); sys.argv=[f,'hook','line']; runpy.run_path(f,run_name='__main__')\"",
+            "timeout": 15,
+            "if": "PowerShell(*state.py*)"
           }
         ]
       }

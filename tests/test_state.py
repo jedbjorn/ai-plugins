@@ -3,6 +3,7 @@
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import sys
@@ -13,6 +14,8 @@ import unittest
 from unittest.mock import patch
 from urllib.request import ProxyHandler, build_opener
 import warnings
+
+from hook_shells import answers
 
 ROOT = Path(__file__).resolve().parents[1]
 PLUGIN = Path(os.environ.get("TEST_STATE_PLUGIN", ROOT / "plugins/state"))
@@ -222,6 +225,34 @@ class Hook(Case):
         for broken in (b"", b"[]", b"{}", b'{"hook_event_name": "PostToolUse", "tool_input": 3}'):
             self.assertIsNone(self.run_tool("hook", data=broken))
 
+    def said(self, printed, command="python3 '/x/tools/state.py' update", *kind):
+        event = dict(hook_event_name="PostToolUse", session_id="chat", cwd=str(self.project), tool_use_id="9",
+                     tool_input={"command": command}, tool_response=printed)
+        return self.run_tool("hook", *kind, data=json.dumps(event).encode())
+
+    def test_every_update_puts_one_line_in_the_chat(self):
+        page = self.new()
+        self.assertEqual(page["line"], f"State: 1 of 5 done · {page['url']}")
+        out = self.run_tool("update", "--done", "2", "1", "--needs", "3", "Which address?")
+        self.assertEqual(out["line"], f"State: ✓ Payment, 2 of 5 done, 1 needs you · {page['url']}")
+        printed = json.dumps(out, ensure_ascii=False, indent=1)
+        # Claude Code sends an object and Codex a text.
+        for shape in ({"stdout": printed, "stderr": ""}, "Exit code: 0\n" + printed):
+            self.assertEqual(self.said(shape), {"systemMessage": out["line"]})
+        self.assertIsNone(self.said(printed, "cat notes.json"))
+        self.assertIsNone(self.said(printed.replace("State:", "WTF:")))
+        self.assertIsNone(self.said(json.dumps(self.run_tool("show"))))
+        both = self.said(printed, "git push && python3 state.py update --done 2")
+        self.assertEqual(both["systemMessage"], out["line"])
+        self.assertIn("Invoices", both["hookSpecificOutput"]["additionalContext"])
+        self.assertEqual(self.said(printed, "git push && python3 state.py update", "line"), {"systemMessage": out["line"]})
+
+    def test_the_line_stays_short(self):
+        data = state.build({"title": "T", "groups": [{"title": "G", "items": ["x" * 90, "b", "c", "d", "e"]}]}, 0)
+        text = state.summary(self.base, data, [i["title"] for i in data["items"]])
+        self.assertIn("…, b, c and 2 more", text)
+        self.assertLess(len(text), 100)
+
     def test_without_a_list_one_hint_per_chat(self):
         self.assertIn("large job", self.push())
         self.assertIsNone(self.push(use="2"))
@@ -236,17 +267,19 @@ class Hook(Case):
                         "git push origin --delete old", "grep push git", "git"):
             self.assertIsNone(state.pushes(command), command)
 
-    @unittest.skipIf(os.name == "nt", "Runs the hook command in a POSIX shell")
     def test_the_shipped_commands_run(self):
         self.new()
-        event = json.dumps(dict(hook_event_name="PostToolUse", cwd=str(self.project), tool_input={"command": "git push"}))
-        for file, root in (("hooks.json", "CLAUDE_PLUGIN_ROOT"), ("codex.json", "PLUGIN_ROOT")):
-            rules = json.loads((PLUGIN / "hooks" / file).read_bytes())["hooks"]["PostToolUse"]
-            for rule in rules[0]["hooks"]:
-                result = subprocess.run(["sh", "-c", rule["command"]], env=dict(self.env, **{root: str(PLUGIN)}),
-                                        input=event.encode(), capture_output=True, timeout=40)
-                self.assertEqual((result.returncode, result.stderr), (0, b""))
-                self.assertIn(b"Payment", result.stdout)
+        push = dict(hook_event_name="PostToolUse", cwd=str(self.project), tool_input={"command": "git push"})
+        said = list(answers(PLUGIN, push, self.env, lambda command: not re.search(r"hook'?,?'? ?line", command)))
+        self.assertGreater(len(said), 1)
+        for out in said:
+            self.assertIn("Payment", out["hookSpecificOutput"]["additionalContext"])
+        printed = json.dumps(self.run_tool("update", "--done", "2"), ensure_ascii=False, indent=1)
+        update = dict(push, tool_input={"command": "python3 state.py update --done 2"}, tool_response={"stdout": printed})
+        said = [out for out in answers(PLUGIN, update, self.env) if out]
+        self.assertGreater(len(said), 1)
+        for out in said:
+            self.assertEqual(out, {"systemMessage": json.loads(printed)["line"]})
 
 
 @unittest.skipUnless(browser.find(), "No Chromium-family browser")

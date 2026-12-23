@@ -1,6 +1,6 @@
 {
   "name": "state",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "description": "See where a large project stands. The page updates when your agent pushes.",
   "author": {
     "name": "jedbjorn"
