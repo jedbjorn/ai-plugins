@@ -26,18 +26,18 @@ class Installation(unittest.TestCase):
         self.addCleanup(env.stop)
 
     def test_native_edition_has_all_skills(self):
-        for product, count in (("gsd", 3), ("video", 8), ("slides", 6)):
+        for product, count in (("gsd", 3), ("video", 8), ("slides", 6), ("a-lotta", 1), ("wtf", 1)):
             for windows in (True, False):
                 with self.subTest(product=product, windows=windows):
                     plugin = verify_plugins.package(product, windows)
-                    self.assertEqual(plugin.name.endswith("-windows"), windows and product != "gsd")
+                    self.assertEqual(plugin.name.endswith("-windows"), windows and product not in verify_plugins.PORTABLE)
                     skills = list((plugin / "skills").glob("*/SKILL.md"))
                     self.assertEqual(len(skills), count)
                     for skill in skills:
                         text = skill.read_text(encoding="utf-8")
                         self.assertTrue(text.startswith(f"---\nname: {skill.parent.name}\n"), skill)
                         self.assertNotIn("CLAUDE_SKILL_DIR", text)
-                        if product != "gsd":
+                        if product not in verify_plugins.PORTABLE:
                             self.assertIn("../../runtime.md", text)
 
     def test_install_reference_has_one_exact_command_per_host_and_product(self):

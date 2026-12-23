@@ -11,6 +11,16 @@
       "description": "Agree on scope, delegate the work and check it independently before the user accepts it."
     },
     {
+      "name": "a-lotta",
+      "source": "./plugins/a-lotta",
+      "description": "Answer a lot of questions on one page, ten at a time, while the chat continues."
+    },
+    {
+      "name": "wtf",
+      "source": "./plugins/wtf",
+      "description": "What the fuck did I say? Consolidate decisions, surface conflicts and clean up."
+    },
+    {
       "name": "video-pipeline",
       "source": "./plugins/arch-linux/video-pipeline",
       "description": "Edit recordings from a transcript, check redactions, and prepare thumbnails, Shorts and upload copy on macOS and Linux."

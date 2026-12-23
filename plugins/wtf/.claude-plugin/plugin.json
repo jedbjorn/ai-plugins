@@ -1,0 +1,14 @@
+{
+  "name": "wtf",
+  "version": "0.1.0",
+  "description": "What the fuck did I say? Consolidate decisions, surface conflicts and clean up.",
+  "author": {
+    "name": "jedbjorn"
+  },
+  "license": "Apache-2.0",
+  "icon": "./assets/icon.png",
+  "homepage": "https://jedbjorn.github.io/ai-plugins/",
+  "documentationUrl": "https://jedbjorn.github.io/ai-plugins/wtf.html",
+  "supportUrl": "https://github.com/jedbjorn/ai-plugins/issues",
+  "privacyPolicyUrl": "https://jedbjorn.github.io/ai-plugins/install.html#privacy"
+}

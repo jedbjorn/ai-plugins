@@ -13,6 +13,7 @@ import tempfile
 from urllib.parse import quote, urlsplit
 
 import site_stats
+from verify_plugins import PORTABLE
 
 ROOT = Path(__file__).resolve().parents[1]
 DOCS = ROOT / "docs"
@@ -24,6 +25,8 @@ GUIDES = {
     "video": ("video", "Video Pipeline", "Edit an English recording by transcript and review cuts, sound and screen redaction."),
     "presentations": ("presentations", "Presentation Pipeline", "Build, check and export a branded offline presentation with your local agent."),
     "gsd": ("gsd", "GSD", "Try an independently reviewed task in Claude Code, ChatGPT desktop or Codex."),
+    "a-lotta": ("a-lotta", "A-Lotta", "Answer your agent's questions ten at a time while the chat continues."),
+    "wtf": ("wtf", "WTF", "Consolidate your decisions, settle conflicts and clean up stale context."),
     "maintainers": ("maintainers", "Maintainers", "Test the plugins, package a release and publish this site."),
 }
 FONTS = ("DMMono-Regular.ttf", "InstrumentSans-Variable.ttf", "InstrumentSerif-Regular.ttf", "InstrumentSerif-Italic.ttf")
@@ -49,8 +52,9 @@ def packages():
     for title, directory, columns in re.findall(r"^\| \[([^\]]+)\]\((plugins/[^)]+)\) \| (.*)\|$", readme, re.M):
         folder = ROOT / directory
         name = folder.name
-        icon = {"video-pipeline": "video", "presentation-pipeline": "slides", "gsd": "gsd"}[name]
-        editions = [name] if name == "gsd" else [name, name + "-windows"]
+        icon = {"video-pipeline": "video", "presentation-pipeline": "slides", "gsd": "gsd",
+                "a-lotta": "a-lotta", "wtf": "wtf"}[name]
+        editions = [name] if name in PORTABLE else [name, name + "-windows"]
         prompt, = re.findall(r"```text\n(.*?)\n```", read(folder / "README.md"), re.S)
         if readme.count(prompt) != 1 or REPO not in prompt or len(prompt) > 160:
             raise ValueError(f"Check the shared install request for {name}.")
@@ -87,7 +91,7 @@ def installation_table():
             columns.append(f'<td><span class="{value}" aria-hidden="true">{mark}</span>'
                            f'<span class="sr">{meaning}</span></td>')
         label = escape(title)
-        alias = f'<span id="install-{name}-windows" class="legacy-anchor"></span>' if name != "gsd" else ""
+        alias = f'<span id="install-{name}-windows" class="legacy-anchor"></span>' if name not in PORTABLE else ""
         draft = "codex://threads/new?prompt=" + quote(prompt, safe="")
         rows.append(f"""<tbody id="install-{name}" data-edition="{label}">
           <tr>

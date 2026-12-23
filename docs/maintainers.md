@@ -7,8 +7,8 @@ host installs it. Keep the skills, tools, templates and host metadata together.
 
 | Source | What it controls |
 | --- | --- |
-| [Claude Code marketplace](../.claude-plugin/marketplace.json) | Five packages under the ai-plugins catalog |
-| [Codex marketplace](../.agents/plugins/marketplace.json) | All five packages under video-tools in ChatGPT and Codex |
+| [Claude Code marketplace](../.claude-plugin/marketplace.json) | Seven packages under the ai-plugins catalog |
+| [Codex marketplace](../.agents/plugins/marketplace.json) | All seven packages under video-tools in ChatGPT and Codex |
 | [Main README](../README.md#find-your-plugin) | Compatibility, package order and install requests on GitHub |
 | [Guide sources](README.md) | Markdown shared by GitHub and the Pages reading view |
 | [Site templates](site) and [assets](assets) | Marketing page, guides, illustrations and share images |
@@ -53,8 +53,12 @@ the deck in a browser and exercise both workspace modes, use `python scripts/ver
 with FFmpeg, ffprobe, Pillow and a Chromium-family browser. The [platform checks](../tests/platform-checks.md)
 also cover installs against native host runtimes. The optional [Codex parity test](../tests/check_codex_layers.py)
 uses a disposable home and the CLI's actual project configuration loader. After installing all
-three products in a test profile, [check discovery](../tests/check_codex_plugins.py) against the
-app server. It verifies all 17 skills, their enabled state, installed path and content.
+products in a test profile, [check discovery](../tests/check_codex_plugins.py) against the
+app server. It verifies all 19 skills, their enabled state, installed path and content.
+
+A-Lotta and WTF ship the same [page tool](../plugins/a-lotta/tools/page.py), because each plugin must stand on its own.
+Change one and copy it to the other. The [page tests](../tests/test_pages.py) compare them, check the local server and
+drive both pages in a browser where one is installed.
 
 ## Package Video Pipeline
 

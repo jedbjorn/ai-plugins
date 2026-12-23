@@ -17,7 +17,7 @@ sys.path.pop(0)
 def check(host, profile):
     profile = profile.resolve(strict=True)
     cache = profile / "plugins/cache/video-tools"
-    require(cache.is_dir(), "Provide the test profile where all three products were installed.")
+    require(cache.is_dir(), "Provide the test profile where all products were installed.")
     env = dict(os.environ, CODEX_HOME=str(profile))
     with tempfile.TemporaryDirectory() as work:
         request = query(executable(host), work, env, "skills/list", {"cwds": [work], "forceReload": True})

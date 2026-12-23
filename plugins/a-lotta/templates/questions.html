@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'">
+<title>Questions</title>
+<!-- The content. Swap this block and nothing else. Write every "<" in it as \u003c. -->
+<script type="application/json" id="data">
+{
+  "id": "kitchen-1",
+  "title": "Questions",
+  "layout": "page",
+  "questions": [
+    {
+      "id": "worktop",
+      "group": "Kitchen renovation",
+      "question": "The worktop: oak or stone?",
+      "about": "The joiner needs to know by Tuesday, so that it is there when the fitters start.",
+      "options": [
+        {
+          "label": "Oak",
+          "why": "Fits the budget. Wants oil twice a year",
+          "recommended": true
+        },
+        {
+          "label": "Stone",
+          "why": "640 more, and needs no care"
+        },
+        {
+          "label": "See both first",
+          "why": "Costs about a week"
+        }
+      ]
+    },
+    {
+      "id": "old",
+      "group": "Kitchen renovation",
+      "question": "The old kitchen: give it away or sell it?",
+      "about": "It has to be out of the house by Friday 5 June.",
+      "options": [
+        {
+          "label": "Give it away",
+          "why": "One advert, and somebody collects it",
+          "recommended": true
+        },
+        {
+          "label": "Sell it",
+          "why": "Somebody has to be at home for each visitor"
+        }
+      ]
+    },
+    {
+      "id": "boat",
+      "group": "The lake in June",
+      "question": "The boat for Saturday 20 June: rent one?",
+      "about": "They are usually gone two weeks before.",
+      "older": true,
+      "when": "6 days ago",
+      "options": [
+        {
+          "label": "Rent one",
+          "recommended": true
+        },
+        {
+          "label": "No boat"
+        }
+      ]
+    },
+    {
+      "id": "fence",
+      "group": "Garden",
+      "question": "The fence: this year or next?",
+      "about": "The offer holds until the end of the month.",
+      "older": true,
+      "when": "2 weeks ago",
+      "options": [
+        {
+          "label": "This year"
+        },
+        {
+          "label": "Next year",
+          "why": "After the kitchen is paid",
+          "recommended": true
+        }
+      ]
+    }
+  ]
+}
+</script>
+<style>
+/* Your look, light first and then dark: change these few lines, the rest follows. */
+:root{color-scheme:light dark;--bg:light-dark(#fbf3f4,#171213);--panel:light-dark(#fff,#1e191a);--well:light-dark(#f6eeef,#140f10);--hover:light-dark(#f1e9ea,#2d2728);--line:light-dark(#e7dfe0,#2f292a);--field:light-dark(#8f8386,#766a6d);--ink:light-dark(#241b1d,#f4e8ea);--soft:light-dark(#4b4143,#cbbfc1);--dim:light-dark(#685e5f,#a59a9c);--accent:#791b3e;--on-accent:light-dark(#fff,#fff1f4);--accent-rim:light-dark(#791b3e,#c9729a);--accent-text:light-dark(#791b3e,#f5c9dd);--chosen:light-dark(#f3eaee,#351e25);--mark:light-dark(#a34b00,#f59d3c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body,h1,h2,h3,p,ul,blockquote{margin:0}ul{padding:0;list-style:none}
+body{background:var(--bg);color:var(--ink);font:400 16px/1.55 Inter,system-ui,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;overflow-wrap:anywhere}
+button,textarea{font:inherit;color:inherit}button{background:none;border:0;padding:0;cursor:pointer;text-align:left}button:disabled{cursor:default;opacity:.48}
+textarea{display:block;width:100%;padding:8px 11px;border:1px solid var(--field);border-radius:9px;background:var(--well);line-height:1.5;resize:vertical}textarea::placeholder{color:var(--dim);opacity:1}
+:focus-visible{outline:2px solid var(--accent-text);outline-offset:2px;border-radius:5px}
+.go{flex:none;min-height:38px;padding:0 18px;border:1px solid var(--accent-rim);border-radius:999px;background:var(--accent);color:var(--on-accent);font-weight:600;font-size:14.5px}.go:disabled{background:none;color:var(--dim);border-color:var(--line)}
+.text{color:var(--dim);font-size:14px;min-height:32px}.text:hover{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+body{min-height:100vh}
+.page .place{max-width:680px;margin:0 auto;padding:24px 0 0}.page .head{padding-left:20px}.page .head h1{margin-left:0;font-size:20px}.page .head .text+h1{margin-left:auto}.page .head{padding-right:12px}.page .batch{margin-left:auto}.page .head h1:has(+#theme){margin-right:auto}.page .foot{position:sticky;bottom:0;background:var(--bg)}
+.batch{display:flex;align-items:center;gap:4px;font-size:14px;color:var(--dim)}.drawer .batch{margin-left:12px}
+.drawer{display:flex;height:100vh;overflow:hidden}.drawer main{flex:1;min-width:0;overflow:auto;padding:32px;color:var(--dim)}
+.place{display:flex;flex-direction:column;min-height:0}.drawer .place{flex:none;width:360px;border-left:1px solid var(--line)}
+.head{flex:none;display:flex;align-items:center;justify-content:space-between;min-height:58px;padding:8px 20px 8px 6px;border-bottom:1px solid var(--line)}.head h1{font-size:16px;margin-left:auto}
+.icon{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;color:var(--dim);font-size:22px;line-height:1}.icon:hover{color:var(--ink);background:var(--hover)}
+.strip{flex:none;width:44px;padding:18px 0;border-left:1px solid var(--line);color:var(--dim);text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px}.strip:hover{color:var(--ink);background:var(--panel)}.strip i{font-style:normal;font-size:22px;line-height:1}.strip small{display:none}
+.list{flex:1;min-height:0;overflow:auto;padding:18px 20px 8px}.group{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--dim)}.group h2{font-size:13px;font-weight:550}.group::after{content:"";order:1;flex:1;height:1px;background:var(--line)}.group button{order:2}section+section{margin-top:22px}
+.q{padding:14px 0 18px}.q+.q{border-top:1px solid var(--line)}.q h3{font-size:15.5px;line-height:1.4}.about{font-size:14px;color:var(--dim)}
+.opts{margin:9px -10px}.opt{display:flex;gap:11px;width:100%;padding:7px 10px;border-radius:9px;font-size:14.5px;line-height:1.4}.opt:hover{background:var(--hover)}.opt[aria-pressed=true]{background:var(--chosen)}
+.opt i{flex:none;width:18px;height:18px;margin-top:1px;border:1.5px solid var(--field);border-radius:50%;background:var(--well)}.opt[aria-pressed=true] i{border:6px solid var(--accent-rim)}.opt b{font-weight:550}.opt em{font-style:normal;font-size:12.5px;color:var(--accent-text);margin-left:8px;white-space:nowrap}.opt small{display:block;font-size:13px;color:var(--dim)}
+.own{display:flex;align-items:flex-start;gap:12px}.own textarea{min-width:0;font-size:14px;resize:none;field-sizing:content}.own textarea{flex:1}.own .text,.row .text,.group .text{flex:none;white-space:nowrap}.own .text{min-height:38px}
+.row{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line)}.row>button:first-child{flex:1;min-width:0;padding:10px 0;font-size:14.5px}.row small{flex:none;color:var(--dim);font-size:13px}
+.foot{flex:none;padding:0 20px 14px;font-size:14px;color:var(--dim)}.foot>*{border-top:1px solid var(--line)}.older{display:block;width:100%;padding:11px 0;color:var(--soft)}.last{display:flex;gap:12px;align-items:center;padding:8px 0;color:var(--soft)}.last span{min-width:0}.last button{color:var(--accent-text)}.send{display:flex;align-items:center;gap:12px;padding-top:13px;line-height:1.35}
+#copy{margin-bottom:12px;font-size:13px}
+@media(max-width:760px){.drawer{display:block;height:auto}.drawer main{height:auto;padding:20px 16px 80px}.drawer .place{position:fixed;inset:auto 0 0;width:auto;max-height:86vh;background:var(--bg);border:0;border-top:1px solid var(--line);border-radius:16px 16px 0 0;box-shadow:0 -12px 40px #0008}.drawer .head #toggle{transform:rotate(90deg)}
+.strip{position:fixed;inset:auto 0 0;width:auto;min-height:52px;padding:0 16px;flex-direction:row;background:var(--bg);border:0;border-top:1px solid var(--line)}.strip i{transform:rotate(90deg)}.strip small{display:inline;font-size:14.5px}.strip b{display:none}.opt{min-height:44px;align-items:center}}
+#theme i{width:17px;height:17px;border:2px solid;border-radius:50%;background:linear-gradient(90deg,currentColor 50%,transparent 50%)}
+</style>
+</head>
+<body>
+<script>
+const data = JSON.parse(document.getElementById('data').textContent)
+const KEY = `questions:${data.id}`
+let kept = true
+const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) } catch { kept = false } }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)) } catch { kept = false } }
+/** Everything goes in as text, never as HTML. */
+function el(tag, attrs = {}, ...inside) {
+  const node = document.createElement(tag)
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k.startsWith('on')) node.addEventListener(k.slice(2), v)
+    else if (v === true) node.setAttribute(k, '')
+    else if (v !== false && v != null) node.setAttribute(k, v)
+  }
+  node.append(...inside.flat(Infinity).filter(x => x != null && x !== false))
+  return node
+}
+const clean = s => (s || '').replace(/\s+/g, ' ').trim()
+// Served by tools/page.py: what is sent goes back to the agent, and items that were answered in the chat disappear.
+if (data.host) {
+  const post = async (path, ids, result) => {
+    const answer = await fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ids, result }) })
+    if (!answer.ok) throw new Error(answer.status)
+  }
+  window.formHost = { send: result => post('send', result.covers, result), dismiss: ids => post('dismiss', ids).catch(() => {}), reopen: ids => post('reopen', ids).catch(() => {}) }
+  document.addEventListener('visibilitychange', async () => {
+    if (document.hidden) return
+    try { const now = await fetch('version'); if (now.ok && await now.text() !== data.host) location.reload() } catch {}
+  })
+}
+// Follows the system until the user picks a side.
+const THEME = 'ai-plugins:theme'
+let theme = data.theme
+try { theme ??= localStorage.getItem(THEME) } catch {}
+if (theme) document.documentElement.dataset.theme = theme
+function themeButton() {
+  const isDark = () => (theme ?? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')) === 'dark'
+  const label = () => isDark() ? 'Switch to light mode' : 'Switch to dark mode'
+  const button = el('button', { type: 'button', class: 'icon', id: 'theme', title: label(), 'aria-label': label(), onclick: () => {
+    document.documentElement.dataset.theme = data.theme = theme = isDark() ? 'light' : 'dark'
+    try { localStorage.setItem(THEME, theme) } catch {}
+    if (data.host) fetch('theme', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ theme }) }).catch(() => {})
+    button.title = label(); button.setAttribute('aria-label', label())
+  } }, el('i'))
+  return button
+}
+/** A plugin sets window.formHost = { send(result) { ... } }. Without one, the text is copied for the chat. */
+async function handOver(result) {
+  if (window.formHost?.send) { try { await window.formHost.send(result); return true } catch { return false } }
+  try { await navigator.clipboard.writeText(result.text); return true } catch { return false }
+}
+
+const S = Object.assign({ picks: {}, words: {}, gone: {}, closed: null }, load())
+let olderView = false, opened = null, last = null, failed = ''
+const drawer = data.layout === 'drawer', narrow = matchMedia('(max-width: 760px)').matches
+// On a phone it never opens by itself.
+S.closed ??= drawer && narrow
+if (data.gone) S.gone = data.gone
+const things = (n, one) => `${n} ${one}${n === 1 ? '' : 's'}`
+const open = () => data.questions.filter(q => !S.gone[q.id])
+// Ten at a time. The batches keep their numbers while questions are answered.
+const SIZE = 10
+let at = -1
+const batches = () => { const now = data.questions.filter(q => !q.older); return Array.from({ length: Math.ceil(now.length / SIZE) }, (_, n) => now.slice(n * SIZE, n * SIZE + SIZE)) }
+const waiting = batch => batch?.some(q => !S.gone[q.id])
+const ready = () => open().filter(q => S.picks[q.id] != null || clean(S.words[q.id]))
+const root = el('div', { class: drawer ? 'drawer' : 'page' })
+document.title = data.title
+document.body.append(root)
+
+function result(list) {
+  const answers = list.map(q => ({ id: q.id, question: q.question, choice: q.options[S.picks[q.id]]?.label ?? null, comment: clean(S.words[q.id]) }))
+  const text = answers.map(a => `${a.question}\n${[a.choice, a.comment].filter(Boolean).join('. ')}`).join('\n\n')
+  return { form: 'questions', id: data.id, covers: list.map(q => q.id), answers, open: open().filter(q => !list.includes(q)).map(q => q.id), text }
+}
+async function send() {
+  const list = ready(), given = result(list)
+  failed = ''
+  if (!await handOver(given)) { failed = given.text; return draw() }
+  for (const q of list) S.gone[q.id] = 'answered'
+  last = { ids: list.map(q => q.id), text: `${things(list.length, 'answer')} ${window.formHost ? 'sent' : 'copied. Paste into the chat'}` }
+  // What is with the agent cannot be taken back here. What was only copied can.
+  if (window.formHost) last.ids = null
+  draw()
+}
+function dismiss(list) {
+  for (const q of list) S.gone[q.id] = 'dismissed'
+  last = { ids: list.map(q => q.id), text: list.length === 1 ? 'Dismissed' : `${list.length} dismissed` }
+  window.formHost?.dismiss?.(last.ids)
+  draw()
+}
+function undo() {
+  const back = batches().findIndex(b => b.some(q => last.ids.includes(q.id)))
+  if (back >= 0) at = back
+  for (const id of last.ids) delete S.gone[id]
+  window.formHost?.reopen?.(last.ids)
+  last = null; draw()
+}
+function body(q) {
+  return [el('p', { class: 'about' }, q.about),
+    el('div', { class: 'opts', role: 'group', 'aria-label': q.question }, q.options.map((o, n) => el('button', { type: 'button', class: 'opt', id: `o-${q.id}-${n}`, 'aria-pressed': String(S.picks[q.id] === n), onclick: () => { S.picks[q.id] = S.picks[q.id] === n ? null : n; draw() } },
+      el('i'), el('span', {}, el('b', {}, o.label), o.recommended ? el('em', {}, 'Recommended') : null, o.why ? el('small', {}, o.why) : null)))),
+    el('div', { class: 'own' }, el('textarea', { rows: 1, id: `w-${q.id}`, 'aria-label': `Comment: ${q.question}`, placeholder: 'Comment, or your own answer', oninput: e => { S.words[q.id] = e.target.value; save(); foot() } }, S.words[q.id] ?? ''),
+      el('button', { type: 'button', class: 'text', id: `d-${q.id}`, 'aria-label': `Dismiss: ${q.question}`, onclick: () => dismiss([q]) }, 'Dismiss'))]
+}
+const full = q => el('div', { class: 'q' }, el('h3', {}, q.question), body(q))
+const line = q => opened === q.id ? full(q) : el('div', { class: 'row' }, el('button', { type: 'button', id: `r-${q.id}`, 'aria-expanded': 'false', onclick: () => { opened = q.id; draw() } }, q.question), q.when ? el('small', {}, q.when) : null, el('button', { type: 'button', class: 'text', 'aria-label': `Dismiss: ${q.question}`, onclick: () => dismiss([q]) }, 'Dismiss'))
+const groups = (list, one) => [...new Set(list.map(q => q.group ?? ''))].map(name => { const mine = list.filter(q => (q.group ?? '') === name)
+  return el('section', {}, name ? el('div', { class: 'group' }, el('h2', {}, name)) : null, mine.map(one)) })
+
+function foot() {
+  const old = document.querySelector('.foot'); if (!old) return
+  const n = ready().length, rest = open().length - n, older = open().filter(q => q.older)
+  old.replaceChildren(...[
+    older.length && !olderView ? el('button', { type: 'button', class: 'older', id: 'older', onclick: () => { olderView = true; draw() } }, `${older.length} older, about other things ›`) : null,
+    last ? el('p', { class: 'last', role: 'status' }, el('span', {}, last.text), last.ids ? el('button', { type: 'button', class: 'text', id: 'undo', onclick: undo }, 'Undo') : null) : null,
+    failed ? el('label', {}, `${window.formHost ? 'Sending' : 'Copying'} did not work. Your answers are still here. As text for the chat:`, el('textarea', { id: 'copy', rows: 4, readonly: true }, failed)) : null,
+    open().length ? el('div', { class: 'send' }, el('button', { type: 'button', class: 'go', id: 'send', disabled: !n, onclick: send }, n ? `${window.formHost ? 'Send' : 'Copy'} ${things(n, 'answer')}` : 'Send answers'), el('span', {}, !n ? 'Answer what you like. The rest stays.' : !rest ? '' : rest === 1 ? 'The other one stays here.' : `The other ${rest} stay here.`)) : null].filter(Boolean))
+}
+function draw() {
+  save()
+  const focus = document.activeElement?.id, top = document.querySelector('.list')?.scrollTop ?? 0
+  const older = open().filter(q => q.older), all = batches()
+  // A finished batch makes room for the next one that still has questions.
+  if (!waiting(all[at])) { const next = all.findIndex((b, n) => n > at && waiting(b)); at = next >= 0 ? next : all.findIndex(waiting) }
+  const now = (all[at] ?? []).filter(q => !S.gone[q.id])
+  const step = (to, label, sign) => el('button', { type: 'button', class: 'icon', id: `batch-${sign}`, 'aria-label': label, disabled: to < 0, onclick: () => { at = to; draw(); document.querySelector('.list').scrollTop = 0; scrollTo(0, 0) } }, sign)
+  const nav = all.length > 1 && now.length && !olderView ? el('div', { class: 'batch' }, step(all.findLastIndex((b, n) => n < at && waiting(b)), 'Previous batch', '‹'), el('span', {}, `Batch ${at + 1} of ${all.length}`), step(all.findIndex((b, n) => n > at && waiting(b)), 'Next batch', '›')) : null
+  if (!older.length) olderView = false
+  const main = drawer ? el('main', {}, 'Your own content goes here: a chat, a document, a plan.') : null
+  const toggle = closed => () => { S.closed = closed; draw(); document.getElementById('toggle')?.focus() }
+  const place = drawer && S.closed
+    ? open().length ? el('button', { type: 'button', class: 'strip', id: 'toggle', 'aria-expanded': 'false', 'aria-label': `Open the questions, ${open().length} open`, onclick: toggle(false) }, el('i', {}, '‹'), el('b', {}, String(open().length)), el('small', {}, `${things(open().length, 'question')} open`)) : null
+    : el('aside', { class: 'place', 'aria-label': data.title }, el('div', { class: 'head' },
+        olderView ? el('button', { type: 'button', class: 'text', id: 'back', style: 'padding-left:14px', onclick: () => { olderView = false; draw() } }, '‹ Back') : drawer ? el('button', { type: 'button', class: 'icon', id: 'toggle', 'aria-expanded': 'true', 'aria-label': 'Close the questions', onclick: toggle(true) }, '›') : null,
+        el('h1', {}, olderView ? 'Older questions' : data.title), nav, themeButton()),
+      el('div', { class: 'list' }, olderView ? [groups(older, line), el('button', { type: 'button', class: 'text', id: 'all', style: 'margin-top:12px', onclick: () => dismiss(older) }, `Dismiss all ${older.length}`)] : now.length ? groups(now, full) : el('p', { class: 'about' }, data.host ? 'Nothing is open here. You can close this page.' : 'Nothing is open here.')),
+      el('div', { class: 'foot' }))
+  root.replaceChildren(...[main, place].filter(Boolean))
+  foot()
+  const list = document.querySelector('.list'); if (list) list.scrollTop = top
+  if (focus) document.getElementById(focus)?.focus({ preventScroll: true })
+}
+draw()
+</script>
+</body>
+</html>

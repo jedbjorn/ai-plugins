@@ -61,6 +61,8 @@ jobs:
           python scripts/verify_plugins.py video
           python scripts/verify_plugins.py slides
           python scripts/verify_plugins.py gsd --full
+          python scripts/verify_plugins.py a-lotta --full
+          python scripts/verify_plugins.py wtf --full
       - name: Install the pinned Markdown renderer
         run: python -m pip install --target "${{ runner.temp }}/site-libs" --require-hashes -r docs/site/requirements.txt
       - name: Check the browser script

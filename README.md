@@ -26,6 +26,8 @@ before deciding what to keep.
 | [Video Pipeline](plugins/arch-linux/video-pipeline) | ✅ | ✅ | ✅ | ✅ | ✅ | 🟡 Partial |
 | [Presentation Pipeline](plugins/arch-linux/presentation-pipeline) | ✅ | ✅ | ✅ | ✅ | ✅ | 🟡 Partial |
 | [GSD](plugins/gsd) | ✅ | ✅ | ✅ | ✅ | ✅ | 🟡 Partial |
+| [A-Lotta](plugins/a-lotta) | ✅ | ✅ | ✅ | ✅ | ✅ | 🟡 Partial |
+| [WTF](plugins/wtf) | ✅ | ✅ | ✅ | ✅ | ✅ | 🟡 Partial |
 
 Use a local session with access to your files. On Windows, start in the desktop app.
 Command-line support on Windows is partial. [See the tested setups](docs/install.md#tested-setups).
@@ -51,6 +53,18 @@ Install Presentation Pipeline from https://github.com/jedbjorn/ai-plugins in thi
 
 ```text
 Install GSD from https://github.com/jedbjorn/ai-plugins in this app. Follow docs/agent-install.md and verify it.
+```
+
+### Install A-Lotta
+
+```text
+Install A-Lotta from https://github.com/jedbjorn/ai-plugins in this app. Follow docs/agent-install.md and verify it.
+```
+
+### Install WTF
+
+```text
+Install WTF from https://github.com/jedbjorn/ai-plugins in this app. Follow docs/agent-install.md and verify it.
 ```
 
 [Installation help](docs/install.md) · [Claude Code marketplace](.claude-plugin/marketplace.json) · [ChatGPT and Codex marketplace](.agents/plugins/marketplace.json)
@@ -96,6 +110,24 @@ against the same agreement. You can ask questions, request changes or reply **ap
 original chat to accept it. Workers can edit, run and test code with their normal tools.
 
 **[GSD guide](docs/gsd.md)** · [Trial without files](plugins/gsd/README.md#first-use) · [Host test results](tests/platform-checks.md)
+
+### A-Lotta
+
+> Ask me everything you still need to know about this project.
+
+When a lot of questions pile up, your agent opens them in your browser, ten at a time. Answer some now and the
+rest whenever you like. The chat keeps going, and your agent picks up each answer as you send it.
+
+**[A-Lotta guide](docs/a-lotta.md)** · [Plugin](plugins/a-lotta)
+
+### WTF
+
+> What the fuck did I say? Consolidate my decisions and show me the conflicts.
+
+Your agent gathers decisions from the chat, instruction files, memory and notes, and merges the repeats.
+Conflicts come first. You choose what holds, and it cleans up the local files.
+
+**[WTF guide](docs/wtf.md)** · [Plugin](plugins/wtf)
 
 ## Your work stays yours
 
