@@ -2,14 +2,14 @@
   <div class="intro">
     <p class="eyebrow"><span class="swatch" aria-hidden="true"></span> Claude Code · ChatGPT · Codex</p>
     <h1 id="headline">See it before<br>you <em>ship it.</em></h1>
-    <p class="summary">Open-source plugins to edit video by transcript, build offline presentations and get a second agent to check your work.</p>
+    <p class="summary">Open-source plugins to edit video by transcript, build offline presentations and get a second agent to check your work. Three more put questions, decisions and the status of a long job on a page in your browser.</p>
     <div class="actions">
       <a class="button" href="#install">Install with your agent <span aria-hidden="true">↓</span></a>
       <a class="link" href="#plugins">Try demos <span aria-hidden="true">↘</span></a>
     </div>
   </div>
   <div class="hero-art">
-    <img src="assets/disks.svg" width="764" height="609" fetchpriority="high" alt="The three plugins illustrated as colorful floppy disks labeled GSD, Slides and Video.">
+    <img src="assets/disks.svg" width="764" height="609" fetchpriority="high" alt="The six plugins illustrated as colorful floppy disks labeled GSD, Slides, A-Lotta, Video, WTF and State.">
   </div>
 </section>
 <section class="wrap collection" id="plugins" aria-labelledby="collection-title">
@@ -18,6 +18,9 @@
     <a id="tab-video" href="#video"><img src="assets/video.svg" alt="" width="34" height="34">Video <span>Pipeline</span><small>01</small></a>
     <a id="tab-presentations" href="#presentations"><img src="assets/slides.svg" alt="" width="34" height="34"><span class="full">Presentation Pipeline</span><span class="short">Slides</span><small>02</small></a>
     <a id="tab-gsd" href="#gsd"><img src="assets/gsd.svg" alt="" width="34" height="34">GSD<small>03</small></a>
+    <a id="tab-a-lotta" href="#a-lotta"><img src="assets/a-lotta.svg" alt="" width="34" height="34">A-Lotta<small>04</small></a>
+    <a id="tab-wtf" href="#wtf"><img src="assets/wtf.svg" alt="" width="34" height="34">WTF<small>05</small></a>
+    <a id="tab-state" href="#state"><img src="assets/state.svg" alt="" width="34" height="34">State<small>06</small></a>
   </nav>
 
   <div class="example" role="region" id="video" aria-labelledby="tab-video">
@@ -103,12 +106,171 @@
       <div class="caption"><span>Illustration only · No files changed</span><a href="gsd.html#first-task">Try it in chat <span aria-hidden="true">→</span></a></div>
     </div>
   </div>
+  <div class="example" role="region" id="a-lotta" aria-labelledby="tab-a-lotta">
+    <div class="pitch">
+      <p class="eyebrow">A-Lotta · Questions</p>
+      <h3>A lot of questions, <br>at your leisure.</h3>
+      <p>Your agent uses it when a project has a lot of open questions. They open in your browser, ten at a time, each with options and often a recommendation.</p>
+      <p>Answer some now and the rest whenever you like. The chat keeps going, and your agent reads what you send.</p>
+      <div class="actions">
+        <a class="link" href="a-lotta.html">A-Lotta guide <span aria-hidden="true">→</span></a>
+        <a class="quiet" href="#install-a-lotta">Install A-Lotta</a>
+      </div>
+    </div>
+    <div class="specimen">
+      <div class="demo sheet ask" data-open="24">
+        <div class="demo-head">
+          <span class="eyebrow">Sample questions</span>
+          <div class="where"><span class="step-number">Batch 1 of 3</span>
+            <button type="button" class="theme" aria-label="Switch to dark mode" hidden><i></i></button></div>
+        </div>
+        <fieldset>
+          <legend>Sign-up: email only, or a phone number too?</legend>
+          <label><input type="radio" name="ask-sign-up"><span><b>Email only</b><em>Recommended</em><small>The shorter form</small></span></label>
+          <label><input type="radio" name="ask-sign-up"><span><b>Email and phone</b><small>Allows a text on the morning</small></span></label>
+        </fieldset>
+        <fieldset>
+          <legend>When a walk is full: waiting list, or close it?</legend>
+          <label><input type="radio" name="ask-full"><span><b>Waiting list</b><em>Recommended</em><small>A free place goes to the next person</small></span></label>
+          <label><input type="radio" name="ask-full"><span><b>Close it</b></span></label>
+        </fieldset>
+        <fieldset>
+          <legend>A reminder the evening before?</legend>
+          <label><input type="radio" name="ask-reminder"><span><b>Yes, at 18:00</b><em>Recommended</em></span></label>
+          <label><input type="radio" name="ask-reminder"><span><b>No reminder</b></span></label>
+        </fieldset>
+        <p class="rest">+ 7 more in this batch</p>
+        <p class="said" role="status"></p>
+        <div class="send">
+          <button type="button" class="go" hidden disabled>Send answers</button>
+          <p class="note">Answer what you like. The rest stays.</p>
+          <button type="button" class="again" hidden>Restart example</button>
+        </div>
+      </div>
+      <div class="caption"><span>Fictional project · Nothing leaves this page</span><a href="a-lotta.html#how-it-works">How it works <span aria-hidden="true">→</span></a></div>
+    </div>
+  </div>
+  <div class="example" role="region" id="wtf" aria-labelledby="tab-wtf">
+    <div class="pitch">
+      <p class="eyebrow">WTF · Decisions</p>
+      <h3>What the&nbsp;fuck <br>did I&nbsp;say?</h3>
+      <p>Your agent uses it when it finds similar or conflicting decisions. It gathers them from the chat, instruction files, memory and notes, and merges the repeats.</p>
+      <p>Conflicts come first. Choose the side that holds, and your agent cleans up the local files for the decisions you reviewed.</p>
+      <div class="actions">
+        <a class="link" href="wtf.html">WTF guide <span aria-hidden="true">→</span></a>
+        <a class="quiet" href="#install-wtf">Install WTF</a>
+      </div>
+    </div>
+    <div class="specimen">
+      <div class="demo sheet settle dark">
+        <div class="demo-head">
+          <span class="eyebrow">Sample decisions</span>
+          <div class="where"><span class="step-number">Batch 1 of 2</span>
+            <button type="button" class="theme" aria-label="Switch to light mode" hidden><i></i></button></div>
+        </div>
+        <div class="stages" aria-live="polite">
+          <div class="list">
+            <p class="part flag">Conflicts</p>
+            <fieldset class="clash">
+              <legend>When do the walks start?</legend>
+              <p class="about">Two notes disagree, and both are still in use.</p>
+              <label><input type="radio" name="wtf-start"><span><b>5:30</b><em>Recommended</em><small>You, 12 May. Written in AGENTS.md:14</small></span></label>
+              <label><input type="radio" name="wtf-start"><span><b>6:00</b><small>You, 2 April. Written in notes/plan.md:8</small></span></label>
+            </fieldset>
+            <p class="part">The plan</p>
+            <p class="decision"><strong>Twelve people at most.</strong> A larger group drowns out the street. <small>Merged from the chat, AGENTS.md:15 and notes/plan.md:21</small></p>
+            <p class="rest">+ 8 more in this batch</p>
+          </div>
+          <div class="cleanup">
+            <p class="part">Then your agent cleans up</p>
+            <ul>
+              <li data-side><code>AGENTS.md:14</code><span>Walks start at 5:30.</span><small>Kept</small></li>
+              <li data-side class="gone"><code>notes/plan.md:8</code><span>Walks start at 6:00.</span><small>Removed</small></li>
+              <li><code>AGENTS.md:15</code><span>Twelve people at most.</span><small>Kept</small></li>
+              <li class="gone"><code>notes/plan.md:21</code><span>Twelve people at most.</span><small>Removed</small></li>
+            </ul>
+            <p class="about">With 5:30 chosen, the other line goes. Each decision now lives in one place.</p>
+          </div>
+        </div>
+        <div class="send">
+          <button type="button" class="go" hidden>Send my marks</button>
+          <p class="note">1 conflict without an answer. The rest counts as right.</p>
+          <button type="button" class="again" hidden>Restart example</button>
+        </div>
+      </div>
+      <div class="caption"><span>Fictional project · No files changed</span><a href="wtf.html#how-it-works">How it works <span aria-hidden="true">→</span></a></div>
+    </div>
+  </div>
+  <div class="example" role="region" id="state" aria-labelledby="tab-state">
+    <div class="pitch">
+      <p class="eyebrow">State · Status</p>
+      <h3>Where are we <br>at with&nbsp;this?</h3>
+      <p>One page for a job with many parts or subagents. It shows what needs you, what is in progress, what hasn’t started, what is future scope and what is done.</p>
+      <p>When your main agent pushes, a hook shows it the open items and it checks off what is finished. You don’t have to ask. The tool works out the progress, the time left and a timeline.</p>
+      <div class="actions">
+        <a class="link" href="state.html">State guide <span aria-hidden="true">→</span></a>
+        <a class="quiet" href="#install-state">Install State</a>
+      </div>
+    </div>
+    <div class="specimen">
+      <div class="demo sheet track">
+        <div class="demo-head">
+          <span class="eyebrow">Sample status</span>
+          <div class="where"><span class="step-number">Updated just now</span>
+            <button type="button" class="theme" aria-label="Switch to dark mode" hidden><i></i></button></div>
+        </div>
+        <div class="pace">
+          <progress value="7" max="12">58%</progress>
+          <p><span><strong>58%</strong> · 7 of 12 done</span><span>About 2 to 3 days left · 14 May to 15 May</span></p>
+        </div>
+        <div class="times">
+          <p class="part">Timeline</p>
+          <ul>
+            <li><span>Booking</span><i style="--from: 0%; --now: 58%; --plan: 58%; --to: 84%"></i><small>6 of 9</small></li>
+            <li><span>Messages</span><i style="--from: 31%; --now: 58%; --plan: 84%; --to: 100%"></i><small>1 of 3</small></li>
+          </ul>
+          <p class="key"><span>So far</span><span>Estimate, from the pace so far</span><span>Now</span></p>
+        </div>
+        <div class="chips" role="group" aria-label="Show" hidden>
+          <button type="button" aria-pressed="true" data-show="">All <span>14</span></button>
+          <button type="button" aria-pressed="false" data-show="needs">Needs you <span>1</span></button>
+          <button type="button" aria-pressed="false" data-show="doing">In progress <span>2</span></button>
+          <button type="button" aria-pressed="false" data-show="todo">Not started <span>2</span></button>
+          <button type="button" aria-pressed="false" data-show="later">Future scope <span>2</span></button>
+          <button type="button" aria-pressed="false" data-show="done">Done <span>7</span></button>
+        </div>
+        <div class="states">
+          <section data-state="needs">
+            <p class="part">Needs you</p>
+            <ul><li><span>Reminder text <small>Formal or friendly?</small></span></li></ul>
+          </section>
+          <section data-state="doing">
+            <p class="part">In progress</p>
+            <ul><li><span>Booking form</span><small>3 hours so far</small></li><li><span>Waiting list</span><small>40 minutes so far</small></li></ul>
+          </section>
+          <section data-state="todo">
+            <p class="part">Not started</p>
+            <ul><li><span>Reminder the evening before</span></li><li><span>Cancel link</span></li></ul>
+          </section>
+          <section data-state="later">
+            <p class="part">Future scope</p>
+            <ul><li><span>Gift vouchers</span></li><li><span>A second language</span></li></ul>
+          </section>
+          <details data-state="done">
+            <summary class="part">Done · 7</summary>
+            <ul><li><span>Test bookings</span><small>Took 2 hours</small></li><li><span>Privacy note</span><small>Took 25 minutes</small></li><li><span>Places per walk</span><small>Took 1 hour</small></li><li><span>Confirmation email</span><small>Took 3 hours</small></li><li><span>Sign-up page</span><small>Took 5 hours</small></li><li><span>Routes and maps</span><small>Took 4 hours</small></li><li><span>Walk dates</span><small>Took 50 minutes</small></li></ul>
+          </details>
+        </div>
+      </div>
+      <div class="caption"><span>Fictional project · Nothing is tracked</span><a href="state.html#how-it-works">How it works <span aria-hidden="true">→</span></a></div>
+    </div>
+  </div>
 </section>
 
 <section id="install" class="wrap install" aria-labelledby="install-title">
   <div class="section-head">
     <div>
-      <p class="eyebrow">One paste / 05 plugins</p>
+      <p class="eyebrow">One paste / 06 plugins</p>
       <h2 id="install-title">Install with <em>your agent.</em></h2>
     </div>
     <p>Choose a plugin and paste its request into a local chat. Your agent picks the right edition for this computer, installs it and runs a sample.</p>
@@ -127,7 +289,7 @@
     </table>
   </div>
   <div class="under">
-    <p><strong>◐ Partial</strong> · On Windows, use the desktop app. Local file access is required. GSD also needs separate agents.</p>
+    <p><strong>◐ Partial</strong> · On Windows, use the desktop app. Local file access is required. GSD also needs separate agents. A-Lotta, WTF and State are new and have been tested on Linux so far.</p>
     <a class="link" href="install.html">Setup help <span aria-hidden="true">→</span></a>
   </div>
 </section>
@@ -143,13 +305,13 @@
       <p>Your agent runs a sample and reports the result. There’s no setup interview. Your app may request permission or load new skills in your next chat. <a href="install.html">Follow the setup guide.</a></p>
     </details>
     <details><summary>What stays on my machine?</summary>
-      <p>Media rendering, speech recognition and screen reading run locally. Your agent may send context to its model provider. A first model download, online clips, website imports and optional Canva work use the network. <a href="install.html#privacy">Review the details.</a></p>
+      <p>Media rendering, speech recognition and screen reading run locally. Your agent may send context to its model provider. A first model download, online clips, website imports and optional Canva work use the network. A-Lotta and WTF pages can be reached only from this computer. State keeps its list in your user profile, not in the repository. <a href="install.html#privacy">Review the details.</a></p>
     </details>
     <details><summary>Can my videos and slides use the same brand?</summary>
       <p>Yes. Both pipelines can read a shared brand file in your workspace. Ask the agent to preserve existing settings and show you the graphics or sample slides before production.</p>
     </details>
     <details><summary>Will it publish or send my work?</summary>
-      <p>You upload your video, share your deck and decide what to do with reviewed files. Only approved design assets and public text should go to Canva. Speaker notes travel in deck ZIPs by default, so ask for a notes-free copy before sharing.</p>
+      <p>You upload your video, share your deck and decide what to do with reviewed files. Only approved design assets and public text should go to Canva. Speaker notes travel in deck ZIPs by default, so ask for a notes-free copy before sharing. WTF edits local files only for the decisions you reviewed. It doesn’t commit or push unless you ask.</p>
     </details>
     <details><summary>Is everything free?</summary>
       <p>The plugins are open source under Apache 2.0, with open-license fonts in the presentation packages. Your agent subscription, model usage and outside services may have their own costs.</p>

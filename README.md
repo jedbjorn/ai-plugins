@@ -15,7 +15,8 @@
   <a href="https://github.com/jedbjorn/ai-plugins/releases"><img alt="Downloads of published release ZIP files" src="https://jedbjorn.github.io/ai-plugins/badges/downloads.svg"></a>
 </p>
 
-**Edit video by transcript, build presentations that work offline, or get a second agent to check an edit.**
+**Edit video by transcript, build presentations that work offline, or get a second agent to check an edit.
+Answer questions in batches, settle conflicting decisions and see where a long job stands.**
 Give your agent the job in plain language. Inspect the cut, open the deck or compare changes
 before deciding what to keep.
 

@@ -93,8 +93,9 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory dist/site
 ```
 
 Open the local preview at `http://127.0.0.1:8000/`. Check a narrow screen, both transcript
-states, the presentation controls, GSD's review example and each install prompt. A blocked
-clipboard should reveal and select the text. Stop the local server when finished.
+states, the presentation controls, GSD's review example, the A-Lotta, WTF and State examples in
+light and dark, and each install prompt. A blocked clipboard should reveal and select the text. Stop
+the local server when finished.
 
 The [builder](../scripts/build_site.py) generates the review page from the
 [fictional transcript and edit plan](examples/video) and builds a real

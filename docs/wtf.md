@@ -2,7 +2,7 @@
 
 What the fuck did I say? Your decisions in one place, with the conflicts on top.
 
-[Copy the install request](https://jedbjorn.github.io/ai-plugins/#install-wtf)
+[Settle a sample conflict](https://jedbjorn.github.io/ai-plugins/#wtf) · [Copy the install request](https://jedbjorn.github.io/ai-plugins/#install-wtf)
 
 ## How it works
 

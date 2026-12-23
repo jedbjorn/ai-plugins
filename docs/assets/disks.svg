@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="764" height="609" viewBox="0 0 764 609" role="img" aria-labelledby="name detail">
   <title id="name">The ai-plugins collection</title>
-  <desc id="detail">Three overlapping floppy disks. Green for GSD, blue for presentations and orange for video.</desc>
+  <desc id="detail">Six overlapping floppy disks. Green for GSD, blue for presentations, amber for A-Lotta, orange for video, maroon for WTF and pink for State.</desc>
   <defs>
-    <!-- The three shells share the same tooling, paper label and sliding shutter. -->
+    <!-- The six shells share the same tooling, paper label and sliding shutter. -->
     <path id="body" d="M18 5H323Q336 5 336 18V305L304 337H18Q5 337 5 324V18Q5 5 18 5Z"/>
     <linearGradient id="depth" x1="0" y1="0" x2=".22" y2="1">
       <stop stop-color="#fff" stop-opacity=".36"/><stop offset=".3" stop-color="#fff" stop-opacity=".04"/>
@@ -86,29 +86,63 @@
     </g>
   </defs>
   <g fill="#1e201b" font-family="Arial, Helvetica, sans-serif">
-    <g transform="translate(57 66) rotate(-17 170 170)" color="#8cd9a9">
+    <g transform="translate(160 190) rotate(-13) scale(.74) translate(-170 -171)" color="#8cd9a9">
       <use href="#case"/>
-      <g font-family="monospace" font-size="12" font-weight="bold"><text x="225" y="35">03/03</text><text x="61" y="181">REVIEW</text></g>
+      <g font-family="monospace" font-size="12" font-weight="bold"><text x="225" y="35">03/06</text><text x="61" y="181">REVIEW</text></g>
       <text x="58" y="102" font-size="58" font-weight="bold" letter-spacing="-3.7">GSD</text>
       <path d="M66 125h98m-98 13h63" stroke="#22241f" stroke-width="6"/>
       <circle cx="238" cy="99" r="40" fill="#7bd29b"/>
       <path d="m219 99 14 14 24-29" fill="none" stroke="#1b1d18" stroke-linejoin="round" stroke-width="10"/>
     </g>
-    <g transform="translate(371 53) rotate(15 170 170)" color="#526cf4">
+    <g transform="translate(382 176) rotate(7) scale(.74) translate(-170 -171)" color="#526cf4">
       <use href="#case"/>
-      <g font-family="monospace" font-size="12" font-weight="bold"><text x="225" y="35">02/03</text><text x="61" y="181">PRESENTATION</text></g>
+      <g font-family="monospace" font-size="12" font-weight="bold"><text x="225" y="35">02/06</text><text x="61" y="181">PRESENTATION</text></g>
       <text x="58" y="101" font-size="51" font-weight="bold" letter-spacing="-3.7">Slides</text>
       <path d="m197 118 42-20 41 20-41 22Z" fill="#1c1e19"/>
       <path d="m197 97 42-20 41 20-41 22Z" fill="#5270ff" stroke="#faf7ec" stroke-width="4"/>
       <path d="m197 77 42-21 41 21-41 21Z" fill="#334bd5" stroke="#faf7ec" stroke-width="4"/>
       <path d="M64 124h92m-92 13h65" stroke="#24251f" stroke-width="6"/>
     </g>
-    <g transform="translate(202 214) rotate(-6 170 170)" color="#ff602e">
+    <g transform="translate(601 198) rotate(14) scale(.74) translate(-170 -171)" color="#f59d3c">
       <use href="#case"/>
-      <g font-family="monospace" font-size="12" font-weight="bold"><text x="225" y="35">01/03</text><text x="61" y="181">VIDEO PIPELINE</text></g>
+      <g font-family="monospace" font-size="12" font-weight="bold"><text x="225" y="35">04/06</text><text x="61" y="181">QUESTIONS</text></g>
+      <text x="57" y="101" font-size="45" font-weight="bold" letter-spacing="-3">A-Lotta</text>
+      <!-- Ten at a time. -->
+      <path d="M64 130h134" fill="none" stroke="#24251f" stroke-width="6" stroke-dasharray="8 6"/>
+      <circle cx="240" cy="99" r="40" fill="#f0912b"/>
+      <path d="M229 79h28a4 4 0 0 1 4 4v20" fill="none" stroke="#1c1e19" stroke-linecap="round" stroke-width="4"/>
+      <path d="M223 87h26a4 4 0 0 1 4 4v19a4 4 0 0 1-4 4h-15l-9 8v-8h-2a4 4 0 0 1-4-4V91a4 4 0 0 1 4-4Z" fill="#1c1e19"/>
+      <path d="M231 97a5 5 0 1 1 7 4.6q-2 1-2 3" fill="none" stroke="#faf7ec" stroke-linecap="round" stroke-width="3.5"/>
+      <circle cx="236" cy="110" r="2.2" fill="#faf7ec"/>
+    </g>
+    <g transform="translate(390 448) rotate(5) scale(.74) translate(-170 -171)" color="#8a2148">
+      <use href="#case"/>
+      <g font-family="monospace" font-size="12" font-weight="bold"><text x="225" y="35">05/06</text><text x="61" y="181">DECISIONS</text></g>
+      <text x="56" y="102" font-size="58" font-weight="bold" letter-spacing="-3.7">WTF</text>
+      <!-- Two versions become one. -->
+      <path d="M66 125h43m12 0h43m-98 13h98" stroke="#22241f" stroke-width="6"/>
+      <circle cx="240" cy="99" r="40" fill="#791b3e"/>
+      <path d="M219 80l14 14m28-14-14 14" fill="none" stroke="#f59d3c" stroke-linecap="round" stroke-width="5.5"/>
+      <path d="M240 99v19m-9-8 9 9 9-9" fill="none" stroke="#fff1f4" stroke-linecap="round" stroke-linejoin="round" stroke-width="5.5"/>
+      <circle cx="240" cy="97" r="5.5" fill="#fff1f4"/>
+    </g>
+    <g transform="translate(168 438) rotate(-6) scale(.74) translate(-170 -171)" color="#ff602e">
+      <use href="#case"/>
+      <g font-family="monospace" font-size="12" font-weight="bold"><text x="225" y="35">01/06</text><text x="61" y="181">VIDEO PIPELINE</text></g>
       <text x="56" y="104" font-size="55" font-weight="bold" letter-spacing="-4">Video</text>
       <circle cx="242" cy="98" r="40" fill="#ff5927"/><path d="M232 78v40l30-20Z"/>
       <path d="M64 126v6m6-12v18m6-22v26m6-19v12m6-9v5m6-11v19m6-22v24m6-16v10m6-13v14m6-19v24m6-28v31m6-22v15m6-10v4m6-8v13m6-18v21m6-16v12m6-8v5m6-8v12m6-10v8m6-6v3" fill="none" stroke="#1d1e19" stroke-width="3.5"/>
+    </g>
+    <g transform="translate(609 436) rotate(-9) scale(.74) translate(-170 -171)" color="#d07ea5">
+      <use href="#case"/>
+      <g font-family="monospace" font-size="12" font-weight="bold"><text x="225" y="35">06/06</text><text x="61" y="181">STATUS</text></g>
+      <text x="57" y="102" font-size="54" font-weight="bold" letter-spacing="-3.6">State</text>
+      <!-- A bar that fills as work is checked off. -->
+      <path d="M64 131h112" stroke="#24251f" stroke-opacity=".25" stroke-width="6"/>
+      <path d="M64 131h60" stroke="#24251f" stroke-width="6"/>
+      <circle cx="240" cy="99" r="40" fill="#c9729a"/>
+      <path d="M220 85h40M220 99h40M220 113h40" fill="none" stroke="#4a1028" stroke-linecap="round" stroke-width="8"/>
+      <path d="M220 85h40M220 99h24M220 113h9" fill="none" stroke="#fff1f4" stroke-linecap="round" stroke-width="8"/>
     </g>
   </g>
 </svg>

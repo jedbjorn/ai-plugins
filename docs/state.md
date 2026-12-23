@@ -2,7 +2,7 @@
 
 Where are we at with this ridiculous thing I asked you to do in one chat with all those subagents? One page tells you.
 
-[Copy the install request](https://jedbjorn.github.io/ai-plugins/#install-state)
+[Read a sample status](https://jedbjorn.github.io/ai-plugins/#state) · [Copy the install request](https://jedbjorn.github.io/ai-plugins/#install-state)
 
 ## How it works
 

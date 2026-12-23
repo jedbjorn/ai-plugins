@@ -216,7 +216,8 @@ def build(out):
         download_date=date.fromisoformat(downloads["sampled"]).strftime("%d %b %Y"))
     page = Template(read(DOCS / "site/page.html"))
     title = "ai-plugins · Open-source plugins for Claude Code, ChatGPT and Codex"
-    summary = "Edit video by transcript, make offline HTML presentations and get a second agent to check edits. Try the examples and copy a prompt to install."
+    summary = ("Edit video by transcript, make offline presentations and get a second agent to check edits. Answer questions "
+               "in batches, settle conflicting decisions and follow a long job. Try the examples.")
     write(out / "index.html", page.substitute(title=title, description=summary, canonical=ORIGIN, kind="home", body=home))
     for slug, (_, label, description) in GUIDES.items():
         write(out / f"{slug}.html", page.substitute(

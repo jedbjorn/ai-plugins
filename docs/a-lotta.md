@@ -2,7 +2,7 @@
 
 A lot of questions, answered at your leisure. They open in your browser, ten at a time, and the chat keeps going.
 
-[Copy the install request](https://jedbjorn.github.io/ai-plugins/#install-a-lotta)
+[Answer a sample batch](https://jedbjorn.github.io/ai-plugins/#a-lotta) · [Copy the install request](https://jedbjorn.github.io/ai-plugins/#install-a-lotta)
 
 ## How it works
 
