@@ -6,15 +6,21 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 -IB \"${CLAUDE_PLUGIN_ROOT}/tools/state.py\" hook 2>/dev/null || py -3 -IB \"${CLAUDE_PLUGIN_ROOT}/tools/state.py\" hook 2>/dev/null || true",
+            "command": "python3 -IB \"${CLAUDE_PLUGIN_ROOT}/tools/state.py\" hook push 2>/dev/null || py -3 -IB \"${CLAUDE_PLUGIN_ROOT}/tools/state.py\" hook push 2>/dev/null || true",
             "timeout": 15,
             "if": "Bash(git push *)"
           },
           {
             "type": "command",
-            "command": "python3 -IB \"${CLAUDE_PLUGIN_ROOT}/tools/state.py\" hook 2>/dev/null || py -3 -IB \"${CLAUDE_PLUGIN_ROOT}/tools/state.py\" hook 2>/dev/null || true",
+            "command": "python3 -IB \"${CLAUDE_PLUGIN_ROOT}/tools/state.py\" hook push 2>/dev/null || py -3 -IB \"${CLAUDE_PLUGIN_ROOT}/tools/state.py\" hook push 2>/dev/null || true",
             "timeout": 15,
             "if": "Bash(git -C *)"
+          },
+          {
+            "type": "command",
+            "command": "python3 -IB \"${CLAUDE_PLUGIN_ROOT}/tools/state.py\" hook line 2>/dev/null || py -3 -IB \"${CLAUDE_PLUGIN_ROOT}/tools/state.py\" hook line 2>/dev/null || true",
+            "timeout": 15,
+            "if": "Bash(*state.py*)"
           }
         ]
       }

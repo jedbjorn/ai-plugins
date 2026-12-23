@@ -13,7 +13,8 @@ import sys
 import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from localpage import KIND, Problem, create, delete, example, read, running, serve, show, snapshot, store, write
+from localpage import (KIND, Problem, answer_hook, count, create, delete, example, line, read, running, serve, show, snapshot,
+                       store, tell, write)
 
 BATCH = 10
 
@@ -121,6 +122,17 @@ def still_open(data, log):
     return [i["id"] for i in items(data) if i["id"] not in done]
 
 
+def summary(path, data, left, sent=None):
+    """The line for the chat. sent is how much has just come in."""
+    if KIND == "questions":
+        parts = [f"{count(sent, 'answer')} in" if sent else None, f"{count(len(left), 'question')} open" if left else "all done"]
+    else:
+        clashes = sum("options" in i and i["id"] in left for i in items(data))
+        parts = [f"{count(sent, 'review')} in" if sent else None, f"{count(len(left), 'decision')} to check" if left else "all checked",
+                 count(clashes, "conflict") if clashes else None]
+    return line(running(path) if left else None, *parts)
+
+
 def view(path, data):
     return dict(data, gone=gone(events(path)))
 
@@ -165,8 +177,9 @@ def open_page(args):
         path = store() / f"{time.strftime('%m%d')}-{secrets.token_hex(3)}"
         create(path, data)
     page = show(path, not args.no_browser)
-    left = still_open(read(path / "data.json"), events(path))
-    return dict(id=path.name, **page, open=len(left), batches=-(-len(left) // BATCH))
+    data = read(path / "data.json")
+    left = still_open(data, events(path))
+    return dict(line=summary(path, data, left), id=path.name, **page, open=len(left), batches=-(-len(left) // BATCH))
 
 
 def answers(args):
@@ -189,6 +202,9 @@ def answers(args):
     sent = [e["result"] for e in new if e["type"] == "send"]
     done = gone(log)
     out = dict(id=args.id, title=data["title"])
+    if sent:
+        number = sum(len(r.get("answers", [])) for r in sent) if KIND == "questions" else len(sent)
+        out = dict(line=summary(path, data, left, number), **out)
     if KIND == "questions":
         out["answers"] = [a for r in sent for a in r.get("answers", [])]
         touched = {i for e in new if e["type"] == "dismiss" for i in e["ids"]}
@@ -211,7 +227,8 @@ def withdraw(args):
         data["sections"] = [dict(s, items=[i for i in s["items"] if i["id"] not in args.ids]) for s in data["sections"]]
         data["sections"] = [s for s in data["sections"] if s["items"]]
     write(path / "data.json", data)
-    return dict(id=args.id, open=still_open(data, events(path)))
+    left = still_open(data, events(path))
+    return dict(line=summary(path, data, left), id=args.id, open=left)
 
 
 def pages(args):
@@ -234,6 +251,8 @@ def close(args):
 
 
 def main():
+    if sys.argv[1:2] == ["hook"]:
+        return answer_hook(tell)
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("example", help="Print a small file in the right format")

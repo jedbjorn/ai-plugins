@@ -1,0 +1,16 @@
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "^Bash$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -IB \"${PLUGIN_ROOT}/tools/page.py\" hook 2>/dev/null || py -3 -IB \"${PLUGIN_ROOT}/tools/page.py\" hook 2>/dev/null || true",
+            "timeout": 15
+          }
+        ]
+      }
+    ]
+  }
+}

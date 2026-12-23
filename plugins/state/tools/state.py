@@ -16,7 +16,8 @@ import sys
 import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from localpage import Problem, create, delete, example, read, running, serve, show, snapshot, start, store, write
+from localpage import (Problem, answer_hook, create, delete, example, line, ran, read, running, serve, show, snapshot, start,
+                       store, tell, write)
 
 STATUS = {"needs": "Needs you", "doing": "In progress", "todo": "Not started", "later": "Future scope", "done": "Done"}
 RECENT = 10
@@ -172,6 +173,20 @@ def span(seconds):
             return f"{count} {name}{'' if count == 1 else 's'}"
 
 
+def summary(path, data, finished=()):
+    """The line for the chat. finished are the titles that were just checked off."""
+    seen = view(path, data)
+    left = None
+    if seen["finish"]:
+        low, high = (span(t - seen["now"]) for t in seen["finish"])
+        (a, unit), (b, other) = low.split(), high.split()
+        left = f"about {high if low == high else f'{a} to {high}' if unit.rstrip('s') == other.rstrip('s') else f'{low} to {high}'} left"
+    needs = sum(i["status"] == "needs" for i in data["items"])
+    new = ", ".join(t if len(t) <= 40 else t[:39] + "…" for t in finished[:3]) + (f" and {len(finished) - 3} more" if len(finished) > 3 else "")
+    return line(running(path), f"✓ {new}" if new else None, f"{seen['done']} of {seen['total']} done", left,
+                f"{needs} need{'s' if needs == 1 else ''} you" if needs else None)
+
+
 def report(path, data):
     seen = view(path, data)
     out = {"done": f"{seen['done']} of {seen['total']}"}
@@ -209,7 +224,8 @@ def open_page(args):
     path = tracker(args)
     if getattr(args, "copy", False):
         return snapshot(dict(view(path, read(path / "data.json")), id=path.name), not args.no_browser)
-    return show(path, not args.no_browser)
+    page = show(path, not args.no_browser)
+    return dict(line=summary(path, read(path / "data.json")), **page)
 
 
 def update(args):
@@ -217,6 +233,7 @@ def update(args):
     now = time.time()
     with changing(path) as data:
         known = {i["id"]: i for i in data["items"]}
+        before = {i["id"] for i in data["items"] if i["status"] == "done"}
 
         def item(ident):
             if ident not in known:
@@ -242,7 +259,8 @@ def update(args):
             start(path, 2)
         except (Problem, OSError):
             pass
-    return report(path, read(path / "data.json"))
+    data = read(path / "data.json")
+    return dict(line=summary(path, data, [known[i]["title"] for i in dict.fromkeys(args.done or []) if i not in before]), **report(path, data))
 
 
 def show_list(args):
@@ -296,12 +314,8 @@ def hook(event):
     """After a push by the main agent: what is open, and the one command to check it off."""
     if event.get("agent_id") or event.get("hook_event_name") != "PostToolUse":
         return None
-    command = (event.get("tool_input") or {}).get("command")
-    if isinstance(command, list):
-        command = " ".join(map(str, command))
-    folder = pushes(command) if isinstance(command, str) else None
-    result = event.get("tool_response")
-    printed = "\n".join(map(str, result.values())) if isinstance(result, dict) else str(result or "")
+    command, printed = ran(event)
+    folder = pushes(command)
     if folder is None or PUSH_FAILED.search(printed):
         return None
     folder = Path(event.get("cwd") or ".") / folder
@@ -334,19 +348,15 @@ def hook(event):
             "the State skill (where-are-we) starts one. For anything smaller there is nothing to do.")
 
 
-def run_hook():
-    """Never disturb the work: no output and no error unless there is something to say."""
-    try:
-        note = hook(json.loads(sys.stdin.buffer.read()))
-        if note:
-            print(json.dumps({"hookSpecificOutput": {"hookEventName": "PostToolUse", "additionalContext": note}}))
-    except Exception:
-        pass
+def remind(event):
+    note = hook(event)
+    return note and {"hookSpecificOutput": {"hookEventName": "PostToolUse", "additionalContext": note}}
 
 
 def main():
     if sys.argv[1:2] == ["hook"]:
-        return run_hook()
+        # Claude Code starts one hook for a push and one for this tool. Codex starts one for both.
+        return answer_hook(*[dict(push=remind, line=tell)[name] for name in sys.argv[2:] or ("push", "line")])
     if sys.argv[1:2] == ["_serve"]:
         return serve(store() / Path(sys.argv[2]).name, view, lambda *args: None)
     parser = argparse.ArgumentParser(description=__doc__)

@@ -11,7 +11,8 @@ Where are we at with this ridiculous thing I asked you to do in one chat with al
    Use the chips to see only one of them.
 3. When your main agent pushes, a hook shows it the open items. It checks off what is finished and carries on.
    You don't have to ask or remind it.
-4. An open page updates by itself within a few seconds.
+4. An open page updates by itself within a few seconds. A line in the chat says what was finished, how much is done and
+   where the page is. A hook adds it, not your agent.
 
 The page follows your system's light or dark mode. The round button at the top switches it, and later pages
 remember your choice.

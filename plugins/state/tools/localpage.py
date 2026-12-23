@@ -18,6 +18,7 @@ import time
 
 TEMPLATE = next((Path(__file__).resolve().parents[1] / "templates").glob("*.html"))
 KIND = TEMPLATE.stem
+NAME = {"questions": "A-Lotta", "decisions": "WTF", "state": "State"}[KIND]
 # Read once: an update can remove this folder while a page is still open.
 PAGE = TEMPLATE.read_text(encoding="utf-8")
 BLOCK = re.compile(r'(<script type="application/json" id="data">\n).*?(\n</script>)', re.S)
@@ -233,6 +234,49 @@ def show(path, browser=True):
             break
         time.sleep(.1)
     return dict(url=url, opened=(path / "seen").exists())
+
+
+def line(url, *parts):
+    """One line for the user. The hook puts it in the chat, so the agent has nothing to do."""
+    return f"{NAME}: {', '.join(p for p in parts if p)}" + (f" · {url}" if url else "")
+
+
+def count(number, word):
+    return f"{number} {word}{'' if number == 1 else 's'}"
+
+
+def ran(event):
+    """The shell command of a hook event and what it printed."""
+    command = (event.get("tool_input") or {}).get("command")
+    result = event.get("tool_response")
+    printed = "\n".join(map(str, result.values())) if isinstance(result, dict) else str(result or "")
+    return " ".join(map(str, command)) if isinstance(command, list) else str(command or ""), printed
+
+
+def news(event):
+    """The last line this plugin printed in a command."""
+    command, printed = ran(event)
+    if event.get("hook_event_name") != "PostToolUse" or Path(sys.argv[0]).name not in command:
+        return None
+    found = re.findall(rf'"line": ("{NAME}: (?:[^"\\]|\\.)*")', printed)
+    return "".join(c for c in json.loads(found[-1]) if c.isprintable()) if found else None
+
+
+def answer_hook(*makers):
+    """Never disturb the work: no output and no error unless there is something to say."""
+    try:
+        event, out = json.loads(sys.stdin.buffer.read()), {}
+        for maker in makers:
+            out.update(maker(event) or {})
+        if out:
+            print(json.dumps(out))
+    except Exception:
+        pass
+
+
+def tell(event):
+    text = news(event)
+    return text and {"systemMessage": text}
 
 
 def snapshot(data, browser=True):

@@ -47,8 +47,8 @@ Python 3.9 or later: `python3`, or `py` on Windows.
 | `page.py list` | Finds open pages. `open --to ID` shows one again |
 | `page.py close ID` | Stops the page and deletes its content and answers |
 
-Write the JSON file to a temporary folder and open it. If `opened` is false, give the user the `url`. Say how many
-decisions and conflicts there are, name the worst one, and keep the chat going. If your host wakes you when a background
+Write the JSON file to a temporary folder and open it. If `opened` is false, give the user the `url`. A hook
+shows the user the `line` with the link and the counts, so only name the worst conflict and keep the chat going. If your host wakes you when a background
 command ends (Claude Code: `run_in_background`), run `answers ID --wait` that way, and again while items are open.
 Otherwise run `answers ID` at the start of each turn. If the page cannot start in a sandbox, ask to run the
 command outside it. Failing that, `open FILE --copy` makes a page the user copies from.

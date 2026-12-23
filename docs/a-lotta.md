@@ -18,6 +18,8 @@ dark mode. The round button at the top switches it, and later pages remember you
 
 ## Good to know
 
+- **A line in the chat** comes with every new page and whenever your agent reads answers, with a link to the page. A small hook adds it, so your agent doesn't have to.
+  In Codex and ChatGPT desktop you may have to trust the plugin's hook first.
 - Your picks stay in the browser until you send them, even if you close the tab.
 - After three days without a visit the page stops. Ask your agent to open it again.
 - If the page cannot run, for example in a sandbox, you get one that copies your answers for the chat.

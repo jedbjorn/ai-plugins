@@ -1,9 +1,10 @@
 {
   "name": "wtf",
-  "version": "0.1.3",
+  "version": "0.2.0",
   "description": "What the f**k did I say? Consolidate decisions, surface conflicts and clean up.",
   "license": "Apache-2.0",
   "skills": "./skills/",
+  "hooks": "./hooks/codex.json",
   "interface": {
     "displayName": "WTF",
     "shortDescription": "Consolidate decisions and surface conflicts",

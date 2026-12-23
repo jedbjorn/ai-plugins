@@ -27,7 +27,8 @@ Python 3.9 or later: `python3`, or `py` on Windows.
    needs a plain question, a short `about`, real `options` with their cost in `why`, and a `recommended`
    one if you have a view. Don't pad a batch, and never ask for passwords or keys.
 2. **Open.** Write the JSON file to a temporary folder and open it. If `opened` is false, give the user the `url`.
-3. **Keep going.** Say in one line that the questions are open. Then do whatever doesn't depend on them.
+   Otherwise say nothing about it. A hook shows the user the `line` with the link.
+3. **Keep going.** Do whatever doesn't depend on them.
 4. **Pick up answers.** If your host wakes you when a background command ends (Claude Code:
    `run_in_background`), run `answers ID --wait` that way, and again while questions are open. Otherwise run `answers ID`
    at the start of each turn. Never block the chat by waiting.
