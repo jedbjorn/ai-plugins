@@ -9,6 +9,7 @@ from pathlib import Path
 import re
 import secrets
 import shutil
+from socketserver import TCPServer
 import subprocess
 import sys
 import tempfile
@@ -147,6 +148,11 @@ def serve(path, view, receive):
         daemon_threads = True
         # Two pages must never share a port. On Windows this option would let them.
         allow_reuse_address = os.name != "nt"
+
+        def server_bind(self):
+            # HTTPServer also asks the network for this computer's name, which can take longer than a start may.
+            TCPServer.server_bind(self)
+            self.server_name, self.server_port = self.server_address[:2]
 
         def service_actions(self):
             if time.monotonic() - last[0] > IDLE or not (path / "data.json").exists():
