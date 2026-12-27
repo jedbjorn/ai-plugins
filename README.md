@@ -113,9 +113,8 @@ the presenter window. Advance to slide two to see a diagram build. The same
 
 [![GSD workflow with agreed scope, implementation, independent review, up to four corrections and explicit acceptance](docs/assets/gsd-flow.svg)](docs/gsd.md)
 
-One agent works in its own Git worktree, or on a copy of your files. A fresh agent checks the result
-against the same agreement. You can ask questions, request changes or reply **approve** in the
-original chat to accept it. Workers can edit, run and test code with their normal tools.
+A fresh agent checks the work against your request. Answers come straight back in chat.
+For file changes, GSD uses a worktree or copy and waits for your approval before merging or saving.
 
 **[GSD guide](docs/gsd.md)** · [Trial without files](plugins/gsd/README.md#first-use) · [Host test results](tests/platform-checks.md)
 

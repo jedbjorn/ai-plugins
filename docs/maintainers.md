@@ -54,7 +54,7 @@ with FFmpeg, ffprobe, Pillow and a Chromium-family browser. The [platform checks
 also cover installs against native host runtimes. The optional [Codex parity test](../tests/check_codex_layers.py)
 uses a disposable home and the CLI's actual project configuration loader. After installing all
 products in a test profile, [check discovery](../tests/check_codex_plugins.py) against the
-app server. It verifies all 20 skills, their enabled state, installed path and content.
+app server. It verifies all packaged skills, their enabled state, installed path and content.
 
 A-Lotta, WTF and State ship the same [local page module](../plugins/a-lotta/tools/localpage.py), because each plugin must
 stand on its own. A-Lotta and WTF also share [page.py](../plugins/a-lotta/tools/page.py). Change one and copy it to the others. The [page tests](../tests/test_pages.py) compare them, check the local server and

@@ -2,8 +2,8 @@
 
 **Claude Code, ChatGPT desktop and Codex · macOS, Linux and Windows**
 
-Agree on a change once. One agent makes it in its own worktree or copy. A second agent checks
-the result against the same brief. You see it before it's merged or saved.
+Agree on a result once. One agent does the work. A second checks it against the same brief.
+Answers come straight back in chat. You see file changes before they're merged or saved.
 
 [Try the example](https://jedbjorn.github.io/ai-plugins/#gsd) · [Guide](https://jedbjorn.github.io/ai-plugins/gsd.html) · [Verification and recovery](REFERENCE.md)
 
@@ -24,29 +24,47 @@ Try this in a fresh conversation.
 > Use GSD. In “Alex meets the team on Monday at 9 in Room A.” change Alex to Sam, Monday to
 > Friday, 9 to 10 and Room A to Room B. Preserve every other word. Include a one-line summary.
 
-1. Agree on the changes. GSD can also offer a review when a task has delicate constraints or
-   more than four steps. It leaves routine messages alone.
-2. Check the preview. Expect **Sam meets the team on Friday at 10 in Room B.** and a separate
-   summary. Ask a question or change your mind. A revision gets a fresh review.
-3. Reply **approve**, or any clear yes, in the original chat to accept that version.
+Expect **Sam meets the team on Friday at 10 in Room B.** and a separate summary. The reviewer
+compares the two sentences. That finishes the task. You can ask for changes at any time.
 
 ## For code
 
 > Use GSD to add CSV export to the reports page. Follow the existing export code and add tests.
 
-In a Git repository, the worker gets a worktree of the whole project on a new branch. It can
-explore, edit, install dependencies and run tests with its normal tools. A fresh reviewer reads the
-diff and runs the checks again. Your current checkout stays as it is until you accept. GSD pushes or
-opens a pull request only when you ask.
+For Git edits, the worker normally gets a worktree on a new branch. It uses its normal tools. Your checkout
+stays as it is until you accept. GSD pushes or opens a pull request only when you ask.
 
-The [routing guide](skills/coordinator/references/routing.md) suggests workers, models and checks for
-different tasks, with fallbacks. Your main agent makes the choice. Tell it if you prefer a model.
+## How GSD decides what to check
+
+The [coordinator](skills/coordinator/SKILL.md) chooses available agents with the
+[routing guide](skills/coordinator/references/routing.md). You can leave the details to it.
+
+1. [Planning](skills/planning/SKILL.md) defines the result, what must stay unchanged and what
+   evidence matters. A text edit might need only a comparison.
+2. [Implementation](skills/implementation/SKILL.md) chooses the approach and checks the change.
+3. [Review](skills/review/SKILL.md) compares the work with the brief and uses existing test results.
+4. [Repair](skills/repair/SKILL.md) targets concrete findings. The reviewer rechecks the patch
+   and its direct effects.
+5. [At a checkpoint](skills/checkpoint/SKILL.md), GSD covers any gaps in the review. The first
+   review can be the last. Full tests and live verification happen only when needed.
 
 ## For other files
 
 Outside a repository, workers get copies of the files you name. On approval, GSD checks that your
 originals haven't changed, saves the named outputs and removes the copies. This uses Python 3.9 or
 later. Worktrees and copies keep edits separate. They do not restrict access to your account.
+
+## At delivery
+
+If the work drifted from the brief or check plan, delivery includes a [local HTML report](skills/coordinator/references/delivery.md)
+showing what happened, how it was handled and what remains open. GSD links the temporary file
+and opens it in your browser when possible. No drift means no report.
+
+## After delivery
+
+If you like the workflow, GSD may offer to adapt [local project guidance](skills/project-guidance/SKILL.md),
+including testing and verification rules in `AGENTS.md` or `CLAUDE.md`. It shows you the exact edits
+and waits for separate approval before changing anything.
 
 ## Codex
 

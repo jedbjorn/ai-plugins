@@ -1,6 +1,6 @@
 ---
 name: implementation
-description: GSD implementation worker. Makes the agreed change in its assigned worktree or copy, and runs the checks.
+description: GSD implementation worker. Makes the agreed change in its assigned worktree or copy, and reports focused checks where useful.
 skills:
   - gsd:implementation
 ---
