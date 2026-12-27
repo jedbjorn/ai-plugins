@@ -1339,7 +1339,8 @@ class Workflow(unittest.TestCase):
         self.assertEqual(len(source.splitlines()), 42)
         self.assertEqual((ROOT / "LICENSE").read_bytes(), (PLUGIN / "LICENSE").read_bytes())
         self.assertEqual({p.parent.name for p in (PLUGIN / "skills").rglob("SKILL.md")},
-                         {"coordinator", "implementation", "review"})
+                         {"coordinator", "planning", "implementation", "review",
+                          "repair", "checkpoint", "project-guidance"})
         for name in ("implementation", "review"):
             content = host.role_body(name, "claude")
             self.assertIn(task.ROLES[name], content)
