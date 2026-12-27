@@ -1,57 +1,39 @@
-# Where the work happens
+# Choose by deliverable
 
-Take the first that fits. If one fails, use the next and mention it.
+Answers and read-only work need no worktree, commit or save. Give workers the relevant sources.
+For file changes use absolute paths and preserve the user's existing work.
 
-| Situation | Workspace |
-|---|---|
-| The project is a Git repository | A worktree on a new branch |
-| Named files outside a repository, or files Git ignores | Private copies from the helper |
-| The helper or Python 3.9+ is unavailable | A plain copy of the files in a temporary folder |
-| The answer belongs in chat | No files |
+## Repository changes
 
-## Git repository
+Follow the user's and project's workflow. Default to an isolated branch for edits.
 
-This needs only Git. The GitHub CLI is useful later if the user wants a pull request.
+1. Check `git status`. Worktrees exclude uncommitted and ignored files. If the task depends on
+   those, use an authorized checkout or copy. Ask only if a real choice remains.
+2. Use the host's worktree option or `git worktree add -b gsd/short-name ../repo-gsd-short-name HEAD`.
+   Give the worker its path, branch, starting commit and setup needs. Use separate worktrees for
+   parallel edits. Assign commits only when needed for delivery.
+3. Review the diff from the starting point. Keep the reviewed commit or snapshot as the next
+   patch base. Include new files. Review a stable copy if edits continue.
+4. If the merge target moved, reconcile overlapping changes and recheck only affected behavior.
+   Preview again if the agreed result changes. Merge the accepted version following project conventions.
+   Push or create a PR only on request.
+   Remove temporary worktrees after merge or requested push. Preserve pending work and inspect
+   leftovers before cleanup.
 
-1. Check `git status`. A worktree starts from a commit, so it won't include uncommitted work. If the
-   task depends on that work, ask whether to commit it first or work in the current checkout.
-2. Follow the project's branch and worktree conventions if it has them. Otherwise, from the repository:
+## Named files outside Git or ignored by it
 
-   ```sh
-   git worktree add -b gsd/short-name ../repo-gsd-short-name HEAD
-   ```
-
-   The host's own worktree option works too. Find out which path and branch it created, because
-   the reviewer needs them. Record the starting commit.
-3. Give the worker the absolute path, branch and base commit. It gets the whole repository. Ignored
-   files such as dependencies, `.env` and build output are not there. Say how to set up what it needs.
-4. After the worker commits, give the reviewer the same path and base commit. Add a detached worktree
-   for the reviewer if more work continues on the branch.
-5. When the user accepts, merge the branch the way the project does it. For a pull request they asked
-   for, push and use `gh pr create`. If `gh` is missing, push and give them the branch link.
-6. Remove the worktree with `git worktree remove PATH` once the work is merged or pushed. If Git
-   refuses because of leftover changes, look at them before deciding. Keep unmerged branches unless
-   the user says to drop them.
-
-## Named files
-
-The helper copies the named files, prepares a clean before-and-after for the reviewer, and checks
-that the originals haven't changed before saving. Resolve `../../../tools/work.py` from this file and run it
-from the user's folder with Python 3.9 or later.
-
-| Step | Command |
-|---|---|
-| Start, with a JSON request on standard input | `work.py begin` |
-| Prepare the reviewer's copy | `work.py review TASK_ID` |
-| Prepare another round with the findings | `work.py repair TASK_ID` |
-| Save the accepted version and clean up | `work.py save TASK_ID CANDIDATE_ID` |
+Run [work.py](../../../tools/work.py) by absolute path from the user's folder with Python 3.9+.
+Pass the brief and relative paths on standard input to `begin`. List replacements in both arrays.
 
 ```json
-{"spec":"Change Tuesday to Friday in memo.txt. Keep everything else.","inputs":["memo.txt"],"outputs":["memo.txt"]}
+{"spec":"Change Tuesday to Friday. Preserve everything else.","inputs":["memo.txt"],"outputs":["memo.txt"]}
 ```
 
-Use relative paths with forward slashes. List a file you are replacing in both inputs and outputs. Each
-command returns the folder for the next worker, and `review` returns the candidate ID. `begin --copies`
-skips Git for the temporary copies. The helper allows four corrections.
+- `begin` returns the worker folder. Use `begin --copies` without Git.
+- `review TASK_ID` returns the review folder and candidate ID.
+- For corrections run `repair TASK_ID`, then `review TASK_ID` after the fix. Compare successive
+  review folders' `files/` directories. The helper allows four corrections.
+- `save TASK_ID CANDIDATE_ID` saves the accepted version and cleans up.
 
-If saving stops because an original changed, keep the copies and reconcile the versions with the user.
+If the helper is unavailable, use private copies. Preserve both versions if an original changes.
+Never overwrite intervening work.

@@ -5,4 +5,4 @@ skills:
   - gsd:review
 ---
 
-Follow the review skill. Inspect and run whatever you need. Report findings instead of fixing them.
+Follow the review skill. Inspect the assigned scope and reuse applicable check evidence. Report findings instead of fixing them.

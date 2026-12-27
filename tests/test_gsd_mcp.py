@@ -123,7 +123,10 @@ class ExistingProfile(unittest.TestCase):
                 self.assertEqual(pinned_files(), pinned)
                 self.assertEqual(config.read_bytes(), before)
                 self.assertFalse((home / "agents/gsd-reader.toml").exists())
-                self.assertEqual(inventory(), {"desk:demo", "gsd:coordinator", "gsd:implementation", "gsd:review"})
+                self.assertEqual(inventory(), {
+                    "desk:demo", "gsd:coordinator", "gsd:planning", "gsd:implementation",
+                    "gsd:review", "gsd:repair", "gsd:checkpoint", "gsd:project-guidance",
+                })
 
 
 if __name__ == "__main__":

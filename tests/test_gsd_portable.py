@@ -193,6 +193,26 @@ class Workspaces(unittest.TestCase):
         self.invoke("repair", r["task"], fail="No correction")
         self.assertFalse((self.project / "new.txt").exists())
 
+    def test_drift_report(self):
+        def generate(events):
+            run = subprocess.run([sys.executable, "-IB", PLUGIN / "tools/report.py", "--no-browser"],
+                                 input=json.dumps(dict(title="Résumé", scope="Keep names", drift=events)).encode(),
+                                 env=self.env, cwd=self.project, capture_output=True, check=True, timeout=10)
+            return json.loads(run.stdout)
+
+        self.assertIsNone(generate([])["page"])
+        self.assertFalse(list(self.base.glob("gsd-report-*")))
+        item = dict(title="Unexpected edit", encountered="<b>Name</b> changed", action="Restored",
+                    outcome="Compared both copies", status="resolved")
+        result = generate([item, dict(item, title="Extra output", status="open", outcome="Still present")])
+        self.assertEqual(result["browser"], "not opened")
+        page = Path(result["page"])
+        self.assertEqual(page.parent.parent, self.base.resolve())
+        html = page.read_text(encoding="utf-8")
+        for value in ("Résumé", "Keep names", "&lt;b&gt;Name&lt;/b&gt;", "Restored", "Compared both copies",
+                      "Still present", "<b>1</b> resolved", "<b>1</b> open"):
+            self.assertIn(value, html)
+
     def test_workers_keep_their_tools_and_project_instructions(self):
         for role in ("implementation", "review"):
             header = (PLUGIN / "agents" / (role + ".md")).read_text(encoding="utf-8").split("---")[1]

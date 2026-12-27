@@ -6,10 +6,11 @@
 
 The default plugin uses native agents and a [static reminder](hooks/hooks.json) that prints a
 routing hint. Explicit GSD requests work without that reminder. The coordinator keeps the
-agreed text in chat and waits for the user to accept the result. Workers have their normal tools
+brief in chat. It delivers answers directly and waits for acceptance before merging or saving files.
+Workers have their normal tools
 under the host's usual permissions. GSD gives them instructions and adds no restrictions of its own.
 
-In a Git repository, each implementation worker gets a worktree of the project on its own branch,
+For repository edits, each implementation worker normally gets a worktree on its own branch,
 created with ordinary Git commands. It includes committed files only. Uncommitted changes and
 ignored files stay in your checkout. The reviewer checks the branch against its starting commit.
 [Workspaces](skills/coordinator/references/workspaces.md) lists the steps and fallbacks.
